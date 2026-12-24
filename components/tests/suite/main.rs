@@ -2,5 +2,6 @@
 
 mod behavior;
 mod groups;
+mod overlays;
 mod rendering;
 mod support;

@@ -2,14 +2,13 @@
 
 use super::{
     button::{Button, ButtonVariant},
-    focus_panel::focus_panel,
     icon::{Glyph, icon},
+    modal::{Modal, footer, heading, stacked},
     theme::Theme,
 };
 use incular::{
-    gestures::TraversalEdgeBehavior,
     prelude::*,
-    widgets::{BuildContext, IntrinsicHeight, ModalBarrier},
+    widgets::{BuildContext, IntrinsicHeight},
 };
 use std::rc::Rc;
 
@@ -81,35 +80,9 @@ impl Dialog {
         self
     }
 
-    fn build(&self, scope: &FocusScopeNode, context: &BuildContext<'_>) -> Widget {
-        let theme = Theme::of(context);
-        let (dialog, scope) = (self.clone(), scope.clone());
-        OverlayPortal::new(SizedBox::shrink())
-            .show(self.open.get())
-            .root_overlay(true)
-            .overlay_child_layout_builder(move |context, layout| {
-                theme.provide(dialog.overlay(&theme, &scope, context, layout.overlay_size))
-            })
-            .into()
-    }
-
-    fn overlay(
-        &self,
-        theme: &Theme,
-        scope: &FocusScopeNode,
-        context: &BuildContext<'_>,
-        window: Size,
-    ) -> Widget {
+    fn window_panel(&self, context: &BuildContext<'_>, window: Size) -> Widget {
         const MARGIN: f32 = 16.0;
-        let close = self.open.clone();
-        let barrier = ModalBarrier::new()
-            .color(Color::rgba(0, 0, 0, 128))
-            .dismissible(self.dismissible)
-            .semantics_label("Close dialog")
-            .on_dismiss(move || {
-                close.set(false);
-            });
-        let panel = Container::new()
+        Container::new()
             .constraints(Constraints::new(
                 0.0,
                 self.width
@@ -117,72 +90,24 @@ impl Dialog {
                 0.0,
                 2.0f32.mul_add(-MARGIN, window.height).max(0.0),
             ))
-            .child(self.panel(theme, context));
-
-        let (escape, dismissible) = (self.open.clone(), self.dismissible);
-        let trapped = focus_panel(scope.clone(), panel, move || {
-            if dismissible {
-                escape.set(false);
-            }
-            dismissible
-        });
-        Positioned::new(
-            Stack::new([
-                Widget::from(
-                    Positioned::new(barrier)
-                        .left(0.0)
-                        .top(0.0)
-                        .right(0.0)
-                        .bottom(0.0),
-                ),
-                Semantics::new(trapped)
-                    .role(SemanticRole::Dialog)
-                    .label(self.title.clone())
-                    .scopes_route(true)
-                    .container(true)
-                    .explicit_child_nodes(true)
-                    .into(),
-            ])
-            .alignment(Alignment::CENTER),
-        )
-        .left(0.0)
-        .top(0.0)
-        .width(window.width)
-        .height(window.height)
-        .into()
+            .child(self.panel(&Theme::of(context), context))
+            .into()
     }
 
     fn panel(&self, theme: &Theme, context: &BuildContext<'_>) -> Widget {
-        let mut heading: Vec<Widget> = vec![
-            Semantics::new(
-                Text::new(self.title.clone()).style(Theme::title(theme.popover_foreground)),
-            )
-            .header(true)
-            .into(),
-        ];
-        heading.extend(self.description.clone().map(|description| {
-            Text::new(description)
-                .style(Theme::text(theme.muted_foreground))
-                .into()
-        }));
-        let mut sections: Vec<Widget> = vec![column(heading, 6.0)];
+        let mut sections = vec![heading(theme, &self.title, self.description.as_deref())];
         sections.extend(self.content.as_ref().map(|content| {
             Flexible::new(IntrinsicHeight::new(SingleChildScrollView::new(content(
                 context,
             ))))
             .into()
         }));
-        sections.extend(self.actions.as_ref().map(|actions| {
-            Row::new(actions())
-                .main_axis_alignment(MainAxisAlignment::End)
-                .spacing(8.0)
-                .into()
-        }));
+        sections.extend(self.actions.as_ref().map(|actions| footer(actions())));
         let mut layers: Vec<Widget> = vec![
             Container::new()
                 .padding(EdgeInsets::all(24.0))
                 .decoration(theme.popover_decoration())
-                .child(column(sections, 20.0))
+                .child(stacked(sections, 20.0))
                 .into(),
         ];
         if self.dismissible {
@@ -198,24 +123,13 @@ impl Dialog {
     }
 }
 
-fn column(children: Vec<Widget>, spacing: f32) -> Widget {
-    Column::new(children)
-        .main_axis_size(MainAxisSize::Min)
-        .cross_axis_alignment(CrossAxisAlignment::Stretch)
-        .spacing(spacing)
-        .into()
-}
-
 impl From<Dialog> for Widget {
     fn from(value: Dialog) -> Self {
-        Self::with_mounted_value_and_deactivate(
-            || {
-                let scope = FocusScopeNode::new();
-                scope.set_traversal_edge_behavior(TraversalEdgeBehavior::ClosedLoop);
-                scope
-            },
-            move |scope, context| value.build(scope, context),
-            |_| {},
-        )
+        Modal::new(value.title.clone(), value.open.clone(), {
+            let dialog = value.clone();
+            move |context, window| dialog.window_panel(context, window)
+        })
+        .dismissible(value.dismissible)
+        .into()
     }
 }
