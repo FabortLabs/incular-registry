@@ -60,6 +60,7 @@ pub struct Preview {
 
 previews![
     alert,
+    autocomplete Type "City",
     badge,
     button,
     calendar [340],
@@ -67,9 +68,14 @@ previews![
     checkbox,
     date_picker Press "Due date" [420],
     dialog Press "Delete project",
+    field,
+    form,
     input,
+    input_group,
+    input_mask,
     kbd,
     menu Press "File",
+    phone_input,
     popover Press "Resize",
     progress,
     radio_group,

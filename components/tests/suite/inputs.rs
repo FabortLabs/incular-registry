@@ -1,14 +1,24 @@
-//! Sliders, calendars and date pickers.
+//! Fields, sliders, pickers and searchable lists.
 
 use crate::support::{Harness, center};
 use incular::{
     prelude::*,
     semantics::{Role, SemanticAction},
+    text::{TextEditingValue, TextSelection},
 };
 use incular_registry_components::ui::{
+    autocomplete::Autocomplete,
+    button::Button,
     calendar::{Calendar, DateRange},
     date::{Date, Weekday},
     date_picker::DatePicker,
+    field::Field,
+    form::{Form, FormField},
+    input::Input,
+    input_group::{Addon, InputGroup},
+    input_mask::{apply_mask, format_masked, input_mask, unmask},
+    option_list::matches,
+    phone_input::{COUNTRIES, PhoneInput},
     slider::Slider,
     theme::Theme,
 };
@@ -18,6 +28,7 @@ fn show(content: impl Into<Widget>) -> Harness {
     Harness::new(Theme::light(), Container::new().width(400.0).child(content))
 }
 
+/// Collects what callbacks report.
 fn log<T: 'static>() -> (Rc<RefCell<Vec<T>>>, impl Fn(T) + Clone + 'static) {
     let log = Rc::new(RefCell::new(Vec::new()));
     let sink = log.clone();
@@ -29,6 +40,89 @@ fn act(app: &mut Harness, role: Role, label: &str, action: SemanticAction) -> bo
     let done = app.runtime.dispatch_semantic_action(id, action);
     app.settle();
     done
+}
+
+fn describes(app: &Harness, text: &str) -> bool {
+    app.nodes().any(|node| format!("{node:?}").contains(text))
+}
+
+#[test]
+fn an_input_key_handler_sees_keys_first() {
+    let text = TextEditingController::with_text("ab");
+    let (seen, record) = log();
+    let mut app = show(Input::new("Name", text.clone()).on_key(move |event| {
+        record(event.code);
+        event.code == Code::Backspace
+    }));
+    app.key(Code::Tab);
+    app.key(Code::Backspace);
+    assert_eq!(text.text(), "ab", "the handler used the key");
+    app.key(Code::Delete);
+    assert_eq!(*seen.borrow(), [Code::Backspace, Code::Delete]);
+}
+
+#[test]
+fn an_input_group_button_is_its_own_control() {
+    let site = TextEditingController::with_text("example.com");
+    let clear = site.clone();
+    let mut app = show(
+        InputGroup::new(Input::new("Website", site.clone())).trailing(Addon::Button(
+            Button::new("Clear").on_press(move || clear.clear()),
+        )),
+    );
+    app.click(Role::Button, "Clear");
+    assert_eq!(site.text(), "");
+    app.click(Role::TextField, "Website");
+    app.text("a");
+    assert_eq!(site.text(), "a");
+}
+
+#[test]
+fn a_field_ties_its_label_and_error_to_the_control() {
+    let email = TextEditingController::new();
+    let edited = email.clone();
+    let mut app = show(
+        Field::new("Email", move |field| field.input(edited.clone()).into())
+            .description("Work address")
+            .error(Some("Required".into())),
+    );
+    let bounds = app.node(Role::TextField, "Email").bounds;
+    assert!(describes(&app, "Required"));
+    assert!(!describes(&app, "Work address"));
+    app.click_at(Offset::new(bounds.origin.x + 8.0, bounds.origin.y - 14.0));
+    app.text("a@b");
+    assert_eq!(
+        email.text(),
+        "a@b",
+        "a click on the label focuses the field"
+    );
+}
+
+#[test]
+fn a_form_focuses_the_first_wrong_field_and_then_submits() {
+    let (name, email) = (
+        TextEditingController::with_text("Ada"),
+        TextEditingController::new(),
+    );
+    let (sent, record) = log();
+    let required = |text: &str| text.is_empty().then(|| "Required".to_owned());
+    let mut app = show(Form::new(
+        "Sign up",
+        [
+            FormField::text("Name", name, required),
+            FormField::text("Email", email.clone(), required),
+        ],
+        move || record(()),
+    ));
+    assert!(!describes(&app, "Required"), "no errors before a try");
+    app.click(Role::Button, "Submit");
+    assert!(sent.borrow().is_empty());
+    assert!(describes(&app, "Required"));
+    app.text("a@b");
+    assert_eq!(email.text(), "a@b", "the wrong field has focus");
+    assert!(!describes(&app, "Required"), "the error follows the text");
+    app.click(Role::Button, "Submit");
+    assert_eq!(sent.borrow().len(), 1);
 }
 
 #[test]
@@ -95,6 +189,60 @@ fn a_right_to_left_slider_is_mirrored() {
     app.key(Code::Tab);
     app.key(Code::ArrowLeft);
     assert_eq!(value.get().to_string(), "21");
+}
+
+#[test]
+fn a_mask_formats_text_and_keeps_the_caret() {
+    const DATE: &str = "##/##/####";
+    assert_eq!(format_masked(DATE, "12"), "12");
+    assert_eq!(format_masked(DATE, "123"), "12/3");
+    assert_eq!(format_masked(DATE, "12a/3-120269"), "12/31/2026");
+    assert_eq!(format_masked("+1 ###", "+1 55"), "+1 55");
+    assert_eq!(format_masked("@@-##", "4ab7"), "ab-7");
+    assert_eq!(unmask("+1 (###) ###", "+1 (555) 01"), "55501");
+
+    let edit = |text: &str, caret: usize| {
+        let value = TextEditingValue::new(text).with_selection(TextSelection::collapsed(caret));
+        let value = apply_mask(DATE, &value);
+        (value.text, value.selection.extent)
+    };
+    assert_eq!(edit("123", 3), ("12/3".into(), 4), "typing at the end");
+    assert_eq!(edit("192/3", 2), ("19/23".into(), 2), "typing inside");
+    assert_eq!(edit("1934/5", 3), ("19/34/5".into(), 4), "past a slash");
+    assert_eq!(edit("1/34", 1), ("13/4".into(), 1), "deleting inside");
+    assert_eq!(edit("1234", 2), ("12/34".into(), 2), "deleting a slash");
+    assert_eq!(edit("12/34", 0), ("12/34".into(), 0));
+}
+
+#[test]
+fn a_masked_input_formats_typing() {
+    let date = TextEditingController::new();
+    let mut app = show(input_mask("##/##", Input::new("Expiry", date.clone())));
+    app.key(Code::Tab);
+    for digit in ["0", "9", "2", "x", "7"] {
+        app.text(digit);
+    }
+    assert_eq!(date.text(), "09/27");
+    app.key(Code::Backspace);
+    app.key(Code::Backspace);
+    assert_eq!(date.text(), "09");
+}
+
+#[test]
+fn a_phone_number_follows_its_country() {
+    let country = Signal::new(COUNTRIES.last().copied());
+    let number = TextEditingController::new();
+    let mut app = show(PhoneInput::new("Phone", country.clone(), number.clone()));
+    app.click(Role::TextField, "Phone");
+    app.text("5550100");
+    assert_eq!(number.text(), "(555) 010-0");
+    app.click(Role::Button, "Country");
+    app.click(Role::ListItem, "Spain +34");
+    assert_eq!(number.text(), "555 010 0");
+    let dialled = country
+        .get()
+        .map(|country| country.international(&number.text()));
+    assert_eq!(dialled.as_deref(), Some("+345550100"));
 }
 
 fn date(text: &str) -> Date {
@@ -207,4 +355,36 @@ fn a_date_picker_closes_with_the_date() {
         Some("12 March 2026")
     );
     assert_eq!(app.focused(), Some("Due"));
+}
+
+#[test]
+fn a_search_matches_every_word() {
+    assert!(matches("Open recent folder", "FOLD open"));
+    assert!(matches("Open", " "));
+    assert!(!matches("Open recent folder", "open file"));
+}
+
+#[test]
+fn an_autocomplete_suggests_without_forcing() {
+    let city = TextEditingController::new();
+    let (chosen, record) = log();
+    let field = Autocomplete::new("City", city.clone(), ["Lisbon", "London", "Madrid"]);
+    let mut app = show(field.on_choose(record));
+    app.click(Role::TextField, "City");
+    app.text("l");
+    assert!(app.find(Role::ListItem, "Madrid").is_none());
+    assert!(app.find(Role::ListItem, "London").is_some());
+    app.key(Code::ArrowDown);
+    app.key(Code::ArrowDown);
+    app.key(Code::Enter);
+    assert_eq!(city.text(), "London");
+    assert_eq!(*chosen.borrow(), ["London"]);
+    assert!(app.find(Role::ListItem, "London").is_none());
+    app.key(Code::Backspace);
+    app.click(Role::ListItem, "London");
+    assert_eq!(city.text(), "London");
+    app.key(Code::Backspace);
+    app.key(Code::Escape);
+    assert!(app.find(Role::ListItem, "London").is_none());
+    assert_eq!(city.text(), "Londo");
 }
