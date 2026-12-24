@@ -1,0 +1,25 @@
+[package]
+name = "incular-registry-components"
+description = "The registry's components, compiled as an app uses them, and a gallery of all of them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "gallery"
+path = "src/main.rs"
+
+[dependencies]
+# What `cargo incular new` gives an app: the published release.
+incular = { version = "0.1.6", default-features = false, features = ["controls", "desktop"] }
+
+[dev-dependencies]
+incular-wgpu = "0.1.6"
+png = "0.18.1"
+pollster = "0.4"

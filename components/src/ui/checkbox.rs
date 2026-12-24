@@ -1,0 +1,123 @@
+//! A checkbox with a clickable label.
+
+use super::{
+    icon::{Glyph, icon},
+    pressable::{Interaction, Pressable},
+    theme::Theme,
+};
+use incular::{prelude::*, semantics::CheckedState};
+use std::rc::Rc;
+
+const SIZE: f32 = 16.0;
+
+/// A labelled checkbox bound to a signal you own.
+#[derive(Clone)]
+pub struct Checkbox {
+    label: String,
+    checked: Signal<bool>,
+    indeterminate: bool,
+    enabled: bool,
+    on_change: Option<Rc<dyn Fn(bool)>>,
+}
+
+impl Checkbox {
+    #[must_use]
+    pub fn new(label: impl Into<String>, checked: Signal<bool>) -> Self {
+        Self {
+            label: label.into(),
+            checked,
+            indeterminate: false,
+            enabled: true,
+            on_change: None,
+        }
+    }
+
+    /// Shows a dash: some, not all, of what this box stands for is checked.
+    /// A press checks it.
+    #[must_use]
+    pub fn indeterminate(mut self, indeterminate: bool) -> Self {
+        self.indeterminate = indeterminate;
+        self
+    }
+
+    #[must_use]
+    pub fn enabled(mut self, enabled: bool) -> Self {
+        self.enabled = enabled;
+        self
+    }
+
+    /// Called with the new value after the user changes it.
+    #[must_use]
+    pub fn on_change(mut self, callback: impl Fn(bool) + 'static) -> Self {
+        self.on_change = Some(Rc::new(callback));
+        self
+    }
+}
+
+fn draw(theme: &Theme, label: &str, mark: Option<Glyph>, state: Interaction) -> Widget {
+    let (fill, border) = match mark {
+        Some(_) => (theme.primary, theme.primary),
+        None if state.hovered => (theme.accent, theme.input),
+        None => (Color::TRANSPARENT, theme.input),
+    };
+    let mark = mark.map_or_else(
+        || SizedBox::shrink().into(),
+        |glyph| icon(glyph, SIZE - 4.0, theme.primary_foreground),
+    );
+    let square = Container::new()
+        .width(SIZE)
+        .height(SIZE)
+        .alignment(Alignment::CENTER)
+        .decoration(
+            BoxDecoration::new()
+                .color(fill)
+                .border(Border::new(1.0, border))
+                .border_radius(BorderRadius::circular(4.0)),
+        )
+        .child(mark);
+    labelled(theme, square, label, state.enabled)
+}
+
+/// A control mark followed by its label.
+fn labelled(theme: &Theme, mark: impl Into<Widget>, label: &str, enabled: bool) -> Widget {
+    let row = Row::new([
+        mark.into(),
+        Flexible::new(Text::new(label).style(Theme::label(theme.foreground))).into(),
+    ])
+    .main_axis_size(MainAxisSize::Min)
+    .spacing(8.0);
+    let padded = Padding::new(EdgeInsets::symmetric(0.0, 2.0), row);
+    Opacity::new(if enabled { 1.0 } else { 0.5 }, padded).into()
+}
+
+impl From<Checkbox> for Widget {
+    fn from(value: Checkbox) -> Self {
+        Builder::new(move |_| {
+            let checked = value.checked.get();
+            let (mark, state, next) = if value.indeterminate {
+                (Some(Glyph::Minus), CheckedState::Indeterminate, true)
+            } else if checked {
+                (Some(Glyph::Check), CheckedState::Checked, false)
+            } else {
+                (None, CheckedState::Unchecked, true)
+            };
+            let signal = value.checked.clone();
+            let on_change = value.on_change.clone();
+            let label = value.label.clone();
+            Pressable::new(value.label.clone(), move |theme, state| {
+                draw(theme, &label, mark, state)
+            })
+            .enabled(value.enabled)
+            .radius(4.0)
+            .semantics(move |semantics| semantics.role(SemanticRole::Checkbox).checked(state))
+            .on_press(move || {
+                signal.set(next);
+                if let Some(on_change) = &on_change {
+                    on_change(next);
+                }
+            })
+            .into()
+        })
+        .into()
+    }
+}

@@ -1,1 +1,114 @@
-# incular-registry
+# Incular registry
+
+Components for [Incular](https://github.com/FabortLabs/incular) apps that you
+copy instead of depend on. `cargo incular add` puts a component's source in
+your app, and from then on it is your code: restyle it, trim it, change how it
+behaves.
+
+```sh
+cargo incular add button dialog
+```
+
+```rust
+mod ui;
+
+use incular::prelude::*;
+use ui::{button::Button, theme::Theme};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let count = Signal::new(0_u32);
+    let app = Application::new(move |_| {
+        let presses = count.clone();
+        let button = Button::new(format!("Pressed {} times", count.get()))
+            .on_press(move || presses.update(|count| *count += 1));
+        Directionality::new(
+            TextDirection::Ltr,
+            // Around the whole app: components read their colors from it.
+            Theme::light().scope(Center::new(button)),
+        )
+        .into()
+    })?;
+    incular::run(app)?;
+    Ok(())
+}
+```
+
+`Theme` in `ui/theme.rs` holds every color, radius and text style. Change it
+there and every component follows.
+
+## Components
+
+Alert, badge, button, card, checkbox, dialog, input, kbd, menu, popover,
+progress, radio group, select, separator, switch, tabs and tooltip. See them
+all in one window:
+
+```sh
+cargo run --bin gallery
+```
+
+They work with the keyboard and screen readers, in light and dark, and are
+tested for it: see `components/tests`.
+
+## What is in here
+
+| Path | |
+| --- | --- |
+| `components/src/ui` | The components. These files are what apps receive. |
+| `components/src/previews` | One example per component, shown as its usage. |
+| `components/previews` | Those examples as images, drawn by the tests. |
+| `server` | Checks the components, builds the registry and serves it. |
+
+### Add a component
+
+1. Write `components/src/ui/<name>.rs` and declare it in `ui/mod.rs`. The first
+   paragraph of its module documentation is its description. What it imports
+   through `super::` and from other crates is what `add` brings along, so there
+   is no metadata to keep in step.
+2. Write an example in `components/src/previews/<name>.rs` and list it in
+   `previews/mod.rs`. A file without an example is a foundation: shared code
+   that others bring in.
+3. Test it in `components/tests/suite/behavior.rs`, then draw its images:
+
+   ```sh
+   UPDATE_PREVIEWS=1 cargo test -p incular-registry-components
+   ```
+
+## Host a registry
+
+A registry is a set of static files, so any web host will do:
+
+```sh
+cargo run -p incular-registry -- build --out dist
+```
+
+CI does this on every push to `master` and puts the result on the `dist`
+branch. To run it as a service instead, with revalidation, compression and
+`/healthz`:
+
+```sh
+cargo run -p incular-registry -- serve --listen 127.0.0.1:8080
+docker build -t incular-registry . && docker run -p 8080:8080 incular-registry
+```
+
+Point the command line at your own with `--registry <url or directory>`, or in
+the app's `Incular.toml`:
+
+```toml
+[registry]
+url = "https://registry.example.com"
+```
+
+### Format
+
+| File | |
+| --- | --- |
+| `v1/index.json` | The name, title, description and kind of every item. |
+| `v1/items/<name>.json` | One item: its files with SHA-256 digests, the items and crates it needs, and the Incular version it works with. |
+
+`server/src/schema.rs` defines both. Clients ignore fields they do not know;
+anything that would break them gets a new version in the path.
+
+## License
+
+Apache-2.0. Code that you add to your app is yours to change under the same
+terms.

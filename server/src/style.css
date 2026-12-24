@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #09090b);
+  --foreground: light-dark(#09090b, #fafafa);
+  --muted: light-dark(#63636b, #a1a1aa);
+  --surface: light-dark(#f4f4f5, #18181b);
+  --border: light-dark(#e4e4e7, #27272a);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+header,
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid light-dark(#3b82f6, #60a5fa);
+  outline-offset: 2px;
+}
+
+h1 {
+  margin: 1rem 0 0.25rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+}
+
+.lead,
+.tile span {
+  color: var(--muted);
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font: 14px/1.5 ui-monospace, monospace;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 2rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.tile strong {
+  margin-top: 0.75rem;
+}
+
+.tile:hover strong {
+  text-decoration: underline;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["components", "server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+repository = "https://github.com/FabortLabs/incular-registry"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+# `content` and `context` are both the right words.
+similar_names = "allow"
+# A promise about every future version that builder methods do not need.
+missing_const_for_fn = "allow"
+# Whether a control is hovered, pressed, focused and enabled are separate facts.
+struct_excessive_bools = "allow"
+struct_field_names = "allow"
+assert_is_empty = "allow"
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+# Dependencies are slow to run unoptimized (text shaping, the software
+# renderer in CI) and rarely change.
+[profile.dev.package."*"]
+opt-level = 1
+debug = false

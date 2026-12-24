@@ -1,0 +1,217 @@
+//! Drives a widget the way a window does: laid out, painted, clicked and
+//! typed into, on a clock the test controls.
+
+use incular::{
+    core::KeyboardKey,
+    platform::{PhysicalSize, WindowMetrics},
+    prelude::*,
+    runtime::Runtime,
+    semantics::{Role, SemanticAction, SemanticActionKind, SemanticNode},
+};
+use incular_registry_components::ui::theme::Theme;
+use std::time::{Duration, Instant};
+
+pub fn center(bounds: Rect) -> Offset {
+    Offset::new(
+        bounds.origin.x + bounds.size.width / 2.0,
+        bounds.origin.y + bounds.size.height / 2.0,
+    )
+}
+
+/// The width and height of a window.
+pub type Window = [u16; 2];
+
+pub struct Harness {
+    pub runtime: Runtime,
+    size: Size,
+    now: Instant,
+}
+
+impl Harness {
+    /// Shows `content` centered in a 640 by 480 window.
+    pub fn new(theme: Theme, content: impl Into<Widget>) -> Self {
+        Self::sized(theme, [640, 480], Center::new(content))
+    }
+
+    /// Shows `content` in a `window`.
+    pub fn sized(theme: Theme, window: Window, content: impl Into<Widget>) -> Self {
+        let content = content.into();
+        Self::from_build(window, move || {
+            theme.scope(
+                Container::new()
+                    .color(theme.background)
+                    .child(content.clone()),
+            )
+        })
+    }
+
+    /// Shows what `build` returns, rebuilt when a signal it reads changes.
+    pub fn from_build([width, height]: Window, build: impl Fn() -> Widget + 'static) -> Self {
+        let mut runtime =
+            Application::new(move |_| Directionality::new(TextDirection::Ltr, build()).into())
+                .expect("the app builds")
+                .into_runtime();
+        runtime.update_window_metrics(WindowMetrics::new(
+            PhysicalSize::new(width.into(), height.into()),
+            1.0,
+        ));
+        runtime.tree_mut().set_semantics_enabled(true);
+        let mut harness = Self {
+            runtime,
+            size: Size::new(width.into(), height.into()),
+            now: Instant::now(),
+        };
+        harness.settle();
+        harness
+    }
+
+    /// Moves the clock on and draws one frame.
+    pub fn advance(&mut self, duration: Duration) {
+        self.now += duration;
+        self.runtime
+            .run_frame_at(Constraints::tight(self.size), self.now)
+            .expect("the frame lays out");
+    }
+
+    /// Runs frames until animations and focus changes are done.
+    pub fn settle(&mut self) {
+        for _ in 0..40 {
+            self.advance(Duration::from_millis(16));
+        }
+    }
+
+    fn input(&mut self, event: InputEvent) {
+        let _ = self.runtime.handle_input_at(event, self.now);
+        self.advance(Duration::from_millis(16));
+    }
+
+    pub fn move_to(&mut self, position: Offset) {
+        self.input(InputEvent::Pointer {
+            phase: PointerPhase::Move,
+            position,
+        });
+    }
+
+    pub fn press_at(&mut self, position: Offset) {
+        self.move_to(position);
+        self.input(InputEvent::Pointer {
+            phase: PointerPhase::Down,
+            position,
+        });
+    }
+
+    pub fn release_at(&mut self, position: Offset) {
+        self.input(InputEvent::Pointer {
+            phase: PointerPhase::Up,
+            position,
+        });
+        self.settle();
+    }
+
+    pub fn click_at(&mut self, position: Offset) {
+        self.press_at(position);
+        self.release_at(position);
+    }
+
+    /// Clicks the control with this role and accessible name.
+    pub fn click(&mut self, role: Role, label: &str) {
+        let center = center(self.node(role, label).bounds);
+        self.click_at(center);
+    }
+
+    pub fn key(&mut self, code: Code) {
+        self.key_as(code, &KeyboardKey::default(), Modifiers::empty());
+    }
+
+    pub fn shift_tab(&mut self) {
+        self.key_as(Code::Tab, &KeyboardKey::default(), Modifiers::SHIFT);
+    }
+
+    /// Presses the key that types `character`.
+    pub fn character(&mut self, code: Code, character: &str) {
+        self.key_as(
+            code,
+            &KeyboardKey::Character(character.into()),
+            Modifiers::empty(),
+        );
+    }
+
+    fn key_as(&mut self, code: Code, key: &KeyboardKey, modifiers: Modifiers) {
+        for state in [KeyState::Down, KeyState::Up] {
+            self.input(InputEvent::Key(KeyboardEvent {
+                state,
+                key: key.clone(),
+                code,
+                modifiers,
+                ..KeyboardEvent::default()
+            }));
+        }
+        self.settle();
+    }
+
+    /// Repeats a held key without releasing it.
+    pub fn hold(&mut self, code: Code, repeats: usize) {
+        for index in 0..=repeats {
+            self.input(InputEvent::Key(KeyboardEvent {
+                state: KeyState::Down,
+                code,
+                repeat: index > 0,
+                ..KeyboardEvent::default()
+            }));
+        }
+        self.settle();
+    }
+
+    pub fn text(&mut self, text: &str) {
+        self.input(InputEvent::Text(text.into()));
+        self.settle();
+    }
+
+    /// Activates a control the way a screen reader does.
+    pub fn activate(&mut self, role: Role, label: &str) -> bool {
+        let id = self.node(role, label).id;
+        let activated = self
+            .runtime
+            .dispatch_semantic_action(id, SemanticAction::Activate);
+        self.settle();
+        activated
+    }
+
+    pub fn find(&self, role: Role, label: &str) -> Option<&SemanticNode> {
+        self.nodes()
+            .find(|node| node.role == role && node.label.as_deref() == Some(label))
+    }
+
+    pub fn node(&self, role: Role, label: &str) -> &SemanticNode {
+        self.find(role, label)
+            .unwrap_or_else(|| panic!("no {role:?} named {label:?} in\n{}", self.dump()))
+    }
+
+    pub fn nodes(&self) -> impl Iterator<Item = &SemanticNode> {
+        self.runtime.tree().semantics().iter().map(|(_, node)| node)
+    }
+
+    /// The accessible name of the focused control.
+    pub fn focused(&self) -> Option<&str> {
+        self.nodes()
+            .find(|node| node.state.focused)
+            .and_then(|node| node.label.as_deref())
+    }
+
+    pub fn dump(&self) -> String {
+        let nodes: Vec<String> = self
+            .nodes()
+            .map(|node| {
+                format!(
+                    "{:?} {:?} {:?} focused={} activates={}",
+                    node.role,
+                    node.label,
+                    node.bounds,
+                    node.state.focused,
+                    node.supports_action(SemanticActionKind::Activate),
+                )
+            })
+            .collect();
+        nodes.join("\n")
+    }
+}

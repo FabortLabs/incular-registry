@@ -1,0 +1,125 @@
+//! A panel of any content that opens next to a button.
+
+use super::{
+    button::Button,
+    focus_panel::focus_panel,
+    popup::{Popup, PopupAlign},
+    theme::Theme,
+};
+use incular::{prelude::*, widgets::BuildContext};
+use std::rc::Rc;
+
+/// Closes the popover that owns it.
+#[derive(Clone)]
+pub struct PopoverHandle {
+    controller: MenuController,
+    trigger: FocusNode,
+    panel: FocusScopeNode,
+}
+
+impl PopoverHandle {
+    /// Closes the popover and returns focus to its button.
+    pub fn close(&self) {
+        self.controller.close();
+        self.trigger.request_focus();
+    }
+}
+
+type Content = Rc<dyn Fn(&BuildContext<'_>, &PopoverHandle) -> Widget>;
+
+/// A button that opens a panel. Opening moves focus into the panel; Escape,
+/// a click elsewhere or [`PopoverHandle::close`] closes it.
+#[derive(Clone)]
+pub struct Popover {
+    trigger: Button,
+    content: Content,
+    align: PopupAlign,
+}
+
+/// The state one mounted popover keeps between builds.
+struct Local {
+    handle: PopoverHandle,
+    open: Signal<bool>,
+}
+
+impl Popover {
+    /// `trigger` opens the panel; its own `on_press` is not called.
+    #[must_use]
+    pub fn new(
+        trigger: Button,
+        content: impl Fn(&BuildContext<'_>, &PopoverHandle) -> Widget + 'static,
+    ) -> Self {
+        Self {
+            trigger,
+            content: Rc::new(content),
+            align: PopupAlign::default(),
+        }
+    }
+
+    #[must_use]
+    pub fn align(mut self, align: PopupAlign) -> Self {
+        self.align = align;
+        self
+    }
+
+    fn build(&self, local: &Local, context: &BuildContext<'_>) -> Widget {
+        let open = local.open.get();
+        let controller = local.handle.controller.clone();
+        let trigger = self
+            .trigger
+            .clone()
+            .into_pressable()
+            .focus_node(local.handle.trigger.clone())
+            .semantics(move |semantics| semantics.expanded(open))
+            .on_press(move || {
+                if controller.is_open() {
+                    controller.close();
+                } else {
+                    controller.open(None);
+                }
+            });
+        let (content, handle) = (self.content.clone(), local.handle.clone());
+        let (opened, closed) = (local.open.clone(), local.open.clone());
+        Popup::new(local.handle.controller.clone(), trigger, move |context| {
+            panel(&content, &handle, context)
+        })
+        .align(self.align)
+        .on_open(move || {
+            opened.set(true);
+        })
+        .on_close(move || {
+            closed.set(false);
+        })
+        .build(context)
+    }
+}
+
+fn panel(content: &Content, handle: &PopoverHandle, context: &BuildContext<'_>) -> Widget {
+    let theme = Theme::of(context);
+    let panel = Container::new()
+        .padding(EdgeInsets::all(16.0))
+        .decoration(theme.popover_decoration())
+        .child(content(context, handle));
+    let escape = handle.clone();
+    focus_panel(handle.panel.clone(), panel, move || {
+        escape.close();
+        true
+    })
+}
+
+impl From<Popover> for Widget {
+    fn from(value: Popover) -> Self {
+        Self::with_mounted_value_and_deactivate(
+            || Local {
+                handle: PopoverHandle {
+                    controller: MenuController::new(),
+                    trigger: FocusNode::new(),
+                    panel: FocusScopeNode::new(),
+                },
+                open: Signal::new(false),
+            },
+            move |local, context| value.build(local, context),
+            |local| local.handle.controller.close(),
+        )
+    }
+}
