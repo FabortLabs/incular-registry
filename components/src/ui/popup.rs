@@ -171,6 +171,14 @@ impl Popup {
         } = self;
         let close = controller.clone();
         let mut popup = RawMenuAnchor::new(controller, move |_, info| {
+            // Opened at a position, the content goes there instead.
+            let anchor = info.position.map_or(info.anchor_rect, |position| {
+                let origin = Offset::new(
+                    info.anchor_rect.origin.x + position.x,
+                    info.anchor_rect.origin.y + position.y,
+                );
+                Rect::from_origin_size(origin, Size::new(0.0, 0.0))
+            });
             let content = content.clone();
             let dismiss = close.clone();
             // Covers the window, so a click outside closes the popup and
@@ -182,7 +190,7 @@ impl Popup {
                 Widget::from(barrier),
                 CustomSingleChildLayout::new(
                     Placement {
-                        anchor: info.anchor_rect,
+                        anchor,
                         overlay: info.overlay_size,
                         align,
                         match_width,

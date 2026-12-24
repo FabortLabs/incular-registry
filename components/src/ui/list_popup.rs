@@ -65,10 +65,12 @@ impl ListRow {
     }
 }
 
-/// A trigger with a list of rows that opens under it.
+/// Rows that open next to an anchor, and what the keyboard does in them.
+///
+/// [`ListPopup`] adds a trigger; other controls can call [`Self::open`],
+/// [`Self::on_open_key`] and [`Self::attach`] with a [`ListState`].
 #[derive(Clone)]
-pub struct ListPopup {
-    trigger: Rc<dyn Fn(bool) -> Pressable>,
+pub struct List {
     rows: Rc<[ListRow]>,
     selected: Option<usize>,
     align: PopupAlign,
@@ -76,19 +78,21 @@ pub struct ListPopup {
     role: SemanticRole,
 }
 
-/// The state one mounted list popup keeps between builds.
+/// The state one mounted list keeps between builds.
 #[derive(Clone)]
-struct Local {
-    controller: MenuController,
-    focus: FocusNode,
-    open: Signal<bool>,
+pub struct ListState {
+    pub controller: MenuController,
+    /// Has focus while the list is open.
+    pub focus: FocusNode,
+    /// Follows whether the list is open.
+    pub open: Signal<bool>,
     highlighted: Signal<Option<usize>>,
     /// Replaced on each opening, to start at the highlighted row.
     scroll: Rc<RefCell<ScrollController>>,
 }
 
-impl Local {
-    fn new() -> Self {
+impl Default for ListState {
+    fn default() -> Self {
         Self {
             controller: MenuController::new(),
             focus: FocusNode::new(),
@@ -99,16 +103,10 @@ impl Local {
     }
 }
 
-impl ListPopup {
-    /// `trigger` builds the control that opens the list, told whether the
-    /// list is open.
+impl List {
     #[must_use]
-    pub fn new(
-        trigger: impl Fn(bool) -> Pressable + 'static,
-        rows: impl IntoIterator<Item = ListRow>,
-    ) -> Self {
+    pub fn new(rows: impl IntoIterator<Item = ListRow>) -> Self {
         Self {
-            trigger: Rc::new(trigger),
             rows: rows.into_iter().collect(),
             selected: None,
             align: PopupAlign::default(),
@@ -117,34 +115,7 @@ impl ListPopup {
         }
     }
 
-    /// The row highlighted when the list opens.
-    #[must_use]
-    pub fn selected(mut self, row: Option<usize>) -> Self {
-        self.selected = row;
-        self
-    }
-
-    #[must_use]
-    pub fn align(mut self, align: PopupAlign) -> Self {
-        self.align = align;
-        self
-    }
-
-    /// Makes the list at least as wide as the trigger.
-    #[must_use]
-    pub fn match_width(mut self, match_width: bool) -> Self {
-        self.match_width = match_width;
-        self
-    }
-
-    /// The role of the open list. Defaults to a menu.
-    #[must_use]
-    pub fn role(mut self, role: SemanticRole) -> Self {
-        self.role = role;
-        self
-    }
-
-    fn highlight(&self, local: &Local, row: Option<usize>) {
+    fn highlight(&self, local: &ListState, row: Option<usize>) {
         local.highlighted.set(row);
         let Some(row) = row else { return };
         reveal(
@@ -159,53 +130,70 @@ impl ListPopup {
         PADDING + self.rows[..row].iter().map(ListRow::height).sum::<f32>()
     }
 
-    fn open(&self, local: &Local, highlight: Option<usize>) {
+    /// Opens under the anchor, or at `position` in it, with a row highlighted.
+    pub fn open(&self, local: &ListState, highlight: Option<usize>, position: Option<Offset>) {
         // Two rows above the highlighted one stay visible, for context.
         let start = highlight.map_or(0.0, |row| self.top(row) - PADDING);
         let start = 2.0f32.mul_add(-ListItem::HEIGHT, start).max(0.0);
         *local.scroll.borrow_mut() = ScrollController::new().with_initial_scroll_offset(start);
         local.highlighted.set(highlight);
         local.focus.request_focus();
-        local.controller.open(None);
+        local.controller.open(position);
     }
 
-    fn choose(&self, local: &Local, row: usize) {
+    fn choose(&self, local: &ListState, row: usize) {
         if let Some(item) = self.rows.get(row).and_then(ListRow::choosable) {
             local.controller.close();
             (item.on_choose)();
         }
     }
 
-    fn on_key(&self, local: &Local, event: &KeyboardEvent) -> bool {
+    fn step(&self, code: Code, current: Option<usize>) -> Option<usize> {
         let enabled: Vec<bool> = self
             .rows
             .iter()
             .map(|row| row.choosable().is_some())
             .collect();
-        let vertical = |code, current| {
-            step(
-                code,
-                current,
-                &enabled,
-                Direction::Vertical,
-                TextDirection::Ltr,
-            )
-        };
+        step(
+            code,
+            current,
+            &enabled,
+            Direction::Vertical,
+            TextDirection::Ltr,
+        )
+    }
+
+    /// The first row that can be chosen.
+    #[must_use]
+    pub fn first(&self) -> Option<usize> {
+        self.step(Code::Home, None)
+    }
+
+    /// Handles a key on the trigger of a list that opens under it; returns
+    /// whether it used the key.
+    #[must_use]
+    pub fn on_key(&self, local: &ListState, event: &KeyboardEvent) -> bool {
         if !local.controller.is_open() {
             return match event.code {
                 Code::ArrowDown | Code::Enter | Code::NumpadEnter | Code::Space => {
-                    let first = self.selected.or_else(|| vertical(Code::Home, None));
-                    self.open(local, first);
+                    let first = self.selected.or_else(|| self.first());
+                    self.open(local, first, None);
                     true
                 }
                 Code::ArrowUp => {
-                    let last = self.selected.or_else(|| vertical(Code::End, None));
-                    self.open(local, last);
+                    let last = self.selected.or_else(|| self.step(Code::End, None));
+                    self.open(local, last, None);
                     true
                 }
                 _ => false,
             };
         }
+        self.on_open_key(local, event)
+    }
+
+    /// Handles a key while the list is open; returns whether it used the key.
+    #[must_use]
+    pub fn on_open_key(&self, local: &ListState, event: &KeyboardEvent) -> bool {
         let current = local.highlighted.get_untracked();
         match event.code {
             Code::Escape => local.controller.close(),
@@ -220,7 +208,9 @@ impl ListPopup {
                 }
             }
             code => {
-                let next = vertical(code, current).or_else(|| self.typeahead(event, current));
+                let next = self
+                    .step(code, current)
+                    .or_else(|| self.typeahead(event, current));
                 match next {
                     Some(row) => self.highlight(local, Some(row)),
                     None => return false,
@@ -252,24 +242,40 @@ impl ListPopup {
             })
     }
 
-    fn build(&self, local: &Local, context: &BuildContext<'_>) -> Widget {
+    /// Adds the trigger behaviour to `control` and attaches the list to it.
+    #[must_use]
+    pub fn trigger(
+        &self,
+        local: &ListState,
+        control: Pressable,
+        context: &BuildContext<'_>,
+    ) -> Widget {
         let open = local.open.get();
         let (press, press_local) = (self.clone(), local.clone());
-        let (key, key_local) = (self.clone(), local.clone());
-        let trigger = (self.trigger)(open)
+        let trigger = control
             .focus_node(local.focus.clone())
             .semantics(move |semantics| semantics.expanded(open))
-            .on_key(move |event| key.on_key(&key_local, event))
             .on_press(move || {
                 if press_local.controller.is_open() {
                     press_local.controller.close();
                 } else {
-                    press.open(&press_local, press.selected);
+                    press.open(&press_local, press.selected, None);
                 }
             });
+        self.attach(local, trigger, context)
+    }
+
+    /// `anchor` with the list, which opens next to it.
+    #[must_use]
+    pub fn attach(
+        &self,
+        local: &ListState,
+        anchor: impl Into<Widget>,
+        context: &BuildContext<'_>,
+    ) -> Widget {
         let (list, list_local) = (self.clone(), local.clone());
         let (opened, closed) = (local.open.clone(), local.open.clone());
-        Popup::new(local.controller.clone(), trigger, move |context| {
+        Popup::new(local.controller.clone(), anchor, move |context| {
             list.list(&list_local, &Theme::of(context))
         })
         .align(self.align)
@@ -283,7 +289,7 @@ impl ListPopup {
         .build(context)
     }
 
-    fn list(&self, local: &Local, theme: &Theme) -> Widget {
+    fn list(&self, local: &ListState, theme: &Theme) -> Widget {
         let highlighted = local.highlighted.get();
         let rows = self.rows.iter().enumerate().map(|(index, row)| match row {
             ListRow::Item(item) => self.item(local, theme, index, item, highlighted == Some(index)),
@@ -317,7 +323,7 @@ impl ListPopup {
 
     fn item(
         &self,
-        local: &Local,
+        local: &ListState,
         theme: &Theme,
         index: usize,
         item: &ListItem,
@@ -384,11 +390,65 @@ fn reveal(scroll: &ScrollController, top: f32, length: f32) {
     scroll.jump_to(target.clamp(scroll.min_offset(), scroll.max_offset()));
 }
 
+/// A trigger with a list of rows that opens under it.
+#[derive(Clone)]
+pub struct ListPopup {
+    trigger: Rc<dyn Fn(bool) -> Pressable>,
+    list: List,
+}
+
+impl ListPopup {
+    /// `trigger` builds the control that opens the list, told whether the
+    /// list is open.
+    #[must_use]
+    pub fn new(
+        trigger: impl Fn(bool) -> Pressable + 'static,
+        rows: impl IntoIterator<Item = ListRow>,
+    ) -> Self {
+        Self {
+            trigger: Rc::new(trigger),
+            list: List::new(rows),
+        }
+    }
+
+    /// The row highlighted when the list opens.
+    #[must_use]
+    pub fn selected(mut self, row: Option<usize>) -> Self {
+        self.list.selected = row;
+        self
+    }
+
+    #[must_use]
+    pub fn align(mut self, align: PopupAlign) -> Self {
+        self.list.align = align;
+        self
+    }
+
+    /// Makes the list at least as wide as the trigger.
+    #[must_use]
+    pub fn match_width(mut self, match_width: bool) -> Self {
+        self.list.match_width = match_width;
+        self
+    }
+
+    /// The role of the open list. Defaults to a menu.
+    #[must_use]
+    pub fn role(mut self, role: SemanticRole) -> Self {
+        self.list.role = role;
+        self
+    }
+}
+
 impl From<ListPopup> for Widget {
     fn from(value: ListPopup) -> Self {
         Self::with_mounted_value_and_deactivate(
-            Local::new,
-            move |local, context| value.build(local, context),
+            ListState::default,
+            move |local, context| {
+                let (list, state) = (value.list.clone(), local.clone());
+                let control = (value.trigger)(local.open.get())
+                    .on_key(move |event| list.on_key(&state, event));
+                value.list.trigger(local, control, context)
+            },
             |local| local.controller.close(),
         )
     }
