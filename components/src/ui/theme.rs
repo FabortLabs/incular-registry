@@ -106,16 +106,21 @@ impl Theme {
 
     /// Gives `child`, usually the whole app, this theme.
     ///
-    /// Around the whole app it also adds the focus scope that lets focus go
-    /// back to where it was when a dialog or popover closes.
+    /// Around the whole app it also paints the theme's background, and adds
+    /// the focus scope that lets focus go back to where it was when a dialog
+    /// or popover closes.
     #[must_use]
     pub fn scope(self, child: impl Into<Widget>) -> Widget {
         let child = child.into();
+        let background = self.background;
         self.provide(Widget::with_mounted_value_and_deactivate(
             FocusScopeNode::new,
             move |scope, context| match Focus::maybe_of_context(context, true, false) {
                 Some(_) => child.clone(),
-                None => FocusScope::new(child.clone()).node(scope.clone()).into(),
+                None => {
+                    let page = Container::new().color(background).child(child.clone());
+                    FocusScope::new(page).node(scope.clone()).into()
+                }
             },
             |_| {},
         ))

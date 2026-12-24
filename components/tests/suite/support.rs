@@ -36,13 +36,7 @@ impl Harness {
     /// Shows `content` in a `window`.
     pub fn sized(theme: Theme, window: Window, content: impl Into<Widget>) -> Self {
         let content = content.into();
-        Self::from_build(window, move || {
-            theme.scope(
-                Container::new()
-                    .color(theme.background)
-                    .child(content.clone()),
-            )
-        })
+        Self::from_build(window, move || theme.scope(content.clone()))
     }
 
     /// Shows what `build` returns, rebuilt when a signal it reads changes.

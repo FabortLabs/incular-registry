@@ -40,11 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .spacing(32.0),
         )
         .padding(EdgeInsets::all(32.0));
-        Directionality::new(
-            TextDirection::Ltr,
-            theme.scope(Container::new().color(theme.background).child(page)),
-        )
-        .into()
+        Directionality::new(TextDirection::Ltr, theme.scope(page)).into()
     })?;
     incular::run(app)?;
     Ok(())
