@@ -1,5 +1,7 @@
 # The registry server, without the graphics stack the gallery needs.
-FROM rust:1.101-slim AS build
+# rustup in this image installs the version in rust-toolchain.toml, so the tag
+# need not name it.
+FROM rust:1-slim AS build
 WORKDIR /registry
 COPY . .
 RUN cargo build --release --locked --package incular-registry
