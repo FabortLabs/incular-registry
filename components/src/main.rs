@@ -2,15 +2,14 @@
 
 use incular::prelude::*;
 use incular_registry_components::{
-    previews::PREVIEWS,
+    previews::previews,
     ui::{switch::Switch, theme::Theme},
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dark = Signal::new(false);
     // Built once, so the previews keep their state when the theme changes.
-    let previews: Vec<(&str, Widget)> = PREVIEWS
-        .iter()
+    let previews: Vec<(&str, Widget)> = previews()
         .map(|preview| (preview.name, (preview.build)()))
         .collect();
     let app = Application::new(move |_| {

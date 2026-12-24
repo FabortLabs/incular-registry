@@ -14,7 +14,19 @@ pub const VERSION: u32 = 1;
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Index {
     pub schema: u32,
+    /// The collections items are grouped in.
+    #[serde(default)]
+    pub groups: Vec<Group>,
     pub items: Vec<Summary>,
+}
+
+/// Items that belong together, such as those ported from one library. Their
+/// names start with the group's: `magicui/marquee`.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Group {
+    pub name: String,
+    pub title: String,
+    pub description: String,
 }
 
 /// What a listing or search needs to know about an item.

@@ -12,8 +12,8 @@ use thiserror::Error;
 pub struct Source {
     /// The first paragraph of the module documentation, on one line.
     pub summary: String,
-    /// The sibling modules it uses through `super::`.
-    pub siblings: BTreeSet<String>,
+    /// The items it uses, by name.
+    pub items: BTreeSet<String>,
     /// The external crates it uses, standard library excluded.
     pub crates: BTreeSet<String>,
 }
@@ -26,13 +26,16 @@ pub enum SourceError {
     Undocumented,
     #[error("it uses `crate::{0}`; use `super::`, since an app can keep components anywhere")]
     AbsolutePath(String),
+    #[error("it uses `{0}`, which is outside the components")]
+    Outside(String),
 }
 
 /// Crates every program can use without declaring them.
 const BUILT_IN: [&str; 3] = ["alloc", "core", "std"];
 
 impl Source {
-    pub fn parse(text: &str) -> Result<Self, SourceError> {
+    /// Reads the source of an item in `group`, if it is in one.
+    pub fn parse(text: &str, group: Option<&str>) -> Result<Self, SourceError> {
         let file = syn::parse_file(text)?;
         let summary = summary(&file.attrs);
         if summary.is_empty() {
@@ -40,14 +43,29 @@ impl Source {
         }
         let mut paths = Paths::default();
         paths.visit_file(&file);
-        if let Some(path) = paths.absolute {
-            return Err(SourceError::AbsolutePath(path));
-        }
-        Ok(Self {
+        let mut source = Self {
             summary,
-            siblings: paths.siblings,
-            crates: paths.crates,
-        })
+            ..Self::default()
+        };
+        for path in paths.0 {
+            let up = path.iter().take_while(|name| *name == "super").count();
+            let name = path.get(up);
+            match (up, group, name) {
+                (0, _, Some(first)) if first == "crate" => {
+                    return Err(SourceError::AbsolutePath(path[1..].join("::")));
+                }
+                (1, None, Some(name)) | (2, Some(_), Some(name)) => {
+                    source.items.insert(name.clone());
+                }
+                (1, Some(group), Some(name)) => {
+                    source.items.insert(format!("{group}/{name}"));
+                }
+                (0, _, _) | (1 | 2, _, None) => {}
+                _ => return Err(SourceError::Outside(path.join("::"))),
+            }
+        }
+        source.crates = paths.1;
+        Ok(source)
     }
 }
 
@@ -71,70 +89,43 @@ fn summary(attributes: &[Attribute]) -> String {
     paragraph.join(" ")
 }
 
+/// Every path in the file, and the crates its imports name.
 #[derive(Default)]
-struct Paths {
-    siblings: BTreeSet<String>,
-    crates: BTreeSet<String>,
-    absolute: Option<String>,
-}
+struct Paths(Vec<Vec<String>>, BTreeSet<String>);
 
-impl Paths {
-    /// Records the first two segments of a path.
-    fn record(&mut self, first: &str, second: Option<&str>) {
-        match (first, second) {
-            ("super", Some(sibling)) => {
-                self.siblings.insert(sibling.to_owned());
-            }
-            ("crate", second) => {
-                let path = second.unwrap_or_default().to_owned();
-                self.absolute.get_or_insert(path);
-            }
-            _ => {}
-        }
-    }
-
-    fn record_use(&mut self, tree: &UseTree) {
-        match tree {
-            UseTree::Path(path) => {
-                let first = path.ident.to_string();
-                for second in heads(&path.tree) {
-                    self.record(&first, second.as_deref());
-                }
-                let relative = ["crate", "self", "super"].contains(&first.as_str());
-                if !relative && !BUILT_IN.contains(&first.as_str()) {
-                    self.crates.insert(first);
-                }
-            }
-            UseTree::Group(group) => group.items.iter().for_each(|tree| self.record_use(tree)),
-            UseTree::Name(_) | UseTree::Rename(_) | UseTree::Glob(_) => {}
-        }
-    }
-}
-
-/// The first names under a `use` tree; `None` for a glob.
-fn heads(tree: &UseTree) -> Vec<Option<String>> {
+/// The paths a `use` tree imports; a glob adds no name.
+fn imports(tree: &UseTree) -> Vec<Vec<String>> {
     match tree {
-        UseTree::Path(path) => vec![Some(path.ident.to_string())],
-        UseTree::Name(name) => vec![Some(name.ident.to_string())],
-        UseTree::Rename(rename) => vec![Some(rename.ident.to_string())],
-        UseTree::Glob(_) => vec![None],
-        UseTree::Group(group) => group.items.iter().flat_map(heads).collect(),
+        UseTree::Path(path) => imports(&path.tree)
+            .into_iter()
+            .map(|mut rest| {
+                rest.insert(0, path.ident.to_string());
+                rest
+            })
+            .collect(),
+        UseTree::Name(name) => vec![vec![name.ident.to_string()]],
+        UseTree::Rename(rename) => vec![vec![rename.ident.to_string()]],
+        UseTree::Glob(_) => vec![Vec::new()],
+        UseTree::Group(group) => group.items.iter().flat_map(imports).collect(),
     }
 }
 
 impl<'ast> Visit<'ast> for Paths {
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
-        self.record_use(&item.tree);
+        for path in imports(&item.tree) {
+            let first = path.first().map_or("", String::as_str);
+            let relative = ["crate", "self", "super"].contains(&first);
+            if path.len() > 1 && !relative && !BUILT_IN.contains(&first) {
+                self.1.insert(first.to_owned());
+            }
+            self.0.push(path);
+        }
     }
 
     fn visit_path(&mut self, path: &'ast syn::Path) {
-        let mut segments = path
-            .segments
-            .iter()
-            .map(|segment| segment.ident.to_string());
-        if let Some(first) = segments.next() {
-            self.record(&first, segments.next().as_deref());
-        }
+        let segments = path.segments.iter();
+        self.0
+            .push(segments.map(|segment| segment.ident.to_string()).collect());
         visit::visit_path(self, path);
     }
 

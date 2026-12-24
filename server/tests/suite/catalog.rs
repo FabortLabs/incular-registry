@@ -84,7 +84,10 @@ fn a_component_needs_both_preview_images() {
 fn mistakes_are_named() {
     let theme = |source| Package::new().write("src/ui/theme.rs", source).error();
     let cases = [
-        (theme("//! Colors.\nuse super::gone::X;\n"), "super::gone"),
+        (
+            theme("//! Colors.\nuse super::gone::X;\n"),
+            "theme uses gone",
+        ),
         (theme("//! Colors.\nuse serde::X;\n"), "serde"),
         (theme("//! Colors.\nuse local::X;\n"), "local"),
         (
@@ -95,7 +98,7 @@ fn mistakes_are_named() {
             Package::new()
                 .write("src/ui/mod.rs", "// pub mod theme;\n")
                 .error(),
-            "does not declare",
+            "no mod.rs declares card_list",
         ),
         (
             Package::new()
@@ -141,4 +144,50 @@ fn sources_must_be_documented_portable_rust() {
         let message = source.to_string();
         assert!(message.contains(expected), "{message:?} says {expected:?}");
     }
+}
+
+fn grouped() -> Package {
+    Package::new()
+        .write(
+            "src/ui/kit/mod.rs",
+            "//! The kit\n//!\n//! Ported from\n//! a library.\n\npub mod base;\npub mod chip;\n",
+        )
+        .write("src/ui/kit/base.rs", "//! Shared.\n")
+        .write(
+            "src/ui/kit/chip.rs",
+            "//! A chip.\n\nuse super::{super::theme::Theme, base};\n",
+        )
+        .write("src/previews/kit/mod.rs", "previews![\"kit/\"; chip];\n")
+        .write("src/previews/kit/chip.rs", "// kit::chip::\n")
+        .write("previews/kit/chip-light.png", "light")
+        .write("previews/kit/chip-dark.png", "dark")
+}
+
+#[test]
+fn a_directory_is_a_group() {
+    let catalog = grouped().catalog();
+    let group = &catalog.groups[0];
+    assert_eq!((&*group.name, &*group.title), ("kit", "The kit"));
+    assert_eq!(group.description, "Ported from a library.");
+    let names: Vec<&str> = catalog
+        .entries
+        .iter()
+        .map(|entry| entry.item.summary.name.as_str())
+        .collect();
+    assert_eq!(names, ["card_list", "theme", "kit/base", "kit/chip"]);
+    let chip = &catalog.entries[3].item;
+    assert_eq!(chip.summary.title, "Chip");
+    assert_eq!(chip.requires, ["kit/base", "theme"]);
+    assert_eq!(chip.files[0].path, "kit/chip.rs");
+}
+
+#[test]
+fn a_group_says_what_it_is_and_stays_inside() {
+    let undocumented = grouped().write("src/ui/kit/mod.rs", "pub mod base;\npub mod chip;\n");
+    assert!(matches!(undocumented.error(), CatalogError::Group(name) if name == "kit"));
+    let outside = grouped().write(
+        "src/ui/kit/chip.rs",
+        "//! A chip.\n\nuse super::super::super::main;\n",
+    );
+    assert!(matches!(outside.error(), CatalogError::Source { .. }));
 }

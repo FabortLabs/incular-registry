@@ -15,12 +15,13 @@ fn every_component_has_a_description_and_an_example() {
         assert!(summary.description.ends_with('.'), "{}", summary.name);
         if summary.kind == Kind::Component {
             let usage = entry.item.usage.unwrap_or_default();
-            assert!(
-                usage.contains(&format!("ui::{}::", summary.name))
-                    || usage.contains(&format!("{}::", summary.name)),
-                "the example of {} uses it",
-                summary.name
-            );
+            for module in summary.name.split('/') {
+                assert!(
+                    usage.contains(&format!("{module}::")),
+                    "the example of {} uses it",
+                    summary.name
+                );
+            }
         }
     }
 }
@@ -42,14 +43,19 @@ fn every_link_between_pages_leads_somewhere() {
                 if link.starts_with("https://") {
                     continue;
                 }
-                let directory = page.rsplit_once('/').map_or("", |(directory, _)| directory);
-                let target = match link.strip_prefix("../") {
-                    Some(rest) => rest.to_owned(),
-                    None if link.starts_with('/') || directory.is_empty() => {
-                        link.trim_start_matches('/').to_owned()
+                let mut target: Vec<&str> = page.split('/').collect();
+                target.pop();
+                if link.starts_with('/') {
+                    target.clear();
+                }
+                for part in link.split('/').filter(|part| !part.is_empty()) {
+                    if part == ".." {
+                        target.pop();
+                    } else {
+                        target.push(part);
                     }
-                    None => format!("{directory}/{link}"),
-                };
+                }
+                let target = target.join("/");
                 assert!(site.get(&target).is_some(), "{page} links to {link}");
             }
         }

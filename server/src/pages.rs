@@ -3,7 +3,7 @@
 //! Links are relative, so the site works under any path on a static host.
 
 use crate::{
-    catalog::Catalog,
+    catalog::{Catalog, split_name},
     schema::{Item, Kind, Summary},
 };
 use maud::{DOCTYPE, Markup, html};
@@ -42,6 +42,11 @@ pub fn index(catalog: &Catalog) -> String {
             .map(|entry| &entry.item.summary)
             .filter(move |summary| summary.kind == kind)
     };
+    let components = |group: Option<&str>| {
+        of_kind(Kind::Component)
+            .filter(|summary| split_name(&summary.name).0 == group)
+            .collect()
+    };
     let content = html! {
         h1 { "Components you own" }
         p.lead {
@@ -49,21 +54,18 @@ pub fn index(catalog: &Catalog) -> String {
             "Change it however you like."
         }
         pre { code { "cargo incular add button dialog" } }
-        section.grid {
-            @for summary in of_kind(Kind::Component) {
-                a.tile href={ "items/" (summary.name) ".html" } {
-                    (preview(summary, ""))
-                    strong { (summary.title) }
-                    span { (summary.description) }
-                }
-            }
+        (grid(components(None)))
+        @for group in &catalog.groups {
+            h2 id=(group.name) { (group.title) }
+            p { (group.description) }
+            (grid(components(Some(&group.name))))
         }
         h2 { "Foundations" }
         p { "Components bring these in when they need them." }
         ul {
             @for summary in of_kind(Kind::Foundation) {
                 li {
-                    a href={ "items/" (summary.name) ".html" } { (summary.title) }
+                    a href={ "items/" (summary.name) ".html" } { (summary.name) }
                     ": " (summary.description)
                 }
             }
@@ -72,13 +74,27 @@ pub fn index(catalog: &Catalog) -> String {
     page("Incular registry", "", &content)
 }
 
+fn grid(summaries: Vec<&Summary>) -> Markup {
+    html! {
+        section.grid {
+            @for summary in summaries {
+                a.tile href={ "items/" (summary.name) ".html" } {
+                    (preview(summary, ""))
+                    strong { (summary.title) }
+                    span { (summary.description) }
+                }
+            }
+        }
+    }
+}
+
 fn preview(summary: &Summary, root: &str) -> Markup {
     let image = |theme: &str| format!("{root}previews/{}-{theme}.png", summary.name);
     html! {
         picture {
             source srcset=(image("dark")) media="(prefers-color-scheme: dark)";
             img src=(image("light")) alt={ (summary.title) " preview" }
-                width="480" height="300" loading="lazy";
+                width="480" loading="lazy";
         }
     }
 }
@@ -90,11 +106,16 @@ pub fn item(item: &Item) -> String {
         description,
         kind,
     } = &item.summary;
+    let root = if split_name(name).0.is_some() {
+        "../../"
+    } else {
+        "../"
+    };
     let content = html! {
         h1 { (title) }
         p.lead { (description) }
         @if *kind == Kind::Component {
-            (preview(&item.summary, "../"))
+            (preview(&item.summary, root))
         }
         h2 { "Add it" }
         pre { code { "cargo incular add " (name) } }
@@ -106,7 +127,7 @@ pub fn item(item: &Item) -> String {
                 dd {
                     @for (index, required) in item.requires.iter().enumerate() {
                         @if index > 0 { ", " }
-                        a href={ (required) ".html" } { (required) }
+                        a href={ (root) "items/" (required) ".html" } { (required) }
                     }
                 }
             }
@@ -129,7 +150,7 @@ pub fn item(item: &Item) -> String {
             pre { code { (file.content) } }
         }
     };
-    page(&format!("{title} · Incular registry"), "../", &content)
+    page(&format!("{title} · Incular registry"), root, &content)
 }
 
 /// Absolute links, because the missing page can be at any depth.

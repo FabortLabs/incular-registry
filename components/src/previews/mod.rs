@@ -4,14 +4,14 @@
 use incular::prelude::Widget;
 
 macro_rules! previews {
-    ($($name:ident $($opening:ident $opener:literal)? $([$height:literal])?),+ $(,)?) => {
+    ($group:literal; $($name:ident $($opening:ident $opener:literal)? $([$height:literal])?),+ $(,)?) => {
         $(mod $name;)+
 
-        /// Every preview, by component name.
-        pub const PREVIEWS: &[Preview] = &[$(Preview {
-            name: stringify!($name),
-            opening: opening(&[$(Opening::$opening($opener))?]),
-            height: height(&[$($height)?]),
+        /// The previews of this group, by component name.
+        pub const PREVIEWS: &[$crate::previews::Preview] = &[$($crate::previews::Preview {
+            name: concat!($group, stringify!($name)),
+            opening: $crate::previews::opening(&[$($crate::previews::Opening::$opening($opener))?]),
+            height: $crate::previews::height(&[$($height)?]),
             build: $name::preview,
         }),+];
     };
@@ -58,7 +58,31 @@ pub struct Preview {
     pub build: fn() -> Widget,
 }
 
-previews![
+mod diceui;
+mod eightbit;
+mod elevenlabs;
+mod evilcharts;
+mod kibo;
+mod magicui;
+mod neobrutalism;
+
+/// Every preview: the plain components, then those of each group.
+pub fn previews() -> impl Iterator<Item = &'static Preview> {
+    [
+        PREVIEWS,
+        diceui::PREVIEWS,
+        eightbit::PREVIEWS,
+        elevenlabs::PREVIEWS,
+        evilcharts::PREVIEWS,
+        kibo::PREVIEWS,
+        magicui::PREVIEWS,
+        neobrutalism::PREVIEWS,
+    ]
+    .into_iter()
+    .flatten()
+}
+
+previews!["";
     alert,
     badge,
     button,

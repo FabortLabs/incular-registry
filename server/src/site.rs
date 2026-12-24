@@ -53,6 +53,7 @@ impl Site {
         };
         let index = Index {
             schema: schema::VERSION,
+            groups: catalog.groups.clone(),
             items: catalog
                 .entries
                 .iter()

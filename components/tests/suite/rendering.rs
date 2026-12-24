@@ -6,7 +6,7 @@
 use crate::support::{Harness, center};
 use incular::{prelude::*, runtime::Screenshot, semantics::Role};
 use incular_registry_components::{
-    previews::{Opening, PREVIEWS, Preview},
+    previews::{Opening, Preview, previews},
     ui::theme::Theme,
 };
 use incular_wgpu::WgpuRenderer;
@@ -14,6 +14,7 @@ use std::{
     collections::HashMap,
     fs::File,
     path::{Path, PathBuf},
+    time::Duration,
 };
 
 const THEMES: [(&str, Theme); 2] = [("light", Theme::light()), ("dark", Theme::dark())];
@@ -52,6 +53,9 @@ fn show(preview: &Preview, theme: Theme) -> Harness {
             app.right_click_at(center);
         }
     }
+    // Past every opening animation; what loops goes on.
+    app.advance(Duration::from_secs(2));
+    app.settle();
     app
 }
 
@@ -84,7 +88,7 @@ fn every_preview_draws_something_in_both_themes() {
     let mut renderer = renderer();
     let update = std::env::var_os("UPDATE_PREVIEWS").is_some();
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
-    for preview in PREVIEWS {
+    for preview in previews() {
         for (name, theme) in THEMES {
             let mut app = show(preview, theme);
             let image = capture(&mut app, &mut renderer, 2.0);
@@ -128,7 +132,7 @@ fn every_preview_meets_the_accessibility_guidelines() {
         rule(&[("type", "minimumTapTarget"), ("targetSize", "24")]),
     ];
     let mut problems = Vec::new();
-    for preview in PREVIEWS {
+    for preview in previews() {
         for (name, theme) in THEMES {
             let mut app = show(preview, theme);
             for rule in &rules {

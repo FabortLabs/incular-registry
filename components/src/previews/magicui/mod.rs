@@ -1,0 +1,17 @@
+previews!["magicui/";
+    avatar_circles,
+    bento_grid [440],
+    border_beam,
+    circular_progress,
+    dot_pattern,
+    marquee,
+    meteors,
+    number_ticker,
+    orbiting_circles [420],
+    pulsating_button,
+    ripple,
+    safari,
+    shimmer_button,
+    typing_animation,
+    word_rotate,
+];

@@ -4,14 +4,14 @@
 //! documentation, and what it requires is what it imports.
 
 use crate::{
-    schema::{self, File, Item, Kind, Summary},
+    schema::{self, File, Group, Item, Kind, Summary},
     source::{Source, SourceError},
 };
 use semver::VersionReq;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs, io,
     path::{Path, PathBuf},
 };
@@ -24,6 +24,8 @@ pub const THEMES: [&str; 2] = ["light", "dark"];
 #[derive(Clone, Debug)]
 pub struct Catalog {
     /// Sorted by name.
+    pub groups: Vec<Group>,
+    /// Sorted by name; those outside a group come first.
     pub entries: Vec<Entry>,
 }
 
@@ -55,14 +57,16 @@ pub enum CatalogError {
     Source { path: PathBuf, source: SourceError },
     #[error("{0:?} is not a snake_case module name")]
     Name(String),
-    #[error("{item} uses `super::{missing}`, which is not in the registry")]
+    #[error("{item} uses {missing}, which is not in the registry")]
     MissingItem { item: String, missing: String },
     #[error("{item} uses the crate {missing}, which the components do not depend on")]
     MissingCrate { item: String, missing: String },
     #[error("there is a preview of {0}, which is not in the registry")]
     OrphanPreview(String),
-    #[error("mod.rs does not declare {0}, so nothing compiles it")]
+    #[error("no mod.rs declares {0}, so nothing compiles it")]
     Undeclared(String),
+    #[error("the documentation of {0} needs its title, a blank line and a description")]
+    Group(String),
 }
 
 /// The part of the component package's manifest the registry needs.
@@ -100,66 +104,115 @@ impl Catalog {
             .ok_or_else(|| CatalogError::NoIncular {
                 path: package.join("Cargo.toml"),
             })?;
-        let sources = modules(&package.join("src/ui"))?;
-        let mut usages = modules(&package.join("src/previews"))?;
-        let declared = read(&package.join("src/ui/mod.rs"))?;
+        let ui = package.join("src/ui");
+        let previews = package.join("src/previews");
+        let mut sources = modules(&ui, None)?;
+        let mut usages = modules(&previews, None)?;
+        let mut groups = Vec::new();
+        for name in directories(&ui)? {
+            groups.push(group(&ui, &name)?);
+            sources.extend(modules(&ui.join(&name), Some(&name))?);
+            if previews.join(&name).is_dir() {
+                usages.extend(modules(&previews.join(&name), Some(&name))?);
+            }
+        }
 
         let mut entries = Vec::new();
         for (name, (path, content)) in &sources {
-            if !declared
-                .lines()
-                .any(|line| line.trim() == format!("pub mod {name};"))
-            {
-                return Err(CatalogError::Undeclared(name.clone()));
-            }
-            let source = Source::parse(content).map_err(|source| CatalogError::Source {
-                path: path.clone(),
-                source,
-            })?;
-            if let Some(missing) = source
-                .siblings
+            let usage = usages.remove(name).map(|(_, content)| content);
+            let item = item(name, path, content, usage, incular, &requirements)?;
+            if let Some(missing) = item
+                .requires
                 .iter()
-                .find(|sibling| !sources.contains_key(*sibling))
+                .find(|name| !sources.contains_key(*name))
             {
                 return Err(CatalogError::MissingItem {
                     item: name.clone(),
                     missing: missing.clone(),
                 });
             }
-            let usage = usages.remove(name).map(|(_, content)| content);
             entries.push(Entry {
-                previews: match usage {
-                    Some(_) => previews(package, name)?,
-                    None => Vec::new(),
+                previews: match item.summary.kind {
+                    Kind::Component => images(package, name)?,
+                    Kind::Foundation => Vec::new(),
                 },
-                item: Item {
-                    schema: schema::VERSION,
-                    summary: Summary {
-                        name: name.clone(),
-                        title: title(name),
-                        description: source.summary,
-                        kind: if usage.is_some() {
-                            Kind::Component
-                        } else {
-                            Kind::Foundation
-                        },
-                    },
-                    incular: incular.clone(),
-                    requires: source.siblings.into_iter().collect(),
-                    dependencies: dependencies(name, source.crates, &requirements)?,
-                    files: vec![File {
-                        path: format!("{name}.rs"),
-                        sha256: sha256(content.as_bytes()),
-                        content: content.clone(),
-                    }],
-                    usage,
-                },
+                item,
             });
         }
         if let Some(orphan) = usages.into_keys().next() {
             return Err(CatalogError::OrphanPreview(orphan));
         }
-        Ok(Self { entries })
+        entries.sort_by_key(|entry| {
+            let name = &entry.item.summary.name;
+            (name.contains('/'), name.clone())
+        });
+        Ok(Self { groups, entries })
+    }
+}
+
+/// The group of an item, and its name in there.
+#[must_use]
+pub fn split_name(name: &str) -> (Option<&str>, &str) {
+    name.split_once('/')
+        .map_or((None, name), |(group, name)| (Some(group), name))
+}
+
+fn item(
+    name: &str,
+    path: &Path,
+    content: &str,
+    usage: Option<String>,
+    incular: &str,
+    requirements: &BTreeMap<String, String>,
+) -> Result<Item, CatalogError> {
+    let (group, base) = split_name(name);
+    let source = Source::parse(content, group).map_err(|source| CatalogError::Source {
+        path: path.to_owned(),
+        source,
+    })?;
+    Ok(Item {
+        schema: schema::VERSION,
+        summary: Summary {
+            name: name.to_owned(),
+            title: title(base),
+            description: source.summary,
+            kind: if usage.is_some() {
+                Kind::Component
+            } else {
+                Kind::Foundation
+            },
+        },
+        incular: incular.to_owned(),
+        requires: source.items.into_iter().collect(),
+        dependencies: dependencies(name, source.crates, requirements)?,
+        files: vec![File {
+            path: format!("{name}.rs"),
+            sha256: sha256(content.as_bytes()),
+            content: content.to_owned(),
+        }],
+        usage,
+    })
+}
+
+/// Reads a group from the documentation of its `mod.rs`: the title, then a
+/// paragraph that describes it.
+fn group(ui: &Path, name: &str) -> Result<Group, CatalogError> {
+    let text = read(&ui.join(name).join("mod.rs"))?;
+    let documentation: Vec<&str> = text
+        .lines()
+        .map_while(|line| line.strip_prefix("//!"))
+        .map(str::trim)
+        .collect();
+    let mut paragraphs = documentation.split(|line| line.is_empty());
+    match (paragraphs.next(), paragraphs.next()) {
+        (Some(title), Some(description)) if !title.is_empty() && !description.is_empty() => {
+            Ok(Group {
+                name: name.to_owned(),
+                title: title.join(" "),
+                description: description.join(" "),
+            })
+        }
+        _ => Err(CatalogError::Group(name.to_owned())),
     }
 }
 
@@ -208,28 +261,67 @@ fn dependencies(
         .collect()
 }
 
-/// The modules in `directory` other than `mod.rs`: path and source by name.
-fn modules(directory: &Path) -> Result<BTreeMap<String, (PathBuf, String)>, CatalogError> {
-    let unreadable = |source| CatalogError::Read {
-        path: directory.to_owned(),
-        source,
-    };
+/// The modules in `directory` other than `mod.rs`: path and source by item
+/// name. Every module must compile, so `mod.rs` has to mention it.
+fn modules(
+    directory: &Path,
+    group: Option<&str>,
+) -> Result<BTreeMap<String, (PathBuf, String)>, CatalogError> {
+    let declarations = read(&directory.join("mod.rs"))?;
+    let declared: BTreeSet<&str> = declarations
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .collect();
     let mut modules = BTreeMap::new();
-    for entry in fs::read_dir(directory).map_err(unreadable)? {
-        let path = entry.map_err(unreadable)?.path();
-        let name = path
-            .file_stem()
-            .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+    for path in list(directory)? {
+        let name = stem(&path);
         if path.extension().is_none_or(|extension| extension != "rs") || name == "mod" {
             continue;
         }
         if !is_module_name(&name) {
             return Err(CatalogError::Name(name));
         }
+        let item = group.map_or_else(|| name.clone(), |group| format!("{group}/{name}"));
+        if !declared.contains(name.as_str()) {
+            return Err(CatalogError::Undeclared(item));
+        }
         let content = read(&path)?;
-        modules.insert(name, (path, content));
+        modules.insert(item, (path, content));
     }
     Ok(modules)
+}
+
+/// The names of the directories in `directory`, sorted.
+fn directories(directory: &Path) -> Result<Vec<String>, CatalogError> {
+    let mut names = Vec::new();
+    for path in list(directory)? {
+        if path.is_dir() {
+            let name = stem(&path);
+            if !is_module_name(&name) {
+                return Err(CatalogError::Name(name));
+            }
+            names.push(name);
+        }
+    }
+    names.sort_unstable();
+    Ok(names)
+}
+
+fn list(directory: &Path) -> Result<Vec<PathBuf>, CatalogError> {
+    fs::read_dir(directory)
+        .and_then(|entries| {
+            entries
+                .map(|entry| entry.map(|entry| entry.path()))
+                .collect()
+        })
+        .map_err(|source| CatalogError::Read {
+            path: directory.to_owned(),
+            source,
+        })
+}
+
+fn stem(path: &Path) -> String {
+    path.file_stem()
+        .map_or_else(String::new, |name| name.to_string_lossy().into_owned())
 }
 
 fn is_module_name(name: &str) -> bool {
@@ -249,7 +341,7 @@ fn read(path: &Path) -> Result<String, CatalogError> {
         })
 }
 
-fn previews(package: &Path, name: &str) -> Result<Vec<Vec<u8>>, CatalogError> {
+fn images(package: &Path, name: &str) -> Result<Vec<Vec<u8>>, CatalogError> {
     THEMES
         .iter()
         .map(|theme| {

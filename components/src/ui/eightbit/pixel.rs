@@ -1,0 +1,107 @@
+//! The blocky frame and lettering that the 8-bit components share.
+
+use super::super::drawing::behind;
+use incular::{prelude::*, text::FontFamily};
+
+/// The side of one "pixel".
+pub const PIXEL: f32 = 4.0;
+
+/// Lettering for these components. For the full effect, bundle a pixel font
+/// such as Press Start 2P with your app and name it here.
+#[must_use]
+pub fn lettering(color: Color, size: f32) -> TextStyle {
+    TextStyle::new()
+        .family(FontFamily::Monospace)
+        .font_size(size)
+        .font_weight(FontWeight::BOLD)
+        .color(color)
+}
+
+#[derive(PartialEq)]
+struct Frame {
+    fill: Color,
+    line: Color,
+    shade: Option<Color>,
+}
+
+/// Puts `child` in a box whose corners are missing one pixel. The line needs
+/// [`PIXEL`] on every side, which this adds.
+#[must_use]
+pub fn frame(child: impl Into<Widget>, fill: Color, line: Color) -> Widget {
+    behind(
+        Padding::new(EdgeInsets::all(PIXEL), child),
+        Frame {
+            fill,
+            line,
+            shade: None,
+        },
+        draw,
+    )
+}
+
+/// A [`frame`] with a darker edge along the bottom and right, like a key that
+/// sticks out.
+#[must_use]
+pub fn raised(child: impl Into<Widget>, fill: Color, line: Color, shade: Color) -> Widget {
+    behind(
+        Padding::new(EdgeInsets::all(PIXEL), child),
+        Frame {
+            fill,
+            line,
+            shade: Some(shade),
+        },
+        draw,
+    )
+}
+
+fn draw(frame: &Frame, canvas: &mut Canvas, size: Size) {
+    let (width, height) = (size.width, size.height);
+    let mut block = |x: f32, y: f32, width: f32, height: f32, color: Color| {
+        canvas.draw_rect(
+            Rect::from_origin_size(
+                Offset::new(x, y),
+                Size::new(width.max(0.0), height.max(0.0)),
+            ),
+            &Paint::new().color(color).anti_alias(false),
+        );
+    };
+    let (inner_width, inner_height) = (
+        2.0f32.mul_add(-PIXEL, width),
+        2.0f32.mul_add(-PIXEL, height),
+    );
+    block(PIXEL, PIXEL, inner_width, inner_height, frame.fill);
+    if let Some(shade) = frame.shade {
+        let (right, bottom) = (
+            2.0f32.mul_add(-PIXEL, width),
+            2.0f32.mul_add(-PIXEL, height),
+        );
+        block(PIXEL, bottom, inner_width, PIXEL, shade);
+        block(right, PIXEL, PIXEL, inner_height, shade);
+    }
+    block(PIXEL, 0.0, inner_width, PIXEL, frame.line);
+    block(PIXEL, height - PIXEL, inner_width, PIXEL, frame.line);
+    block(0.0, PIXEL, PIXEL, inner_height, frame.line);
+    block(width - PIXEL, PIXEL, PIXEL, inner_height, frame.line);
+}
+
+// Adapted from 8bitcn, <https://github.com/TheOrcDev/8bitcn-ui>, under the MIT License:
+//
+// Copyright (c) 2025 8bitcn
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to
+// deal in the Software without restriction, including without limitation the
+// rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+// sell copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+// FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+// IN THE SOFTWARE.

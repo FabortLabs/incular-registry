@@ -1,0 +1,191 @@
+//! The parts of a whole, as slices of a ring.
+
+use super::{
+    super::{
+        drawing::{center, drawing, square},
+        motion::glide,
+        theme::Theme,
+    },
+    chart::{color, legend, number},
+};
+use incular::{prelude::*, widgets::ExcludeSemantics};
+use std::{
+    f32::consts::{FRAC_PI_2, TAU},
+    rc::Rc,
+    time::Duration,
+};
+
+/// Keep it to a handful of slices; bars compare many values better.
+#[derive(Clone, Debug)]
+pub struct PieChart {
+    label: String,
+    slices: Rc<[(String, f32)]>,
+    size: f32,
+    thickness: f32,
+    center: Option<(String, String)>,
+}
+
+impl PieChart {
+    /// `label` says what the chart shows, for assistive technology. Values
+    /// below 0 count as 0.
+    #[must_use]
+    pub fn new(
+        label: impl Into<String>,
+        slices: impl IntoIterator<Item = (impl Into<String>, f32)>,
+    ) -> Self {
+        Self {
+            label: label.into(),
+            slices: slices
+                .into_iter()
+                .map(|(name, value)| {
+                    let value = if value.is_finite() {
+                        value.max(0.0)
+                    } else {
+                        0.0
+                    };
+                    (name.into(), value)
+                })
+                .collect(),
+            size: 180.0,
+            thickness: 32.0,
+            center: None,
+        }
+    }
+
+    #[must_use]
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// The width of the ring. Half the size makes it a full pie.
+    #[must_use]
+    pub fn thickness(mut self, thickness: f32) -> Self {
+        self.thickness = thickness;
+        self
+    }
+
+    /// A figure in the middle, such as the total, and what it is.
+    #[must_use]
+    pub fn center(mut self, value: impl Into<String>, caption: impl Into<String>) -> Self {
+        self.center = Some((value.into(), caption.into()));
+        self
+    }
+
+    fn build(&self, theme: &Theme) -> Widget {
+        let total: f32 = self.slices.iter().map(|(_, value)| value).sum();
+        let total = if total > 0.0 { total } else { 1.0 };
+        let shares: Rc<[(f32, Color)]> = self
+            .slices
+            .iter()
+            .enumerate()
+            .map(|(index, (_, value))| (value / total, color(theme, index)))
+            .collect();
+        let (size, thickness) = (self.size, self.thickness.min(self.size / 2.0));
+        let ring = glide(0.0, 1.0, Duration::from_millis(700), move |grown| {
+            let ring = Ring {
+                shares: shares.clone(),
+                thickness,
+                grown,
+            };
+            drawing(Size::new(size, size), ring, draw)
+        });
+        let mut layers = vec![ring];
+        layers.extend(self.center.as_ref().map(|(value, caption)| {
+            Column::new([
+                Text::new(value.clone()).style(Theme::title(theme.foreground).font_size(24.0)),
+                Text::new(caption.clone()).style(Theme::small(theme.muted_foreground)),
+            ])
+            .main_axis_size(MainAxisSize::Min)
+            .into()
+        }));
+        let entries = self.slices.iter().map(|(name, value)| {
+            let percent = (value / total * 100.0).round();
+            (name.clone(), format!("{} ({percent}%)", number(*value)))
+        });
+        let entries: Vec<(String, String)> = entries.collect();
+        let spoken: Vec<String> = entries
+            .iter()
+            .map(|(name, value)| format!("{name} {value}"))
+            .collect();
+        let chart = Column::new([
+            Stack::new(layers).alignment(Alignment::CENTER).into(),
+            legend(
+                theme,
+                entries.into_iter().map(|(name, value)| (name, Some(value))),
+            ),
+        ])
+        .main_axis_size(MainAxisSize::Min)
+        .spacing(16.0);
+        Semantics::new(ExcludeSemantics::new(chart))
+            .role(SemanticRole::Image)
+            .label(self.label.clone())
+            .value(spoken.join("; "))
+            .into()
+    }
+}
+
+#[derive(PartialEq)]
+struct Ring {
+    shares: Rc<[(f32, Color)]>,
+    thickness: f32,
+    grown: f32,
+}
+
+fn draw(ring: &Ring, canvas: &mut Canvas, size: Size) {
+    /// The space between slices.
+    const GAP: f32 = 2.0;
+    let radius = (size.width - ring.thickness) / 2.0;
+    let slices = ring.shares.iter().filter(|(share, _)| *share > 0.0).count();
+    let gap = if slices > 1 {
+        GAP / radius.max(1.0)
+    } else {
+        0.0
+    };
+    let mut start = -FRAC_PI_2;
+    for (share, color) in ring.shares.iter() {
+        let sweep = share * TAU * ring.grown;
+        if sweep > gap {
+            let paint = Paint::new()
+                .color(*color)
+                .stroke()
+                .stroke_width(ring.thickness);
+            canvas.draw_arc(
+                square(center(size), radius),
+                start + gap / 2.0,
+                sweep - gap,
+                false,
+                &paint,
+            );
+        }
+        start += sweep;
+    }
+}
+
+impl From<PieChart> for Widget {
+    fn from(value: PieChart) -> Self {
+        Builder::new(move |context| value.build(&Theme::of(context))).into()
+    }
+}
+
+// Adapted from Evil Charts, <https://github.com/legions-developer/evilcharts>, under the MIT License:
+//
+// Copyright (c) 2026 Gurbinder
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to
+// deal in the Software without restriction, including without limitation the
+// rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+// sell copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+// FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+// IN THE SOFTWARE.
