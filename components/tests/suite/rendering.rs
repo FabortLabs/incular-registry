@@ -6,7 +6,7 @@
 use crate::support::{Harness, center};
 use incular::{prelude::*, runtime::Screenshot, semantics::Role};
 use incular_registry_components::{
-    previews::{PREVIEWS, Preview},
+    previews::{Opening, PREVIEWS, Preview},
     ui::theme::Theme,
 };
 use incular_wgpu::WgpuRenderer;
@@ -14,7 +14,6 @@ use std::{
     collections::HashMap,
     fs::File,
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 const THEMES: [(&str, Theme); 2] = [("light", Theme::light()), ("dark", Theme::dark())];
@@ -27,7 +26,7 @@ fn renderer() -> WgpuRenderer {
 fn show(preview: &Preview, theme: Theme) -> Harness {
     let content = (preview.build)();
     // What opens needs the room under it.
-    let alignment = if preview.opener.is_some() {
+    let alignment = if preview.opening.is_some() {
         Alignment::TOP_CENTER
     } else {
         Alignment::CENTER
@@ -36,15 +35,22 @@ fn show(preview: &Preview, theme: Theme) -> Harness {
         .alignment(alignment)
         .padding(EdgeInsets::all(24.0))
         .child(content);
-    let mut app = Harness::sized(theme, [480, 300], framed);
-    if let Some(opener) = preview.opener {
-        app.click(Role::Button, opener);
-    }
-    if preview.name == "tooltip" {
-        let center = center(app.node(Role::Button, "Save").bounds);
-        app.move_to(center);
-        app.advance(Duration::from_millis(500));
-        app.settle();
+    let mut app = Harness::sized(theme, [480, preview.height], framed);
+    match preview.opening {
+        None => {}
+        Some(Opening::Press(label)) => app.click(Role::Button, label),
+        Some(Opening::Hover(label)) => {
+            let center = center(app.node(Role::Button, label).bounds);
+            app.hover_at(center);
+        }
+        Some(Opening::Type(label)) => {
+            app.click(Role::TextField, label);
+            app.text("a");
+        }
+        Some(Opening::RightClick(label)) => {
+            let center = center(app.node(Role::Group, label).bounds);
+            app.right_click_at(center);
+        }
     }
     app
 }

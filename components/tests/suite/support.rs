@@ -107,6 +107,47 @@ impl Harness {
         self.release_at(position);
     }
 
+    /// Presses and releases the secondary mouse button.
+    pub fn right_click_at(&mut self, position: Offset) {
+        for (phase, buttons) in [
+            (PointerPhase::Down, SECONDARY_POINTER_BUTTON),
+            (PointerPhase::Up, 0),
+        ] {
+            self.input(InputEvent::PointerWithMetadata {
+                pointer: 1,
+                device: 1,
+                kind: PointerDeviceKind::Mouse,
+                buttons,
+                button: Some(SECONDARY_POINTER_BUTTON),
+                sample: PointerSampleMetadata::default(),
+                phase,
+                position,
+            });
+        }
+        self.settle();
+    }
+
+    /// Presses at `from`, moves to `to` in steps and releases.
+    pub fn drag(&mut self, from: Offset, to: Offset) {
+        const STEPS: u8 = 10;
+        self.press_at(from);
+        for step in 1..=STEPS {
+            let part = f32::from(step) / f32::from(STEPS);
+            self.move_to(Offset::new(
+                (to.x - from.x).mul_add(part, from.x),
+                (to.y - from.y).mul_add(part, from.y),
+            ));
+        }
+        self.release_at(to);
+    }
+
+    /// Rests the pointer at `position` until hints show.
+    pub fn hover_at(&mut self, position: Offset) {
+        self.move_to(position);
+        self.advance(Duration::from_millis(500));
+        self.settle();
+    }
+
     /// Clicks the control with this role and accessible name.
     pub fn click(&mut self, role: Role, label: &str) {
         let center = center(self.node(role, label).bounds);

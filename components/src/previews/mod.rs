@@ -4,23 +4,45 @@
 use incular::prelude::Widget;
 
 macro_rules! previews {
-    ($($name:ident $(opens with $opener:literal)?),+ $(,)?) => {
+    ($($name:ident $($opening:ident $opener:literal)? $([$height:literal])?),+ $(,)?) => {
         $(mod $name;)+
 
         /// Every preview, by component name.
         pub const PREVIEWS: &[Preview] = &[$(Preview {
             name: stringify!($name),
-            opener: opener(&[$($opener)?]),
+            opening: opening(&[$(Opening::$opening($opener))?]),
+            height: height(&[$($height)?]),
             build: $name::preview,
         }),+];
     };
 }
 
-const fn opener(label: &[&'static str]) -> Option<&'static str> {
-    match label {
-        [label] => Some(label),
+const fn opening(given: &[Opening]) -> Option<Opening> {
+    match given {
+        [opening] => Some(*opening),
         _ => None,
     }
+}
+
+const fn height(given: &[u16]) -> u16 {
+    match given {
+        [height] => *height,
+        _ => 300,
+    }
+}
+
+/// What shows a component that is closed at first: the accessible name of
+/// the control, and what to do to it.
+#[derive(Clone, Copy)]
+pub enum Opening {
+    /// Clicks a button.
+    Press(&'static str),
+    /// Rests the pointer on a button.
+    Hover(&'static str),
+    /// Clicks a text field and types a letter `a`.
+    Type(&'static str),
+    /// Right-clicks a group.
+    RightClick(&'static str),
 }
 
 /// An example of one component.
@@ -28,9 +50,9 @@ const fn opener(label: &[&'static str]) -> Option<&'static str> {
 pub struct Preview {
     /// The component's name in the registry.
     pub name: &'static str,
-    /// The accessible name of the control that opens the component, for one
-    /// that is closed at first.
-    pub opener: Option<&'static str>,
+    pub opening: Option<Opening>,
+    /// The height of its image, in logical pixels.
+    pub height: u16,
     /// Creates the example with its own state. Call it once, outside the
     /// app's build closure.
     pub build: fn() -> Widget,
@@ -42,16 +64,16 @@ previews![
     button,
     card,
     checkbox,
-    dialog opens with "Delete project",
+    dialog Press "Delete project",
     input,
     kbd,
-    menu opens with "File",
-    popover opens with "Resize",
+    menu Press "File",
+    popover Press "Resize",
     progress,
     radio_group,
-    select opens with "Fruit",
+    select Press "Fruit",
     separator,
     switch,
     tabs,
-    tooltip,
+    tooltip Hover "Save",
 ];
