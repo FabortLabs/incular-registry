@@ -115,12 +115,12 @@ impl Theme {
         let background = self.background;
         self.provide(Widget::with_mounted_value_and_deactivate(
             FocusScopeNode::new,
-            move |scope, context| match Focus::maybe_of_context(context, true, false) {
-                Some(_) => child.clone(),
-                None => {
-                    let page = Container::new().color(background).child(child.clone());
-                    FocusScope::new(page).node(scope.clone()).into()
+            move |scope, context| {
+                if Focus::maybe_of_context(context, true, false).is_some() {
+                    return child.clone();
                 }
+                let page = Container::new().color(background).child(child.clone());
+                FocusScope::new(page).node(scope.clone()).into()
             },
             |_| {},
         ))
