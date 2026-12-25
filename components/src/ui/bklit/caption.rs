@@ -20,6 +20,11 @@ impl Hovered {
         self.0.get()
     }
 
+    /// For parts that are not rectangles: says which one the pointer is on.
+    pub fn set(&self, part: Option<usize>) {
+        self.0.set(part);
+    }
+
     /// Notices the pointer on `child`, the part with this index.
     #[must_use]
     pub fn watch(&self, index: usize, child: impl Into<Widget>) -> Widget {

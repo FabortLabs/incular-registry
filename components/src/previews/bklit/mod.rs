@@ -1,12 +1,18 @@
 previews!["bklit/";
     box_plot,
+    brush_chart [360],
     candlestick_chart [340],
     funnel_chart,
     heatmap,
+    live_line_chart,
     notch_gauge { small },
+    profit_loss_line { level },
     sankey [320],
     scatter_chart [360],
     sparkline { color, rows },
+    stat_flow,
+    sunburst [360],
     treemap [320],
+    violin_chart,
     waterfall_chart [340],
 ];

@@ -70,8 +70,34 @@ impl Local {
     }
 }
 
-/// The height of the bar with the space under it.
-const HEIGHT: f32 = 48.0;
+/// Puts the bar over this part of the text.
+#[derive(Clone, Copy, PartialEq)]
+struct Place(Rect);
+
+impl SingleChildLayoutDelegate for Place {
+    fn get_constraints_for_child(&self, room: Constraints) -> Constraints {
+        room.loosen()
+    }
+
+    /// Under the part where there is no room over it, and never past an edge.
+    fn get_position_for_child(&self, room: Size, bar: Size) -> Offset {
+        /// The space between the bar and the text.
+        const GAP: f32 = 8.0;
+        let Rect { origin, size } = self.0;
+        let over = origin.y - GAP - bar.height;
+        let y = if over < 0.0 {
+            origin.y + size.height + GAP
+        } else {
+            over
+        };
+        let most = (room.width - bar.width).max(0.0);
+        Offset::new(origin.x.clamp(0.0, most), y)
+    }
+
+    fn should_relayout(&self, old: &Self) -> bool {
+        self != old
+    }
+}
 
 impl SelectionToolbar {
     #[must_use]
@@ -118,13 +144,8 @@ impl From<SelectionToolbar> for Widget {
                 if selected.text.is_empty() {
                     return SizedBox::shrink().into();
                 }
-                let under = selected.at.origin.y + selected.at.size.height + 8.0;
-                let over = selected.at.origin.y - HEIGHT;
-                let top = if over < 0.0 { under } else { over };
-                let bar = Positioned::new(own.bar(&local, &theme))
-                    .left(selected.at.origin.x.max(0.0))
-                    .top(top);
-                Stack::new([bar]).into()
+                let place = Place(selected.at);
+                CustomSingleChildLayout::new(place, own.bar(&local, &theme)).into()
             });
             Stack::new([area, Positioned::fill(bar).into()]).into()
         })
