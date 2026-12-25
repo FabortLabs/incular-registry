@@ -6,6 +6,7 @@ mod blocks;
 mod cards;
 mod chat;
 mod collections;
+mod cult;
 mod dice;
 mod display;
 mod frames;

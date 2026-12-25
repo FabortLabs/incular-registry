@@ -1,7 +1,7 @@
 //! What the Dice UI components do when they are used.
 
 use crate::support::{Harness, center};
-use incular::{prelude::*, semantics::Role};
+use incular::{prelude::*, semantics::Role, text::TextSelection};
 use incular_registry_components::ui::{
     button::Button,
     diceui::{
@@ -302,14 +302,18 @@ fn arrows_go_from_field_to_field() {
     let second = TextEditingController::with_text("2");
     let input = SegmentedInput::new(
         "Parts",
-        [Segment::new("A", first), Segment::new("B", second.clone())],
+        [
+            Segment::new("A", first.clone()),
+            Segment::new("B", second.clone()),
+        ],
     );
     let mut app = sized(input);
     app.click(Role::TextField, "Parts: A");
-    app.key(Code::End);
+    // Home and End do not move the caret on macOS.
+    first.set_selection(TextSelection { base: 1, extent: 1 });
     app.key(Code::ArrowRight);
     assert_eq!(app.focused(), Some("Parts: B"));
-    app.key(Code::Home);
+    second.set_selection(TextSelection { base: 0, extent: 0 });
     app.key(Code::ArrowLeft);
     assert_eq!(app.focused(), Some("Parts: A"));
     assert_eq!(second.text(), "2");
