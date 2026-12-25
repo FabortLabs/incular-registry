@@ -10,25 +10,41 @@ use incular_registry_components::ui::{
         bell_button::BellButton,
         branches::Branches,
         break_glass_button::BreakGlassButton,
+        card_field::{CardField, brand, checks},
         cart_button::CartButton,
         checkpoint::Checkpoint,
         clip_trimmer::{ClipTrimmer, clock},
+        contact_sheet::ContactSheet,
         cradle_text::CradleText,
         focal_point_picker::FocalPointPicker,
         lenticular_card::LenticularCard,
         liquid_gauge::LiquidGauge,
         marking_menu::{MarkingItem, MarkingMenu},
         message_queue::MessageQueue,
+        metric_card::MetricCard,
         notification_stack::{Notification, NotificationStack},
+        order_status::OrderStatus,
+        page_flip::PageFlip,
+        patch_cable::PatchCable,
+        photo_straighten::{PhotoStraighten, cover},
+        plucked_text::PluckedText,
         pull_cord::PullCord,
         receipt_printer::{Bought, ReceiptPrinter},
         redacted::{Part, Redacted},
         seat_map::{SeatMap, Tier},
         signature_pad::SignaturePad,
+        slot_picker::{Slot, SlotDay, SlotPicker},
+        spending_ring::SpendingRing,
         spoiler_text::SpoilerText,
         stack_trace::{Frame, StackTrace},
+        status_island::{IslandTask, StatusIsland, TaskState},
+        synced_transcript::{Said, SyncedTranscript},
+        team_selector::TeamSelector,
         test_results::{Outcome, Suite, TestCase, TestResults},
+        timezone_planner::{Person, TimezonePlanner, best},
         tip_selector::{Tip, TipSelector},
+        token_alternatives::{Token, TokenAlternatives},
+        tool_calls::{CallState, ToolCall, ToolCalls},
     },
     theme::Theme,
 };
@@ -441,4 +457,275 @@ fn drawn_words_and_pictures_have_one_name() {
     let at = app.node(Role::Image, "Two views").bounds.origin;
     app.hover_at(Offset::new(at.x + 5.0, at.y + 5.0));
     app.settle();
+}
+
+#[test]
+fn a_team_has_from_one_to_the_most_seats() {
+    let seats = Signal::new(2);
+    let mut app = shown(TeamSelector::new("Team", seats.clone(), ["Ann Lee"]).most(3));
+    app.click(Role::Button, "More seats");
+    app.click(Role::Button, "More seats");
+    assert_eq!(seats.get_untracked(), 3);
+    for _ in 0..4 {
+        app.click(Role::Button, "Fewer seats");
+    }
+    assert_eq!(seats.get_untracked(), 1);
+    assert!(says(&app, "1 person"));
+}
+
+#[test]
+fn a_part_of_the_ring_is_read_in_the_middle() {
+    let mut app = shown(SpendingRing::new("All", [("Rent", 75_00), ("Food", 25_00)]));
+    app.settle();
+    assert!(says(&app, "$100.00"));
+    app.click(Role::Button, "Food");
+    let read = |app: &Harness| {
+        let texts = app.nodes().filter(|node| node.role == Role::Text);
+        texts
+            .filter_map(|node| node.label.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(read(&app), ["Food", "$25.00"]);
+    // The first part is on the right side of the ring.
+    let words = app.node(Role::Text, "$25.00").bounds;
+    app.hover_at(Offset::new(center(words).x + 82.0, center(words).y));
+    app.settle();
+    assert_eq!(read(&app), ["Rent", "$75.00"]);
+}
+
+#[test]
+fn a_photo_is_turned_and_always_covers_its_frame() {
+    let degrees = Signal::new(0.0);
+    let size = Size::new(200.0, 100.0);
+    let mut app = shown(PhotoStraighten::new(empty(), size, degrees.clone()));
+    let scale = center(app.node(Role::Slider, "Angle").bounds);
+    app.drag(scale, Offset::new(scale.x - 45.0, scale.y));
+    assert!(degrees.get_untracked() > 2.0);
+    app.click(Role::Button, "Level");
+    assert!(degrees.get_untracked().abs() < f32::EPSILON);
+    assert!((cover(size, 0.0) - 1.0).abs() < 0.001);
+    assert!((cover(size, 90.0) - 2.0).abs() < 0.001);
+}
+
+#[test]
+fn cables_are_plugged_in_by_press_and_by_drag() {
+    let cables = Signal::new([(0, 0)].into());
+    let board = PatchCable::new(["A", "B"], ["X", "Y"], cables.clone());
+    let mut app = shown(board);
+    app.click(Role::Button, "B");
+    app.click(Role::Button, "Y");
+    assert_eq!(cables.get_untracked(), [(0, 0), (1, 1)].into());
+    // A target takes one cable, so B loses its own.
+    let from = center(app.node(Role::Button, "A").bounds);
+    let to = center(app.node(Role::Button, "Y").bounds);
+    app.drag(from, to);
+    assert_eq!(cables.get_untracked(), [(0, 1)].into());
+    app.click(Role::Button, "A");
+    assert!(cables.get_untracked().is_empty());
+}
+
+#[test]
+fn a_book_is_turned_page_by_page() {
+    let open = Signal::new(0);
+    let pages = ["one", "two", "three", "four"].map(Text::new);
+    let book = PageFlip::new("Book", Size::new(100.0, 120.0), open.clone(), pages);
+    let mut app = shown(book);
+    assert!(says(&app, "one") && !says(&app, "three"));
+    app.click(Role::Button, "Page on");
+    app.settle();
+    app.settle();
+    assert_eq!(open.get_untracked(), 1);
+    assert!(says(&app, "four") && !says(&app, "one"));
+    app.click_at(center(app.node(Role::Text, "three").bounds));
+    assert_eq!(open.get_untracked(), 0);
+}
+
+#[test]
+fn frames_are_picked_from_a_sheet() {
+    let picked = Signal::new(BTreeSet::new());
+    let used = Signal::new(0);
+    let done = used.clone();
+    let frames = (1..=5).map(|index| (format!("F{index}"), empty()));
+    let sheet = ContactSheet::new("Roll", frames, picked.clone(), move |picked| {
+        done.set(picked.len());
+    });
+    let mut app = shown(sheet);
+    for frame in ["F1", "F5", "F2", "F1"] {
+        app.click(Role::Button, frame);
+    }
+    assert_eq!(picked.get_untracked(), BTreeSet::from([1, 4]));
+    app.click(Role::Button, "Use them");
+    assert_eq!(used.get_untracked(), 2);
+}
+
+#[test]
+fn tool_calls_unfold_to_their_results() {
+    let calls = [
+        ToolCall::new("Search", "tides", "2 pages"),
+        ToolCall::new("Read", "a page", "Too slow").state(CallState::Failed),
+    ];
+    let mut app = shown(ToolCalls::new(calls));
+    app.click(Role::Button, "Used 2 tools, 1 failed");
+    app.settle();
+    app.click(Role::Button, "Read");
+    app.settle();
+    assert!(says(&app, "Too slow") && !says(&app, "2 pages"));
+}
+
+#[test]
+fn an_order_says_how_far_it_is() {
+    let app = shown(OrderStatus::new("Shop", "Home", 0.5, 1));
+    let map = app.node(Role::ProgressBar, "From Shop to Home");
+    assert_eq!(map.value.as_deref(), Some("50%"));
+    assert!(says(&app, "1 minute"));
+    let app = shown(OrderStatus::new("Shop", "Home", 1.0, 0));
+    assert!(says(&app, "It is there"));
+}
+
+#[test]
+fn a_time_is_booked_where_the_length_fits() {
+    let day = SlotDay::new("Mon", "1", [(540, 660)]);
+    assert_eq!(day.starts(60), [540, 570, 600]);
+    let booked = Signal::new(None);
+    let book = booked.clone();
+    let picker = SlotPicker::new([day, SlotDay::new("Tue", "2", [])], move |slot| {
+        book.set(Some(slot));
+    });
+    let mut app = shown(picker);
+    app.click(Role::Button, "10:30");
+    app.click(Role::Button, "60 min");
+    // An hour from 10:30 does not fit any more.
+    assert!(app.find(Role::Button, "Choose a time").is_some());
+    app.click(Role::Button, "9:30");
+    app.click(Role::Button, "Book 9:30 to 10:30");
+    let slot = Slot {
+        day: 0,
+        start: 570,
+        minutes: 60,
+    };
+    assert_eq!(booked.get_untracked(), Some(slot));
+}
+
+#[test]
+fn a_transcript_follows_and_moves_the_recording() {
+    let second = Duration::from_secs;
+    let said = || Said::new("Ann", "one two three", second(2), second(5));
+    assert_eq!(said().words_by(second(1)), 0);
+    assert_eq!(said().words_by(second(2)), 1);
+    assert_eq!(said().words_by(second(5)), 3);
+    let (time, playing) = (Signal::new(second(0)), Signal::new(false));
+    let mut app = shown(SyncedTranscript::new(
+        [said()],
+        time.clone(),
+        playing.clone(),
+    ));
+    app.click(Role::Button, "Ann: one two three");
+    assert_eq!(time.get_untracked(), second(2));
+    app.click(Role::Button, "Play");
+    assert!(playing.get_untracked());
+    assert!(app.find(Role::Button, "Pause").is_some());
+}
+
+#[test]
+fn a_meeting_is_put_where_nobody_sleeps() {
+    let people = [Person::new("A", "", 0), Person::new("B", "", 330)];
+    assert_eq!(people[1].clock(20 * 60), 90);
+    // From 9:00 in A until 17:00 in B, which is 11:30 in A.
+    assert_eq!(best(&people, 60), 9 * 60);
+    let start = Signal::new(0);
+    let mut app = shown(TimezonePlanner::new(people, start.clone()));
+    assert!(says(&app, "2 people sleep then"));
+    app.click(Role::Button, "Best time");
+    assert_eq!(start.get_untracked(), 540);
+    app.click(Role::Slider, "Start of the meeting");
+    app.key(Code::ArrowRight);
+    assert_eq!(start.get_untracked(), 570);
+    assert!(says(&app, "Everyone is awake"));
+}
+
+#[test]
+fn an_uncertain_word_is_changed_for_another() {
+    let picked = Signal::new(Vec::new());
+    let told = Signal::new(None);
+    let tell = told.clone();
+    let tokens = [
+        Token::text("It was"),
+        Token::choice([("red", 60), ("blue", 40)]),
+    ];
+    let answer = TokenAlternatives::new(tokens, picked.clone(), move |token, word| {
+        tell.set(Some((token, word)));
+    });
+    let mut app = shown(answer);
+    app.click(Role::Button, "red");
+    app.settle();
+    app.click(Role::ListItem, "blue, 40%");
+    app.settle();
+    assert_eq!(told.get_untracked(), Some((1, 1)));
+    assert_eq!(picked.get_untracked(), [0, 1]);
+    assert!(app.find(Role::Button, "blue").is_some());
+}
+
+#[test]
+fn a_plucked_string_comes_to_rest() {
+    let mut app = shown(PluckedText::new("AB"));
+    app.drag(Offset::new(320.0, 240.0), Offset::new(320.0, 280.0));
+    app.advance(Duration::from_secs(3));
+    assert!(says(&app, "AB"));
+}
+
+#[test]
+fn an_island_shows_what_failed_first() {
+    let tasks = [
+        IslandTask::new("Copy", TaskState::Running(Some(40))),
+        IslandTask::new("Send", TaskState::Failed),
+    ];
+    let mut app = shown(StatusIsland::new(tasks));
+    let island = app.node(Role::Button, "1 task is running");
+    let about = island.description.as_deref();
+    assert_eq!(about, Some("Copy: 40%, Send: failed"));
+    app.click(Role::Button, "1 task is running");
+    app.settle();
+    let island = app.node(Role::Button, "1 task is running").bounds;
+    assert!(island.size.height > 80.0);
+}
+
+#[test]
+fn a_card_is_checked_before_it_is_charged() {
+    assert!(checks("4242424242424242") && !checks("4242424242424241"));
+    assert!(!checks("4242"));
+    assert_eq!(brand("5555"), Some("Mastercard"));
+    assert_eq!(brand("2221"), Some("Mastercard"));
+    assert_eq!(brand("37"), Some("Amex"));
+    assert_eq!(brand(""), None);
+    let paid = Signal::new(None);
+    let pay = paid.clone();
+    let mut app = shown(CardField::new("Pay", move |card| {
+        pay.set(Some(card));
+    }));
+    app.click(Role::Button, "Pay");
+    assert!(paid.get_untracked().is_none());
+    let number = app.node(Role::TextField, "Card number");
+    assert_eq!(number.description.as_deref(), Some("Check the number"));
+    for (field, text) in [
+        ("Card number", "4242424242424242"),
+        ("Expiry", "0431"),
+        ("Security code", "123"),
+    ] {
+        app.click(Role::TextField, field);
+        app.text(text);
+    }
+    app.click(Role::Button, "Pay");
+    let card = paid.get_untracked().expect("the card is good");
+    assert_eq!((card.month, card.year), (4, 31));
+    assert_eq!(format!("{card:?}"), "CardDetails");
+}
+
+#[test]
+fn a_metric_is_compared_with_the_days_before() {
+    let days = [10.0, 10.0, 15.0, 15.0].map(|value| ("day", value));
+    let card = MetricCard::new("Visits", days).periods([2, 1]);
+    let mut app = shown(card);
+    assert!(says(&app, "30") && says(&app, "+50.0% on the days before"));
+    app.click(Role::Button, "1 days");
+    assert!(says(&app, "15") && says(&app, "+0.0% on the days before"));
 }

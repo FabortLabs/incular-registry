@@ -17,7 +17,10 @@ use std::{
     collections::HashMap,
     fs::{self, File},
     path::{Path, PathBuf},
-    sync::{LazyLock, Mutex, MutexGuard, PoisonError},
+    sync::{
+        LazyLock, Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::Duration,
 };
 
@@ -26,12 +29,22 @@ const THEMES: [(&str, Theme); 2] = [("light", Theme::light()), ("dark", Theme::d
 /// The one renderer of all tests: Mesa's software driver can crash when several
 /// devices draw at once. Hold it only while it draws.
 pub fn renderer() -> MutexGuard<'static, WgpuRenderer> {
-    static RENDERER: LazyLock<Mutex<WgpuRenderer>> = LazyLock::new(|| {
-        let renderer = pollster::block_on(WgpuRenderer::new_headless());
-        Mutex::new(renderer.expect("a GPU or software renderer"))
-    });
+    /// It keeps what it drew until a window shows its next frame, and there is
+    /// no window, so a new one takes its place after this many uses.
+    const USES: usize = 200;
+    static USED: AtomicUsize = AtomicUsize::new(0);
+    static RENDERER: LazyLock<Mutex<WgpuRenderer>> = LazyLock::new(|| Mutex::new(headless()));
     // A failed assertion of another test says nothing about the renderer.
-    RENDERER.lock().unwrap_or_else(PoisonError::into_inner)
+    let mut renderer = RENDERER.lock().unwrap_or_else(PoisonError::into_inner);
+    if USED.fetch_add(1, Ordering::Relaxed) % USES == USES - 1 {
+        *renderer = headless();
+    }
+    renderer
+}
+
+fn headless() -> WgpuRenderer {
+    let renderer = pollster::block_on(WgpuRenderer::new_headless());
+    renderer.expect("a GPU or software renderer")
 }
 
 /// Every example with its name: `button` for the main one of a component and
@@ -54,9 +67,9 @@ const fn frame(example: &Example) -> [u16; 2] {
     if example.wide { [960, 0] } else { [480, 24] }
 }
 
-/// Whether nothing drawn in `app` is larger than its place.
+/// Whether nothing drawn in `app`, which was captured, is larger than its
+/// place.
 fn fits(app: &mut Harness) -> bool {
-    let _ = capture(app, &mut renderer(), 1.0);
     let overflows = app.runtime.tree_mut().take_flex_overflow_diagnostics();
     overflows.is_empty()
 }
@@ -94,7 +107,12 @@ fn image_height(example: &Example) -> u16 {
     );
     // What ends with something that is not seen needs more than that.
     let mut height = (last + margin).max(MIN_HEIGHT);
-    while !fits(&mut window(example, theme, height, true)) {
+    let overflows = |height| {
+        let mut app = window(example, theme, height, true);
+        let _ = capture(&mut app, &mut renderer(), 1.0);
+        !fits(&mut app)
+    };
+    while overflows(height) {
         height += 2;
     }
     height
@@ -180,6 +198,8 @@ fn every_preview_draws_something_in_both_themes() {
     let update = std::env::var("UPDATE_PREVIEWS").ok();
     let prefix = update.as_deref().filter(|update| *update != "1");
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
+    // Large images only to be written: they take four times the memory.
+    let scale = if update.is_some() { 2.0 } else { 1.0 };
     let mut problems = Vec::new();
     for (label, example) in examples() {
         if prefix.is_some_and(|prefix| !label.starts_with(prefix)) {
@@ -198,7 +218,7 @@ fn every_preview_draws_something_in_both_themes() {
             let height = image_height(&example);
             for (name, theme) in THEMES {
                 let mut app = window(&example, theme, height, example.below);
-                let image = capture(&mut app, &mut renderer(), 2.0);
+                let image = capture(&mut app, &mut renderer(), scale);
                 if !fits(&mut app) {
                     problems.push(format!("{label} is too large for its window"));
                 }
@@ -206,7 +226,7 @@ fn every_preview_draws_something_in_both_themes() {
                 let page = [background.red, background.green, background.blue];
                 let (pixels, _) = image.pixels().as_chunks::<4>();
                 let drawn = pixels.iter().filter(|pixel| pixel[..3] != page).count();
-                if drawn <= 200 {
+                if drawn <= 50 {
                     problems.push(format!("{label} in the {name} theme drew {drawn} pixels"));
                 }
                 let path = directory.join(format!("{label}-{name}.png"));
