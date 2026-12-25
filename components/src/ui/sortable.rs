@@ -23,6 +23,7 @@ pub struct Sortable<T: 'static> {
     items: Signal<Vec<T>>,
     name: Describe<T>,
     draw: Draw<T>,
+    by_grip: bool,
     on_change: Option<Callback<T>>,
 }
 
@@ -48,8 +49,17 @@ impl<T: Clone + PartialEq + 'static> Sortable<T> {
             items,
             name: Rc::new(name),
             draw: Rc::new(draw),
+            by_grip: false,
             on_change: None,
         }
+    }
+
+    /// Whether only the grip moves an item, not the rest of its row. Items with
+    /// text fields need it.
+    #[must_use]
+    pub fn by_grip(mut self, by_grip: bool) -> Self {
+        self.by_grip = by_grip;
+        self
     }
 
     /// Called with the items in their new order after the user changes it.
@@ -99,20 +109,27 @@ impl<T: Clone + PartialEq + 'static> Sortable<T> {
             true
         })
         .focus_node(grips[index].clone());
-        let row = card(theme, handle, (self.draw)(item));
-        let (list, context, theme) = (self.clone(), local.drag.clone(), *theme);
+        let (theme, content) = (*theme, (self.draw)(item));
+        let row = card(&theme, handle.clone(), content.clone());
+        let (list, context) = (self.clone(), local.drag.clone());
         LayoutBuilder::new(move |_, constraints| {
             let width = constraints.max_width();
             let lifted = Container::new()
                 .width(width)
                 .decoration(theme.popover_decoration())
                 .child(row.clone());
-            let source = Draggable::new(context.clone(), index, row.clone())
-                .axis(Axis::Vertical)
-                .affinity(Axis::Vertical)
-                .feedback_widget(lifted)
-                .child_when_dragging(Opacity::new(0.4, row.clone()));
-            let source = Widget::from(source);
+            let drag = |child: Widget| {
+                Draggable::new(context.clone(), index, child.clone())
+                    .axis(Axis::Vertical)
+                    .affinity(Axis::Vertical)
+                    .feedback_widget(lifted.clone())
+                    .child_when_dragging(Opacity::new(0.4, child))
+            };
+            let source: Widget = if list.by_grip {
+                card(&theme, drag(handle.clone().into()), content.clone())
+            } else {
+                drag(row.clone()).into()
+            };
             let list = list.clone();
             DragTarget::builder(context.clone(), move |coming, _| {
                 let edge = coming.first().map(|from| {
@@ -215,7 +232,7 @@ pub fn grip(
 
 /// An item with the handle that moves it.
 #[must_use]
-pub fn card(theme: &Theme, handle: Pressable, content: Widget) -> Widget {
+pub fn card(theme: &Theme, handle: impl Into<Widget>, content: Widget) -> Widget {
     let row = Row::new([handle.into(), Widget::from(Expanded::new(content))]).spacing(8.0);
     Container::new()
         .padding(EdgeInsets::symmetric(8.0, 8.0))
