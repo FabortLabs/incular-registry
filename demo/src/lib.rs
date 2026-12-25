@@ -3,7 +3,7 @@
 
 #![cfg(target_arch = "wasm32")]
 
-use incular::{prelude::*, runtime::UiDispatcher};
+use incular::{prelude::*, runtime::UiDispatcher, text::register_application_font_as};
 use incular_registry_components::{
     previews::{Example, previews},
     ui::{clipboard::Clipboard, now::TimeZone, theme::Theme},
@@ -55,7 +55,10 @@ pub fn start(names: &str, theme: &str, offset: i32, embedded: bool) -> Result<()
     let app = Application::new(move |context| {
         context.dispatch(|runtime| {
             DISPATCHER.with(|shared| {
-                shared.get_or_init(|| runtime.dispatcher());
+                shared.get_or_init(|| {
+                    register_mono();
+                    runtime.dispatcher()
+                });
             });
         });
         let framed = Container::new()
@@ -67,6 +70,13 @@ pub fn start(names: &str, theme: &str, offset: i32, embedded: bool) -> Result<()
     })
     .map_err(|error| JsError::new(&error.to_string()))?;
     incular::run(app).map_err(|error| JsError::new(&error.to_string()))
+}
+
+/// Gives `Theme::mono` its font. The first font that is registered is the one
+/// for all other text, so this must come after the app has its own.
+fn register_mono() {
+    register_application_font_as("Mono", include_bytes!("../fonts/JetBrainsMono-Regular.ttf"));
+    register_application_font_as("Mono", include_bytes!("../fonts/JetBrainsMono-Bold.ttf"));
 }
 
 fn find(name: &str) -> Option<&'static Example> {

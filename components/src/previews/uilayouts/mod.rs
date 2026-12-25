@@ -1,5 +1,16 @@
 previews!["uilayouts/";
     flip_countdown,
+    genie [360],
+    glass_panel [300] { dark [300] },
     image_accordion [360],
+    image_reveal [280],
+    image_tabs [340],
+    link_card [420],
+    masked_picture [260] { shapes [300] },
     password_strength [360],
+    photo_card [300] { about [300] },
+    product_card [440],
+    progressive_carousel [340],
+    special_offer [400] { over [200] },
+    thumbnail_carousel [400] { beside [300] },
 ];

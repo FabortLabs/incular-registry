@@ -4,7 +4,7 @@
 //! here and every component follows. [`Theme::scope`] sets the theme of a
 //! subtree; without one, components use [`Theme::light`].
 
-use incular::{prelude::*, widgets::BuildContext};
+use incular::{prelude::*, text::FontFamily, widgets::BuildContext};
 
 /// A complete set of design tokens.
 ///
@@ -165,6 +165,18 @@ impl Theme {
             .line_height_absolute(24.0)
             .font_weight(FontWeight::SEMI_BOLD)
             .color(color)
+    }
+
+    /// `style` in letters that are all as wide, as for code.
+    ///
+    /// They are of the font that the app has registered as `Mono` with
+    /// `register_application_font_as`, or else of the system's. Browsers have
+    /// none, so an app for the web needs to register one.
+    #[must_use]
+    pub fn mono(style: TextStyle) -> TextStyle {
+        style
+            .family(FontFamily::named("Mono"))
+            .fallback_family(FontFamily::Monospace)
     }
 
     /// Text that warns of a destructive action, on `popover` or `accent`.

@@ -6,7 +6,7 @@ use super::super::{
     textarea::Textarea,
     theme::Theme,
 };
-use incular::{prelude::*, text::FontFamily};
+use incular::prelude::*;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -87,11 +87,7 @@ impl ReviewThread {
             .color(theme.muted)
             .child(
                 Text::new(self.line.clone())
-                    .style(
-                        Theme::text(theme.foreground)
-                            .font_size(13.0)
-                            .family(FontFamily::Monospace),
-                    )
+                    .style(Theme::mono(Theme::text(theme.foreground).font_size(13.0)))
                     .max_lines(Some(1))
                     .overflow(TextOverflow::Ellipsis),
             );

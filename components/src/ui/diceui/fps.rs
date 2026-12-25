@@ -124,7 +124,7 @@ impl From<Fps> for Widget {
                         color,
                     };
                     let number = Text::new(format!("{text} fps"))
-                        .style(Theme::small(color).family(FontFamily::Monospace))
+                        .style(Theme::mono(Theme::small(color)))
                         .max_lines(Some(1));
                     let row = Row::new([
                         drawing(Size::new(60.0, 16.0), graph, draw),

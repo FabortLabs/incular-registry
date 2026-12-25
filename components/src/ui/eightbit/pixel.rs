@@ -3,8 +3,9 @@
 use super::super::{
     drawing::{behind, drawing},
     letters::position,
+    theme::Theme,
 };
-use incular::{prelude::*, text::FontFamily};
+use incular::prelude::*;
 
 /// The side of one "pixel".
 pub const PIXEL: f32 = 4.0;
@@ -13,8 +14,7 @@ pub const PIXEL: f32 = 4.0;
 /// such as Press Start 2P with your app and name it here.
 #[must_use]
 pub fn lettering(color: Color, size: f32) -> TextStyle {
-    TextStyle::new()
-        .family(FontFamily::Monospace)
+    Theme::mono(TextStyle::new())
         .font_size(size)
         .font_weight(FontWeight::BOLD)
         .color(color)

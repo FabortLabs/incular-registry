@@ -175,7 +175,8 @@ impl ImageGallery {
         let (own, large, shut) = (self.clone(), shown.clone(), open.clone());
         let modal = Modal::new(self.title.clone(), open.clone(), move |_, window| {
             own.large(&large, &shut, window)
-        });
+        })
+        .dim(225);
         stack(
             [
                 heading(theme, &self.title, Some(&count)),

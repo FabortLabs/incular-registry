@@ -80,7 +80,7 @@ impl RansomNote {
             .font_weight(weight)
             .line_height_absolute(size * 1.1);
         let style = if random(0x71) > 0.6 {
-            style.font_family("monospace")
+            Theme::mono(style)
         } else {
             style
         };

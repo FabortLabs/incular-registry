@@ -23,6 +23,7 @@ pub struct Modal {
     role: SemanticRole,
     alignment: Alignment,
     dismissible: bool,
+    dim: u8,
     on_escape: Option<Rc<dyn Fn()>>,
 }
 
@@ -42,6 +43,7 @@ impl Modal {
             role: SemanticRole::Dialog,
             alignment: Alignment::CENTER,
             dismissible: true,
+            dim: 128,
             on_escape: None,
         }
     }
@@ -64,6 +66,13 @@ impl Modal {
     #[must_use]
     pub fn dismissible(mut self, dismissible: bool) -> Self {
         self.dismissible = dismissible;
+        self
+    }
+
+    /// How dark the window behind it gets, up to 255. Defaults to 128.
+    #[must_use]
+    pub fn dim(mut self, dim: u8) -> Self {
+        self.dim = dim;
         self
     }
 
@@ -101,7 +110,7 @@ impl Modal {
     fn overlay(&self, scope: &FocusScopeNode, context: &BuildContext<'_>, window: Size) -> Widget {
         let close = self.open.clone();
         let barrier = ModalBarrier::new()
-            .color(Color::rgba(0, 0, 0, 128))
+            .color(Color::rgba(0, 0, 0, self.dim))
             .dismissible(self.dismissible)
             .semantics_label("Close dialog")
             .on_dismiss(move || {

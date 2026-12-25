@@ -1,7 +1,7 @@
 //! Code in a monospace font, with an optional title and line numbers.
 
 use super::{separator::Separator, theme::Theme};
-use incular::{prelude::*, text::FontFamily, widgets::ExcludeSemantics};
+use incular::{prelude::*, widgets::ExcludeSemantics};
 
 /// A box of code that fills the width it is given. Long lines wrap.
 #[derive(Clone, Debug)]
@@ -65,9 +65,7 @@ impl CodeBlock {
 /// The text style of code.
 #[must_use]
 pub fn code_style(color: Color) -> TextStyle {
-    Theme::text(color)
-        .family(FontFamily::Monospace)
-        .font_size(13.0)
+    Theme::mono(Theme::text(color)).font_size(13.0)
 }
 
 /// The box around code, with an optional bar on top.

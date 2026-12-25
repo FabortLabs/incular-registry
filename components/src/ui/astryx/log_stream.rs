@@ -10,7 +10,6 @@ use incular::{
     config::StackFit,
     prelude::*,
     scroll::ScrollNotificationType,
-    text::FontFamily,
     widgets::{NotificationListener, ScrollNotification},
 };
 
@@ -62,9 +61,8 @@ impl LogEntry {
     }
 
     fn build(&self, theme: &Theme) -> Widget {
-        let text = |text: &str, color: Color| {
-            Text::new(text).style(Theme::small(color).family(FontFamily::Monospace))
-        };
+        let text =
+            |text: &str, color: Color| Text::new(text).style(Theme::mono(Theme::small(color)));
         let color = match self.level {
             LogLevel::Error => theme.destructive_text(),
             LogLevel::Debug => theme.muted_foreground,

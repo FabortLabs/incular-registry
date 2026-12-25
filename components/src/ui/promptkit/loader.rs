@@ -5,7 +5,7 @@ use super::super::{
     motion::{Looping, step},
     theme::Theme,
 };
-use incular::{prelude::*, text::FontFamily, widgets::ExcludeSemantics};
+use incular::{prelude::*, widgets::ExcludeSemantics};
 use std::{f32::consts::TAU, time::Duration};
 
 /// For a turning ring use the spinner, and for text with a light that passes
@@ -81,8 +81,7 @@ impl Loader {
             LoaderKind::Wave => draw(size * 1.3),
             LoaderKind::Classic | LoaderKind::Pulse | LoaderKind::Bars => draw(size),
             LoaderKind::Terminal => {
-                let prompt = text(">".into(), color)
-                    .style(Theme::label(color).family(FontFamily::Monospace));
+                let prompt = text(">".into(), color).style(Theme::mono(Theme::label(color)));
                 let seen = if phase < 0.5 { 0.0 } else { 1.0 };
                 let cursor = Container::new()
                     .width(8.0)

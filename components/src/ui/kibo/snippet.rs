@@ -5,7 +5,7 @@ use super::super::{
     tabs::{Tab, Tabs},
     theme::Theme,
 };
-use incular::{prelude::*, text::FontFamily};
+use incular::prelude::*;
 use std::rc::Rc;
 
 /// Writes the text it is given to the clipboard, and says whether it could.
@@ -73,11 +73,8 @@ fn panel(text: &Rc<str>, copy: &Copy) -> Widget {
                     copied.set(copy(&text));
                 })
             };
-            let command = Text::new(text.to_string()).style(
-                Theme::text(theme.foreground)
-                    .font_size(13.0)
-                    .family(FontFamily::Monospace),
-            );
+            let command = Text::new(text.to_string())
+                .style(Theme::mono(Theme::text(theme.foreground).font_size(13.0)));
             let line = Container::new()
                 .padding(EdgeInsets::all(12.0))
                 .decoration(

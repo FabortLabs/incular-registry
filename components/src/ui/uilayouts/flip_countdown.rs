@@ -5,7 +5,7 @@ use super::super::{
     motion::glide,
     theme::{Theme, mix},
 };
-use incular::{prelude::*, text::FontFamily, widgets::ExcludeSemantics};
+use incular::{prelude::*, widgets::ExcludeSemantics};
 use std::time::Duration;
 
 /// Build it again every second with the time that is left.
@@ -69,12 +69,11 @@ fn part(theme: &Theme, count: u64, unit: &str) -> Widget {
 fn card(theme: &Theme, count: u64) -> Widget {
     const WIDTH: f32 = 72.0;
     const HEIGHT: f32 = 76.0;
-    let digits = Text::new(format!("{count:02}")).style(
+    let digits = Text::new(format!("{count:02}")).style(Theme::mono(
         Theme::title(theme.card_foreground)
             .font_size(34.0)
-            .line_height_absolute(40.0)
-            .family(FontFamily::Monospace),
-    );
+            .line_height_absolute(40.0),
+    ));
     let face = Container::new()
         .width(WIDTH)
         .height(HEIGHT)

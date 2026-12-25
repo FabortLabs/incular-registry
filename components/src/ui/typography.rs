@@ -1,7 +1,7 @@
 //! Headings, paragraphs, quotes and inline code in matching styles.
 
 use super::theme::Theme;
-use incular::{prelude::*, text::FontFamily};
+use incular::prelude::*;
 
 /// How a piece of [`Typography`] looks.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -102,9 +102,7 @@ impl Typography {
 }
 
 fn paragraph(theme: &Theme, text: &str, style: TextStyle) -> Widget {
-    let code = style
-        .clone()
-        .family(FontFamily::Monospace)
+    let code = Theme::mono(style.clone())
         .font_size(13.0)
         .background_color(theme.muted);
     let pieces = pieces(text).into_iter().map(|(piece, is_code)| {

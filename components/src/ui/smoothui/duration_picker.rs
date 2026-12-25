@@ -1,7 +1,7 @@
 //! Hours, minutes and seconds, each changed with the arrow keys or digits.
 
 use super::super::{pressable::Pressable, theme::Theme};
-use incular::{prelude::*, text::FontFamily, widgets::ExcludeSemantics};
+use incular::{prelude::*, widgets::ExcludeSemantics};
 use std::{rc::Rc, time::Duration};
 
 /// The units, their seconds and the most of each.
@@ -177,9 +177,7 @@ fn whole(count: u64) -> f64 {
 }
 
 fn digits(color: Color) -> TextStyle {
-    Theme::label(color)
-        .font_size(18.0)
-        .family(FontFamily::Monospace)
+    Theme::mono(Theme::label(color).font_size(18.0))
 }
 
 const fn digit(code: Code) -> Option<u64> {

@@ -164,6 +164,12 @@ pub const BLUETOOTH: Vector = Vector::new(24.0, 24.0, &[
     Part::Line(Line::new("m7 7l10 10-5 5v-20l5 5-10 10", 2.0).round()),
 ]);
 
+/// `lucide/bold`
+#[rustfmt::skip]
+pub const BOLD: Vector = Vector::new(24.0, 24.0, &[
+    Part::Line(Line::new("m6 12h9c2.209 0 4 1.791 4 4 0 2.209-1.791 4-4 4h-8c-.552 0-1-.448-1-1v-14c0-.552.448-1 1-1h7c2.209 0 4 1.791 4 4 0 2.209-1.791 4-4 4", 2.0).round()),
+]);
+
 /// `lucide/bookmark`
 #[rustfmt::skip]
 pub const BOOKMARK: Vector = Vector::new(24.0, 24.0, &[

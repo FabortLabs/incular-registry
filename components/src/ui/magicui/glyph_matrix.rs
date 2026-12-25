@@ -105,8 +105,7 @@ fn field(glyphs: &Rc<[String]>, color: Color, fades: bool, turn: u16, size: Size
 }
 
 fn style(color: Color) -> TextStyle {
-    let text = Theme::small(color)
-        .family(FontFamily::Monospace)
+    let text = Theme::mono(Theme::small(color))
         .font_size(13.0)
         .height(Some(CELL.height / 13.0));
     // As wide as a cell, whatever the font is.

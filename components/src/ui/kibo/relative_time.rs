@@ -73,7 +73,7 @@ impl RelativeTime {
                     Theme::small(theme.secondary_foreground).font_weight(FontWeight::MEDIUM),
                 ));
         let quiet = Theme::small(theme.muted_foreground);
-        let time_style = Theme::small(theme.foreground).family(FontFamily::Monospace);
+        let time_style = Theme::mono(Theme::small(theme.foreground));
         let spoken = format!("{}, {date}, {time}", zone.name);
         let row = Row::new([
             name.into(),
