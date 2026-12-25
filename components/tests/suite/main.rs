@@ -10,6 +10,7 @@ mod frames;
 mod groups;
 mod handling;
 mod inputs;
+mod kibo;
 mod magic;
 mod navigation;
 mod numbers;
