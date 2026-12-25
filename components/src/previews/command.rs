@@ -25,3 +25,16 @@ pub fn preview() -> Widget {
     .placeholder("Type a command")
     .into()
 }
+
+/// Without groups
+///
+/// `empty` is what it says when nothing fits.
+pub fn plain() -> Widget {
+    Command::new(
+        "Go to",
+        ["Inbox", "Calendar", "Settings"].map(|page| ListOption::new(page, || {})),
+    )
+    .placeholder("Where to?")
+    .empty("No such page.")
+    .into()
+}

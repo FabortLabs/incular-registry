@@ -18,7 +18,7 @@ use crate::{
     catalog::{Catalog, split_name},
     extras::Link,
     highlight,
-    schema::Summary,
+    schema::Kind,
 };
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 
@@ -31,7 +31,18 @@ pub struct Parts {
     pub themes: bool,
 }
 
+/// The entries at the top of every page.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Section {
+    Components,
+    Icons,
+    Themes,
+    Docs,
+}
+
 struct Page<'a> {
+    /// Which entry at the top the page belongs to.
+    section: Option<Section>,
     title: &'a str,
     description: &'a str,
     /// The relative path to the top of the site.
@@ -61,6 +72,8 @@ impl Page<'_> {
                     meta property="og:description" content=(self.description);
                     title { (title) }
                     link rel="icon" href={ (root) "icon.svg" } type="image/svg+xml";
+                    link rel="preload" href={ (root) "fonts/inter.woff2" } as="font"
+                        type="font/woff2" crossorigin;
                     link rel="stylesheet" href={ (root) "style.css" };
                     // Before anything is drawn, so that no other theme flashes.
                     script src={ (root) "theme.js" } {}
@@ -74,11 +87,13 @@ impl Page<'_> {
                     (self.header())
                     (self.content)
                     footer {
-                        p {
-                            "The code you add is yours. "
-                            a href=(REPOSITORY) { "Source" } " · "
-                            a href={ (root) "llms.txt" } { "llms.txt" } " · "
-                            a href={ (root) "v1/index.json" } { "index.json" }
+                        div.inner {
+                            p { "The code you add is yours." }
+                            nav aria-label="More" {
+                                a href=(REPOSITORY) { "Source" }
+                                a href={ (root) "llms.txt" } { "llms.txt" }
+                                a href={ (root) "v1/index.json" } { "index.json" }
+                            }
                         }
                     }
                 }
@@ -89,24 +104,99 @@ impl Page<'_> {
 
     fn header(&self) -> Markup {
         let root = self.root;
+        let entry = |section, address: &str, title: &str| {
+            html! {
+                a href={ (root) (address) }
+                    aria-current=[(self.section == Some(section)).then_some("true")] { (title) }
+            }
+        };
         html! {
             header.top {
-                a.brand href={ (root) "index.html" } { "Incular registry" }
-                nav aria-label="Site" {
-                    a href={ (root) "components/index.html" } { "Components" }
-                    @if self.parts.icons {
-                        a href={ (root) "icons/index.html" } { "Icons" }
+                div.inner {
+                    button.menu.quiet type="button" data-menu hidden aria-expanded="false"
+                        aria-label="Pages" { (PreEscaped(include_str!("../assets/menu.svg"))) }
+                    a.brand href={ (root) "index.html" } {
+                        img src={ (root) "icon.svg" } alt="" width="24" height="24";
+                        "Incular registry"
                     }
-                    @if self.parts.themes {
-                        a href={ (root) "themes.html" } { "Themes" }
+                    nav aria-label="Site" {
+                        (entry(Section::Docs, "docs.html", "Docs"))
+                        (entry(Section::Components, "components/index.html", "Components"))
+                        @if self.parts.icons {
+                            (entry(Section::Icons, "icons/index.html", "Icons"))
+                        }
+                        @if self.parts.themes {
+                            (entry(Section::Themes, "themes.html", "Themes"))
+                        }
                     }
-                    a href={ (root) "docs.html" } { "Docs" }
+                    button.search-button type="button" data-search hidden {
+                        span { "Search" } kbd { "/" }
+                    }
+                    a.icon href=(REPOSITORY) aria-label="Source on GitHub" {
+                        (PreEscaped(include_str!("../assets/github.svg")))
+                    }
+                    button.icon.quiet type="button" data-mode hidden
+                        aria-label="Switch between light and dark" {
+                        (PreEscaped(include_str!("../assets/mode.svg")))
+                    }
                 }
-                button.search-button type="button" data-search hidden {
-                    span { "Search" } kbd { "/" }
+            }
+        }
+    }
+}
+
+/// The list of pages beside those about components. `current` is the name of
+/// the component that the page is about.
+fn side(catalog: &Catalog, root: &str, current: Option<&str>) -> Markup {
+    let entries = |group: Option<&str>, kind: Kind| {
+        html! {
+            ul {
+                @for entry in &catalog.entries {
+                    @let summary = &entry.item.summary;
+                    @if split_name(&summary.name).0 == group && summary.kind == kind {
+                        li {
+                            a href={ (root) (address(&summary.name)) }
+                                aria-current=[(Some(summary.name.as_str()) == current).then_some("page")] {
+                                (summary.title)
+                            }
+                        }
+                    }
                 }
-                button.mode type="button" data-mode hidden aria-label="Switch between light and dark" {
-                    (PreEscaped(include_str!("../assets/mode.svg")))
+            }
+        }
+    };
+    let group = current.and_then(|name| split_name(name).0);
+    let foundation = catalog.entries.iter().any(|entry| {
+        entry.item.summary.kind == Kind::Foundation
+            && Some(entry.item.summary.name.as_str()) == current
+    });
+    html! {
+        nav.side aria-label="Components" {
+            p { "Components" }
+            (entries(None, Kind::Component))
+            @if !catalog.groups.is_empty() { p { "Ported libraries" } }
+            @for candidate in &catalog.groups {
+                details open[group == Some(candidate.name.as_str())] {
+                    summary { (candidate.title) }
+                    (entries(Some(&candidate.name), Kind::Component))
+                }
+            }
+            details open[foundation] {
+                summary { "Foundations" }
+                (entries(None, Kind::Foundation))
+            }
+        }
+    }
+}
+
+/// The list of a page's sections, by their ids.
+fn contents(sections: &[(String, String, bool)]) -> Markup {
+    html! {
+        nav.contents aria-label="On this page" {
+            p { "On this page" }
+            ul {
+                @for (id, title, inner) in sections {
+                    li.inner[*inner] { a href={ "#" (id) } { (title) } }
                 }
             }
         }
@@ -157,12 +247,11 @@ fn tabs(label: &str, panels: &[(&str, Markup)]) -> Markup {
 }
 
 /// The image of an example, in the site's theme.
-fn picture(summary: &Summary, root: &str, height: u32) -> Markup {
+fn picture(name: &str, alt: &str, root: &str, height: u32) -> Markup {
     html! {
         @for theme in crate::catalog::THEMES {
             img class={ "on-" (theme) } loading="lazy" width="480" height=(height)
-                src={ (root) "previews/" (summary.name) "-" (theme) ".png" }
-                alt={ (summary.title) " example" };
+                src={ (root) "previews/" (name) "-" (theme) ".png" } alt=(alt);
         }
     }
 }
@@ -206,14 +295,4 @@ fn thousands(number: usize) -> String {
         text.push(digit);
     }
     text
-}
-
-/// The title of the group an item is in.
-fn group_title<'a>(catalog: &'a Catalog, name: &str) -> Option<&'a str> {
-    let group = split_name(name).0?;
-    catalog
-        .groups
-        .iter()
-        .find(|candidate| candidate.name == group)
-        .map(|group| group.title.as_str())
 }

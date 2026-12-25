@@ -24,3 +24,14 @@ pub fn preview() -> Widget {
         .slide(slide("Ship it"));
     Container::new().width(320.0).child(carousel).into()
 }
+
+/// One big slide
+///
+/// As wide as its parent, and as high as you say.
+pub fn high() -> Widget {
+    Carousel::new("Highlights", Signal::new(0))
+        .height(220.0)
+        .slide(slide("Mountains"))
+        .slide(slide("Forests"))
+        .into()
+}

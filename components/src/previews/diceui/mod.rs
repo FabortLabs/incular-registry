@@ -1,5 +1,5 @@
 previews!["diceui/";
-    gauge,
-    stat,
+    gauge { circle, style },
+    stat { bad, indicator },
     timeline,
 ];

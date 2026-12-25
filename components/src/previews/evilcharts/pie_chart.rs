@@ -12,3 +12,12 @@ pub fn preview() -> Widget {
         .center("835", "visitors")
         .into()
 }
+
+/// Thickness
+pub fn thickness() -> Widget {
+    let plans = [("Free", 412.0), ("Team", 188.0), ("Company", 64.0)];
+    PieChart::new("Customers by plan", plans)
+        .size(160.0)
+        .thickness(16.0)
+        .into()
+}

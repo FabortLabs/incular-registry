@@ -1,17 +1,30 @@
-use crate::ui::wigggle::{
-    clock::{Clock, Dial},
-    time::Time,
+use crate::ui::{
+    now::now,
+    wigggle::{
+        clock::{Clock, Dial},
+        time::Time,
+    },
 };
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    // Your app adds the offset of the time zone and sets a timer.
-    let time = Time::from_seconds(10 * 3600 + 9 * 60 + 36);
-    Row::new([
-        Clock::new("London", time),
-        Clock::new("London", time).dial(Dial::Roman),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .spacing(16.0)
-    .into()
+    now(|now| Clock::new("Time here", Time::from_seconds(now.local())).into())
+}
+
+/// Numbers
+pub fn numbers() -> Widget {
+    now(|now| {
+        Clock::new("Time here", Time::from_seconds(now.local()))
+            .dial(Dial::Numbers)
+            .into()
+    })
+}
+
+/// Roman numbers
+pub fn roman() -> Widget {
+    now(|now| {
+        Clock::new("Time here", Time::from_seconds(now.local()))
+            .dial(Dial::Roman)
+            .into()
+    })
 }

@@ -1,13 +1,20 @@
-use crate::ui::fancy::text_highlighter::TextHighlighter;
+use crate::ui::{fancy::text_highlighter::TextHighlighter, theme::hex};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    Column::new([
-        TextHighlighter::new("Marked from the start"),
-        TextHighlighter::new("Marked under the pointer").on_hover(),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .cross_axis_alignment(CrossAxisAlignment::Start)
-    .spacing(16.0)
-    .into()
+    TextHighlighter::new("Marked from the start").into()
+}
+
+/// On hover
+pub fn on_hover() -> Widget {
+    TextHighlighter::new("Marked under the pointer")
+        .on_hover()
+        .into()
+}
+
+/// Colour
+pub fn color() -> Widget {
+    TextHighlighter::new("Mint, for a change")
+        .color(hex(0xa7_f3_d0))
+        .into()
 }

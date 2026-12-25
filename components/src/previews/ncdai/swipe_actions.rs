@@ -16,7 +16,11 @@ pub fn preview() -> Widget {
     };
     let rows = [
         row("Dinner on Friday?", "Drag this row to the left."),
-        row("Your train tickets", "Two seats, both by the window, leaving at noon.").open(),
+        row(
+            "Your train tickets",
+            "Two seats, both by the window, leaving at noon.",
+        )
+        .open(),
     ];
     SizedBox::new()
         .width(360.0)

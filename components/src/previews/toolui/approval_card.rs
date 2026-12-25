@@ -14,3 +14,18 @@ pub fn preview() -> Widget {
         });
     SizedBox::new().width(400.0).child(card).into()
 }
+
+/// Destructive
+pub fn destructive() -> Widget {
+    let card = ApprovalCard::new("Delete the project?", Signal::new(None))
+        .description("Its files go with it.")
+        .labels("Delete", "Keep it")
+        .destructive();
+    SizedBox::new().width(400.0).child(card).into()
+}
+
+/// After the answer
+pub fn decided() -> Widget {
+    let card = ApprovalCard::new("Send the invoice?", Signal::new(Some(Decision::Approved)));
+    SizedBox::new().width(400.0).child(card).into()
+}

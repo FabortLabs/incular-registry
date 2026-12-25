@@ -4,8 +4,10 @@
 //! documentation, and what it requires is what it imports.
 
 use crate::{
+    api::{Offer, offers},
     schema::{self, File, Group, Item, Kind, Summary},
     source::{Source, SourceError},
+    usage::{MAIN, Usage},
 };
 use semver::VersionReq;
 use serde::Deserialize;
@@ -34,20 +36,31 @@ pub struct Entry {
     pub item: Item,
     /// PNG images in the order of [`THEMES`]; none for a foundation.
     pub previews: Vec<Vec<u8>>,
+    /// The main example before anything is opened, if it opens something.
+    pub closed: Vec<Vec<u8>>,
+    /// The images of each of the item's examples.
+    pub examples: Vec<Vec<Vec<u8>>>,
+    pub offers: Vec<Offer>,
 }
 
 impl Entry {
-    /// How high the example is at the width of its images, 480 pixels.
+    /// How high the main example is at the width of its images, 480 pixels.
     #[must_use]
     pub fn height(&self) -> u32 {
-        const WIDTH: u32 = 480;
-        const USUAL: u32 = 300;
-        self.previews
-            .first()
-            .and_then(|image| png_size(image))
-            .and_then(|(width, height)| (height * WIDTH).checked_div(width))
-            .unwrap_or(USUAL)
+        height(&self.previews)
     }
+}
+
+/// How high an example is, from its images.
+#[must_use]
+pub fn height(images: &[Vec<u8>]) -> u32 {
+    const WIDTH: u32 = 480;
+    const USUAL: u32 = 300;
+    images
+        .first()
+        .and_then(|image| png_size(image))
+        .and_then(|(width, height)| (height * WIDTH).checked_div(width))
+        .unwrap_or(USUAL)
 }
 
 /// The width and height that the start of a PNG file gives.
@@ -152,7 +165,12 @@ impl Catalog {
         let names: BTreeSet<&str> = groups.iter().map(|group| group.name.as_str()).collect();
         let mut entries = Vec::new();
         for (name, (path, content)) in &sources {
-            let usage = usages.remove(name).map(|(_, content)| content);
+            let usage = usages
+                .remove(name)
+                .map(|(path, content)| {
+                    Usage::parse(&content).map_err(|source| CatalogError::Source { path, source })
+                })
+                .transpose()?;
             let item = item(name, path, content, usage, &names, incular, &requirements)?;
             if let Some(missing) = item
                 .requires
@@ -169,6 +187,16 @@ impl Catalog {
                     Kind::Component => images(package, name)?,
                     Kind::Foundation => Vec::new(),
                 },
+                closed: closed(package, name)?,
+                examples: item
+                    .examples
+                    .iter()
+                    .map(|example| images(package, &format!("{name}.{}", example.name)))
+                    .collect::<Result<_, _>>()?,
+                offers: offers(content).map_err(|source| CatalogError::Source {
+                    path: path.clone(),
+                    source,
+                })?,
                 item,
             });
         }
@@ -194,7 +222,7 @@ fn item(
     name: &str,
     path: &Path,
     content: &str,
-    usage: Option<String>,
+    usage: Option<Usage>,
     groups: &BTreeSet<&str>,
     incular: &str,
     requirements: &BTreeMap<String, String>,
@@ -204,17 +232,20 @@ fn item(
         path: path.to_owned(),
         source,
     })?;
+    let kind = if usage.is_some() {
+        Kind::Component
+    } else {
+        Kind::Foundation
+    };
+    let (main, examples) =
+        usage.map_or_else(Default::default, |usage| (Some(usage.main), usage.examples));
     Ok(Item {
         schema: schema::VERSION,
         summary: Summary {
             name: name.to_owned(),
             title: title(base),
             description: source.summary,
-            kind: if usage.is_some() {
-                Kind::Component
-            } else {
-                Kind::Foundation
-            },
+            kind,
         },
         incular: incular.to_owned(),
         requires: source.items.into_iter().collect(),
@@ -224,7 +255,8 @@ fn item(
             sha256: sha256(content.as_bytes()),
             content: content.to_owned(),
         }],
-        usage,
+        usage: main,
+        examples,
     })
 }
 
@@ -383,6 +415,18 @@ fn images(package: &Path, name: &str) -> Result<Vec<Vec<u8>>, CatalogError> {
             fs::read(&path).map_err(|source| CatalogError::Read { path, source })
         })
         .collect()
+}
+
+/// The images of the main example as it starts, which only one that opens
+/// something has.
+fn closed(package: &Path, name: &str) -> Result<Vec<Vec<u8>>, CatalogError> {
+    let name = format!("{name}.{MAIN}");
+    let first = package.join("previews").join(format!("{name}-light.png"));
+    if first.is_file() {
+        images(package, &name)
+    } else {
+        Ok(Vec::new())
+    }
 }
 
 /// `radio_group` as "Radio group".

@@ -57,3 +57,11 @@ export async function index() {
   assert.ok(response.ok);
   return response.json();
 }
+
+/** What the live page calls the examples of a component. */
+export async function examplesOf(name) {
+  const response = await fetch(new URL(`v1/items/${name}.json`, BASE));
+  assert.ok(response.ok);
+  const { examples = [] } = await response.json();
+  return [name, ...examples.map((example) => `${name}.${example.name}`)];
+}

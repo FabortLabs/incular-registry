@@ -7,8 +7,8 @@
 use crate::support::{Harness, center};
 use incular::{prelude::*, runtime::Screenshot, semantics::Role};
 use incular_registry_components::{
-    previews::{Opening, Preview, previews},
-    ui::theme::Theme,
+    previews::{Example, Opening, previews},
+    ui::{now::TimeZone, theme::Theme},
 };
 use incular_wgpu::WgpuRenderer;
 use std::{
@@ -24,21 +24,75 @@ pub fn renderer() -> WgpuRenderer {
     pollster::block_on(WgpuRenderer::new_headless()).expect("a GPU or software renderer")
 }
 
-/// The preview, opened if it starts closed.
-fn show(preview: &Preview, theme: Theme) -> Harness {
-    let content = (preview.build)();
+/// Every example with its name: `button` for the main one of a component and
+/// `button.sizes` for another.
+fn examples() -> impl Iterator<Item = (String, &'static Example)> {
+    previews().flat_map(|preview| {
+        preview
+            .examples
+            .iter()
+            .enumerate()
+            .map(|(index, example)| match index {
+                0 => (preview.name.to_owned(), example),
+                _ => (format!("{}.{}", preview.name, example.name), example),
+            })
+    })
+}
+
+const WIDTH: u16 = 480;
+const MARGIN: u16 = 24;
+const MIN_HEIGHT: u16 = 140;
+/// Higher than any example.
+const ROOM: u16 = 1200;
+
+/// The height for an image of the example: how far down it draws when it is at
+/// the top of a high window, unless it says.
+fn image_height(example: &Example, renderer: &mut WgpuRenderer) -> u16 {
+    if let Some(height) = example.height {
+        return height;
+    }
+    let theme = Theme::light();
+    let mut app = window(example, theme, ROOM, true);
+    let image = capture(&mut app, renderer, 1.0);
+    let page = [
+        theme.background.red,
+        theme.background.green,
+        theme.background.blue,
+    ];
+    let (pixels, _) = image.pixels().as_chunks::<4>();
+    let last = pixels
+        .iter()
+        .rposition(|pixel| pixel[..3] != page)
+        .and_then(|last| u16::try_from(last / usize::from(WIDTH) + 1).ok())
+        .expect("it draws something");
+    assert!(
+        last < ROOM - MARGIN,
+        "{} fills its window: give it a height",
+        example.name
+    );
+    (last + MARGIN).max(MIN_HEIGHT)
+}
+
+/// Nine minutes past ten on 12 June 2026, an hour ahead of UTC: in an image,
+/// no time passes.
+const MORNING: i64 = 1_781_255_376;
+
+/// The example in a window, opened if it starts closed.
+fn window(example: &Example, theme: Theme, height: u16, at_top: bool) -> Harness {
+    let content = (example.build)();
     // What opens needs the room under it.
-    let alignment = if preview.opening.is_some() {
+    let alignment = if at_top {
         Alignment::TOP_CENTER
     } else {
         Alignment::CENTER
     };
     let framed = Container::new()
         .alignment(alignment)
-        .padding(EdgeInsets::all(24.0))
+        .padding(EdgeInsets::all(f32::from(MARGIN)))
         .child(content);
-    let mut app = Harness::sized(theme, [480, preview.height], framed);
-    match preview.opening {
+    let framed = TimeZone::new(3600).stopped_at(MORNING).scope(framed);
+    let mut app = Harness::sized(theme, [WIDTH, height], framed);
+    match example.opening {
         None => {}
         Some(Opening::Press(label)) => app.click(Role::Button, label),
         Some(Opening::Hover(label)) => {
@@ -95,31 +149,40 @@ fn every_preview_draws_something_in_both_themes() {
     let update = std::env::var("UPDATE_PREVIEWS").ok();
     let prefix = update.as_deref().filter(|update| *update != "1");
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
-    let chosen = |preview: &&Preview| prefix.is_none_or(|prefix| preview.name.starts_with(prefix));
-    for preview in previews().filter(chosen) {
-        for (name, theme) in THEMES {
-            let mut app = show(preview, theme);
-            let image = capture(&mut app, &mut renderer, 2.0);
-            let background = theme.background;
-            let drawn = image
-                .pixels()
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .filter(|pixel| pixel[..3] != [background.red, background.green, background.blue])
-                .count();
-            assert!(
-                drawn > 200,
-                "{} in the {name} theme drew {drawn} pixels",
-                preview.name
-            );
-            let path = directory.join(format!("{}-{name}.png", preview.name));
-            if update.is_some() {
-                let group = path.parent().expect("a directory of images");
-                fs::create_dir_all(group).expect("a directory for the group");
-                write_png(&path, &image);
-            } else {
-                assert!(path.is_file(), "run with UPDATE_PREVIEWS=1: {path:?}");
+    for (label, example) in examples() {
+        if prefix.is_some_and(|prefix| !label.starts_with(prefix)) {
+            continue;
+        }
+        let mut images = vec![(label.clone(), *example)];
+        if example.opening.is_some() {
+            // As it starts, for where it can then be opened.
+            let closed = Example {
+                opening: None,
+                ..*example
+            };
+            images.push((format!("{label}.{}", example.name), closed));
+        }
+        for (label, example) in images {
+            let height = image_height(&example, &mut renderer);
+            for (name, theme) in THEMES {
+                let mut app = window(&example, theme, height, example.below);
+                let image = capture(&mut app, &mut renderer, 2.0);
+                let background = theme.background;
+                let page = [background.red, background.green, background.blue];
+                let (pixels, _) = image.pixels().as_chunks::<4>();
+                let drawn = pixels.iter().filter(|pixel| pixel[..3] != page).count();
+                assert!(
+                    drawn > 200,
+                    "{label} in the {name} theme drew {drawn} pixels"
+                );
+                let path = directory.join(format!("{label}-{name}.png"));
+                if update.is_some() {
+                    let group = path.parent().expect("a directory of images");
+                    fs::create_dir_all(group).expect("a directory for the group");
+                    write_png(&path, &image);
+                } else {
+                    assert!(path.is_file(), "run with UPDATE_PREVIEWS=1: {path:?}");
+                }
             }
         }
     }
@@ -142,9 +205,10 @@ fn every_preview_meets_the_accessibility_guidelines() {
         rule(&[("type", "minimumTapTarget"), ("targetSize", "24")]),
     ];
     let mut problems = Vec::new();
-    for preview in previews() {
+    for (label, example) in examples() {
         for (name, theme) in THEMES {
-            let mut app = show(preview, theme);
+            let height = example.height.unwrap_or(ROOM);
+            let mut app = window(example, theme, height, example.below);
             for rule in &rules {
                 let result = incular::testing::flutter_accessibility_evaluations(
                     &mut app.runtime,
@@ -156,7 +220,7 @@ fn every_preview_meets_the_accessibility_guidelines() {
                     result
                         .result
                         .iter()
-                        .map(|finding| format!("{} ({name}): {}", preview.name, finding.message)),
+                        .map(|finding| format!("{label} ({name}): {}", finding.message)),
                 );
             }
         }
@@ -222,15 +286,15 @@ fn theme_colors_have_enough_contrast() {
 
 #[test]
 fn every_preview_can_be_in_a_page_that_scrolls() {
-    let failed: Vec<&str> = previews()
-        .filter(|preview| {
+    let failed: Vec<String> = examples()
+        .filter(|(_, example)| {
             std::panic::catch_unwind(|| {
-                let page = SingleChildScrollView::new((preview.build)());
+                let page = SingleChildScrollView::new((example.build)());
                 Harness::sized(Theme::light(), [480, 400], page);
             })
             .is_err()
         })
-        .map(|preview| preview.name)
+        .map(|(label, _)| label)
         .collect();
     assert!(failed.is_empty(), "{}", failed.join(" "));
 }

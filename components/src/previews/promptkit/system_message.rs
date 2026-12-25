@@ -2,21 +2,29 @@ use crate::ui::promptkit::system_message::{Notice, SystemMessage};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    let messages = [
-        SystemMessage::new(Notice::Info, "Ada can read this folder now."),
-        SystemMessage::new(Notice::Warning, "This chat is almost full.")
-            .action("New chat", || {}),
-        SystemMessage::new(Notice::Error, "The answer did not come through.")
-            .filled()
-            .action("Try again", || {}),
-    ];
-    SizedBox::new()
-        .width(400.0)
-        .child(
-            Column::new(messages)
-                .main_axis_size(MainAxisSize::Min)
-                .cross_axis_alignment(CrossAxisAlignment::Stretch)
-                .spacing(12.0),
-        )
+    SystemMessage::new(Notice::Info, "Ada can read this folder now.").into()
+}
+
+/// Warning
+pub fn warning() -> Widget {
+    SystemMessage::new(Notice::Warning, "This chat is almost full.").into()
+}
+
+/// Error
+pub fn error() -> Widget {
+    SystemMessage::new(Notice::Error, "The answer did not come through.").into()
+}
+
+/// Filled
+pub fn filled() -> Widget {
+    SystemMessage::new(Notice::Info, "A new model is ready.")
+        .filled()
+        .into()
+}
+
+/// Action
+pub fn action() -> Widget {
+    SystemMessage::new(Notice::Error, "The answer did not come through.")
+        .action("Try again", || {})
         .into()
 }

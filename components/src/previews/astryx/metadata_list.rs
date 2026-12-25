@@ -6,7 +6,10 @@ use incular::prelude::*;
 
 pub fn preview() -> Widget {
     let order = MetadataList::new("Order")
-        .item("Status", Badge::new("Shipped").variant(BadgeVariant::Secondary))
+        .item(
+            "Status",
+            Badge::new("Shipped").variant(BadgeVariant::Secondary),
+        )
         .text("Order", "4821")
         .text("Placed", "3 March 2026")
         .text("Carrier", "Royal Mail")

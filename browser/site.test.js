@@ -42,18 +42,83 @@ test("the list of components can be filtered", () =>
 test("a component runs, and can be copied in every form", () =>
   visit("components/button.html", async (page) => {
     await page.locator(".running").waitFor({ timeout: 60_000 });
-    await page.getByRole("button", { name: "Phone" }).click();
-    assert.equal(await page.locator(".stage").evaluate((stage) => stage.offsetWidth), 375);
-    await page.locator("[data-copy]:visible").first().click();
-    await page.locator("[data-copy]", { hasText: "Copied" }).waitFor();
+    const install = page.getByRole("tabpanel", { name: "Command" });
+    await install.locator("[data-copy]").click();
+    await install.locator("[data-copy]", { hasText: "Copied" }).waitFor();
     assert.equal(await copied(page), "cargo incular add button");
     await page.click("[data-copy-page]");
     await page.locator("[data-copy-page]", { hasText: "Copied" }).waitFor();
     assert.match(await copied(page), /^# Button\n[^]*```rust\n[^]*pub struct Button/);
-    await page.getByRole("tab", { name: "Preview" }).focus();
+    await page.getByRole("tab", { name: "Command" }).focus();
     await page.keyboard.press("ArrowRight");
-    assert.ok(await page.getByRole("tabpanel", { name: "Code" }).isVisible());
+    assert.ok(await page.getByRole("tabpanel", { name: "Manual" }).isVisible());
   }));
+
+test("each variant has a place of its own, and runs when it is reached", () =>
+  visit("components/button.html", async (page) => {
+    await page.getByRole("navigation", { name: "On this page" }).getByText("Outline").click();
+    const outline = page.locator(".example", { has: page.locator("#example-outline") });
+    await outline.locator(".running").waitFor({ timeout: 60_000 });
+    // What runs is where the picture was.
+    const [stage, frame] = await outline
+      .locator(".stage, .stage iframe")
+      .evaluateAll((parts) => parts.map((part) => part.clientHeight));
+    assert.equal(stage, frame);
+    await outline.locator("[data-copy]").click();
+    await outline.locator("[data-copy]", { hasText: "Copied" }).waitFor();
+    const code = await copied(page);
+    assert.match(code, /^use crate::ui::button::\{Button, ButtonVariant\};\n/);
+    assert.match(code, /pub fn outline\(\) -> Widget/);
+    assert.doesNotMatch(code, /icon/);
+  }));
+
+test("a clock goes on by itself", async () => {
+  const picture = (page) => page.locator(".preview iframe").screenshot();
+  await visit("components/wigggle/clock.html", async (page) => {
+    await page.locator(".preview .running").waitFor({ timeout: 60_000 });
+    const before = await picture(page);
+    await page.waitForTimeout(2500);
+    assert.notDeepEqual(await picture(page), before);
+  });
+});
+
+test("what an example copies is on the clipboard", () =>
+  visit("components/fluid/copy_field.html", async (page) => {
+    await page.locator(".preview .running").waitFor({ timeout: 60_000 });
+    const box = await page.locator(".preview iframe").boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 + 9);
+    await page.waitForTimeout(1000);
+    assert.equal(await copied(page), "https://example.com/join/7f3k");
+  }));
+
+test("few examples run at a time, however many are passed", () =>
+  visit("components/button.html", async (page) => {
+    for (const id of ["secondary", "ghost", "link", "icon-only", "disabled"]) {
+      await page.locator(`#example-${id}`).scrollIntoViewIfNeeded();
+      const example = page.locator(".example", { has: page.locator(`#example-${id}`) });
+      await example.locator(".running").waitFor({ timeout: 60_000 });
+    }
+    assert.ok((await page.locator(".stage iframe").count()) <= 6);
+  }));
+
+test("the pages are listed beside each one, or over it on a phone", async () => {
+  await visit("components/magicui/marquee.html", async (page) => {
+    const current = page.locator(".side [aria-current]");
+    assert.equal(await current.textContent(), "Marquee");
+    const { y } = await current.boundingBox();
+    assert.ok(y > 0 && y < 900, "the list is scrolled to it");
+  });
+  await visit(
+    "components/button.html",
+    async (page) => {
+      assert.ok(await page.locator(".side").isHidden());
+      await page.getByRole("button", { name: "Pages" }).click();
+      await page.locator(".side").getByRole("link", { name: "Checkbox", exact: true }).click();
+      await page.waitForURL("**/components/checkbox.html");
+    },
+    { viewport: { width: 360, height: 740 } },
+  );
+});
 
 test("icons are found in every library, tinted and taken along", () =>
   visit("icons/index.html", async (page) => {
@@ -117,8 +182,8 @@ test("pages can be read without scripts", () =>
     "components/button.html",
     async (page) => {
       assert.ok(await page.getByText("cargo incular add button", { exact: true }).isVisible());
-      assert.ok(await page.locator(".preview .on-light").isVisible());
-      assert.ok(await page.locator(".preview .on-dark").isHidden());
+      assert.ok(await page.locator(".preview .on-light").first().isVisible());
+      assert.ok(await page.locator(".preview .on-dark").first().isHidden());
       assert.equal(await page.locator("button:visible").count(), 0);
     },
     { javaScriptEnabled: false },

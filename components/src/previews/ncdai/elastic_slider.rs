@@ -17,3 +17,9 @@ pub fn preview() -> Widget {
         },
     )
 }
+
+/// Disabled
+pub fn disabled() -> Widget {
+    let slider = ElasticSlider::new("Contrast", Signal::new(60.0)).enabled(false);
+    SizedBox::new().width(320.0).child(slider).into()
+}

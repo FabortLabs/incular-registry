@@ -18,3 +18,27 @@ pub fn preview() -> Widget {
     .placeholder("Pick a language");
     SizedBox::new().width(240.0).child(field).into()
 }
+
+/// Nothing chosen
+///
+/// The placeholder says what to do.
+pub fn placeholder() -> Widget {
+    let planet = Signal::new(None);
+    let planets = ["Mercury", "Venus", "Earth", "Mars"];
+    let field = Combobox::new(
+        "Planet",
+        planet,
+        planets.map(|planet| (planet, planet.to_owned())),
+    )
+    .placeholder("Pick a planet");
+    SizedBox::new().width(240.0).child(field).into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    let field = Combobox::new("Region", Signal::new(Some(1)), [(1, "Europe".to_owned())]);
+    SizedBox::new()
+        .width(240.0)
+        .child(field.enabled(false))
+        .into()
+}

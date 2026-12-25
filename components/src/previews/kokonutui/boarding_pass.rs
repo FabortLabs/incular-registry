@@ -15,3 +15,17 @@ pub fn preview() -> Widget {
     .note("Friday 12 June. Doors close 15 minutes before departure.");
     SizedBox::new().width(400.0).child(pass).into()
 }
+
+/// On time
+pub fn on_time() -> Widget {
+    let pass = BoardingPass::new(
+        "Northwind NW 311",
+        Stop::new("VIE", "Vienna", "08:20"),
+        Stop::new("OSL", "Oslo", "10:45"),
+        "Mara Lindqvist",
+    )
+    .status(FlightStatus::OnTime)
+    .detail("Gate", "F07")
+    .detail("Seat", "4C");
+    SizedBox::new().width(400.0).child(pass).into()
+}

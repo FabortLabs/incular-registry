@@ -1,4 +1,5 @@
 use crate::ui::{
+    badge::Badge,
     card::Card,
     tabs::{Tab, Tabs},
 };
@@ -23,6 +24,23 @@ pub fn preview() -> Widget {
                     .into()
             }),
             Tab::new("billing", "Billing", || SizedBox::shrink().into()).enabled(false),
+        ],
+    )
+    .into()
+}
+
+/// Disabled
+///
+/// The arrow keys pass over it.
+pub fn disabled() -> Widget {
+    let panel = |text: &'static str| move || Badge::new(text).into();
+    Tabs::new(
+        "Reports",
+        Signal::new(1),
+        [
+            Tab::new(1, "This week", panel("Seven days")),
+            Tab::new(2, "This year", panel("Twelve months")),
+            Tab::new(3, "Compare", panel("")).enabled(false),
         ],
     )
     .into()

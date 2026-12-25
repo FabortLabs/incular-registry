@@ -12,3 +12,17 @@ pub fn preview() -> Widget {
     ]);
     SizedBox::new().width(200.0).child(picker).into()
 }
+
+/// Without swatches
+pub fn plain() -> Widget {
+    let color = Signal::new(hex(0x16_a3_4a));
+    let picker = ColorPicker::new("Label colour", color);
+    SizedBox::new().width(200.0).child(picker).into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    let color = Signal::new(hex(0x93_33_ea));
+    let picker = ColorPicker::new("Brand colour", color).enabled(false);
+    SizedBox::new().width(200.0).child(picker).into()
+}

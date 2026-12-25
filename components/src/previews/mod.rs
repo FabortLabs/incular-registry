@@ -1,33 +1,70 @@
-//! One example per component. The registry shows this source as the usage of
-//! the component, the gallery runs it, and the tests render it.
+//! The examples of the components, one function for each.
+//!
+//! Its documentation is its title and maybe a description. The registry shows
+//! the source, the gallery and the site run it, and the tests render it.
 
 use incular::prelude::Widget;
 
+/// Lists the components of a group. `preview` in the component's file is its
+/// main example, and the functions in braces are the others:
+///
+/// ```text
+/// menu Press "File" [340] { shortcuts, aligned [200 below] },
+/// ```
+///
+/// The main example can need something done to it to show what it is, and is
+/// 300 pixels high unless brackets say otherwise. The others are as high as
+/// what they draw. One that fills its window needs a height, and `below` when
+/// something opens under it.
 macro_rules! previews {
-    ($group:literal; $($name:ident $($opening:ident $opener:literal)? $([$height:literal])?),+ $(,)?) => {
+    ($group:literal; $(
+        $name:ident $($opening:ident $opener:literal)? $([$height:literal])?
+        $({ $($example:ident $([$room:literal $($below:ident)?])?),+ $(,)? })?
+    ),+ $(,)?) => {
         $(mod $name;)+
 
         /// The previews of this group, by component name.
         pub const PREVIEWS: &[$crate::previews::Preview] = &[$($crate::previews::Preview {
             name: concat!($group, stringify!($name)),
-            opening: $crate::previews::opening(&[$($crate::previews::Opening::$opening($opener))?]),
-            height: $crate::previews::height(&[$($height)?]),
-            build: $name::preview,
+            examples: &[
+                $crate::previews::main_example(
+                    &[$($crate::previews::Opening::$opening($opener))?],
+                    &[$($height)?],
+                    $name::preview,
+                ),
+                $($($crate::previews::Example {
+                    name: stringify!($example),
+                    opening: None,
+                    height: $crate::previews::first(&[$($room)?]),
+                    below: !concat!($($(stringify!($below))?)?).is_empty(),
+                    build: $name::$example,
+                },)+)?
+            ],
         }),+];
     };
 }
 
-const fn opening(given: &[Opening]) -> Option<Opening> {
-    match given {
+const fn main_example(opening: &[Opening], height: &[u16], build: fn() -> Widget) -> Example {
+    let opening = match opening {
         [opening] => Some(*opening),
         _ => None,
+    };
+    Example {
+        name: "preview",
+        opening,
+        height: match first(height) {
+            None => Some(300),
+            given => given,
+        },
+        below: opening.is_some(),
+        build,
     }
 }
 
-const fn height(given: &[u16]) -> u16 {
+const fn first(given: &[u16]) -> Option<u16> {
     match given {
-        [height] => *height,
-        _ => 300,
+        [height] => Some(*height),
+        _ => None,
     }
 }
 
@@ -45,14 +82,24 @@ pub enum Opening {
     RightClick(&'static str),
 }
 
-/// An example of one component.
+/// The examples of one component.
 #[derive(Clone, Copy)]
 pub struct Preview {
     /// The component's name in the registry.
     pub name: &'static str,
+    /// The main one first. There is always one.
+    pub examples: &'static [Example],
+}
+
+#[derive(Clone, Copy)]
+pub struct Example {
+    /// The name of its function.
+    pub name: &'static str,
     pub opening: Option<Opening>,
-    /// The height of its image, in logical pixels.
-    pub height: u16,
+    /// The height of its image, in logical pixels, or as high as its content.
+    pub height: Option<u16>,
+    /// Whether something opens under it, so that it belongs at the top.
+    pub below: bool,
     /// Creates the example with its own state. Call it once, outside the
     /// app's build closure.
     pub build: fn() -> Widget,
@@ -115,75 +162,75 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
 }
 
 previews!["";
-    accordion,
-    alert,
-    alert_dialog Press "Delete account",
-    aspect_ratio,
-    autocomplete Type "City",
-    avatar,
-    badge,
-    breadcrumb,
-    button,
-    button_group,
-    calendar [340],
-    card,
-    carousel,
-    checkbox,
-    code_block,
-    collapsible,
-    color_picker Press "Accent colour" [380],
-    combobox Press "Language" [340],
-    command [340],
+    accordion { multiple, disabled },
+    alert { destructive, title_only },
+    alert_dialog Press "Delete account" { basic [320], answers [320] },
+    aspect_ratio { square, portrait },
+    autocomplete Type "City" { disabled },
+    avatar { sizes, stack, limited_stack },
+    badge { secondary, destructive, outline },
+    breadcrumb { long },
+    button { secondary, outline, ghost, destructive, link, sizes, icon_only, with_icon, loading, disabled },
+    button_group { split, icons },
+    calendar [340] { range, limits, week_start },
+    card { heading, content, form },
+    carousel { high },
+    checkbox { several, indeterminate, label_hidden, disabled },
+    code_block { plain, title, line_numbers },
+    collapsible { closed, disabled },
+    color_picker Press "Accent colour" [380] { plain [380 below], disabled },
+    combobox Press "Language" [340] { placeholder [280 below], disabled },
+    command [340] { plain [280] },
     context_menu RightClick "Photo",
-    data_table [420],
-    date_picker Press "Due date" [420],
-    dialog Press "Delete project",
+    data_table [420] { plain, sorting, cells },
+    date_picker Press "Due date" [420] { placeholder [420 below], disabled },
+    dialog Press "Delete project" { content [360], required [320] },
     drawer Press "Notifications",
-    field,
+    field { error, group },
     file_tree,
-    form,
+    form { controls },
     hover_card Hover "@ada",
     image_zoom Press "Enlarge green hills",
-    input,
-    input_group,
-    input_mask,
-    input_otp,
-    item,
+    input { field, password, with_icon, invalid, disabled, with_button },
+    input_group { trailing, with_icon, button },
+    input_mask { date, phone },
+    input_otp { four, invalid, disabled },
+    item { plain, pressable, list },
     kanban [340],
-    kbd,
-    label,
-    list,
-    menu Press "File",
+    kbd { single, in_button },
+    label { required, disabled },
+    list { numbered, marked },
+    menu Press "File" { basic [220 below], shortcuts [200 below], aligned [200 below] },
     menubar,
     navigation_menu Press "Products",
-    pagination,
-    phone_input,
-    popover Press "Resize",
-    progress,
-    radio_group,
-    rating,
-    resizable,
-    scroll_area,
-    select Press "Fruit",
-    separator,
-    sheet Press "Edit profile",
-    skeleton,
-    slider,
-    sonner Press "Send invitation",
+    pagination { few },
+    phone_input { countries [260 below], invalid, disabled },
+    popover Press "Resize" { aligned [220 below] },
+    progress { controlled },
+    radio_group { empty, disabled },
+    rating { read_only, disabled },
+    resizable { vertical, minimum },
+    scroll_area { horizontal },
+    select Press "Fruit" { placeholder [220 below], many [340 below], disabled },
+    separator { vertical },
+    sheet Press "Edit profile" { sides [320] },
+    skeleton { lines, card },
+    slider { range, scale, disabled },
+    sonner Press "Send invitation" { plain [260], error [260], lasting [260] },
     sortable,
-    spinner,
-    stepper,
-    switch,
-    table,
-    tabs,
-    tags,
+    spinner { sizes, color },
+    stepper { titles, controlled },
+    switch { with_label, disabled },
+    table { text, widths },
+    tabs { disabled },
+    tags { removable },
     terminal,
-    textarea,
+    textarea { limit, lines, disabled },
     theme_switcher,
-    toggle,
-    toggle_group,
-    tooltip Hover "Save",
-    typography [360],
-    vector [200],
+    toggle { with_icon, disabled },
+    toggle_group { multiple, icons, disabled },
+    tooltip Hover "Save" { on_icon [180], delay [180] },
+    typography [360] { headings, lead, paragraph, quote, muted },
+    vector [200] { sizes, colorful },
     video_player,
 ];

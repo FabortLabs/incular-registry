@@ -25,7 +25,7 @@ const CACHE_CONTROL: &str = "public, max-age=300";
 /// have lacks.
 const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; \
      connect-src 'self' https://cdn.jsdelivr.net; style-src 'self'; \
-     style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; \
+     style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; \
      frame-src 'self'; base-uri 'none'; frame-ancestors 'self'";
 
 /// A service with every file of `site`, and `/healthz` for load balancers.

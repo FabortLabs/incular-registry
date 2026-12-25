@@ -99,6 +99,11 @@ async fn pages_show_sources_escaped() {
     let page = String::from_utf8(body(page).await).expect("text");
     assert!(page.contains("&lt;example&gt; &amp; more"));
     assert!(page.contains("cargo incular add card_list"));
+    // An example of its own, with its picture, code and place in the contents.
+    assert!(page.contains("id=\"example-long\""));
+    assert!(page.contains("href=\"#example-long\""));
+    assert!(page.contains("../previews/card_list.long-dark.png"));
+    assert!(page.contains("It <code>scrolls</code>, with a bar beside it."));
 }
 
 #[tokio::test]
@@ -241,6 +246,7 @@ async fn examples_run_where_there_is_the_module_for_it() {
     let page = get_with_icons(directory.path(), "/components/card_list.html").await;
     let page = String::from_utf8(body(page).await).expect("text");
     assert!(page.contains("data-live=\"../live.html?show=card_list\""));
+    assert!(page.contains("data-live=\"../live.html?show=card_list.long\""));
     let module = get_with_icons(directory.path(), "/demo/demo_bg.wasm").await;
     assert_eq!(header(&module, header::CONTENT_TYPE), "application/wasm");
 }
@@ -256,6 +262,7 @@ async fn pages_can_be_read_as_markdown() {
     assert!(page.starts_with("# Card list\n\nA list of cards, one per row.\n"));
     assert!(page.contains("```sh\ncargo incular add card_list\n```"));
     assert!(page.contains("<example> & more"));
+    assert!(page.contains("### Long list\n\nIt `scrolls`, with a bar beside it.\n\n```rust\n"));
     let list = String::from_utf8(body(get("/llms.txt").await).await).expect("text");
     assert!(list.contains("- [card_list](components/card_list.md): A list of cards, one per row."));
 }

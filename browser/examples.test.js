@@ -1,13 +1,15 @@
-// Every component's example runs in the browser, many at a time.
+// Every example runs in the browser, many at a time.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { index, useBrowser, visit } from "./browser.js";
+import { examplesOf, index, useBrowser, visit } from "./browser.js";
 
 // Starting takes much longer than drawing one more.
 const BATCH = 40;
 
 const { items } = await index();
-const names = items.filter(({ kind }) => kind === "component").map(({ name }) => name);
+const components = items.filter(({ kind }) => kind === "component");
+const examples = await Promise.all(components.map(({ name }) => examplesOf(name)));
+const names = examples.flat();
 const batches = [];
 for (let at = 0; at < names.length; at += BATCH) {
   batches.push(names.slice(at, at + BATCH));

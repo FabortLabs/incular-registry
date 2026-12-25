@@ -2,11 +2,17 @@ use crate::ui::fancy::letter_swap::LetterSwap;
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    Column::new([
-        LetterSwap::new("Roll over me"),
-        LetterSwap::new("There and back").ping_pong().downwards(),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .spacing(16.0)
-    .into()
+    LetterSwap::new("Roll over me").into()
+}
+
+/// There and back
+///
+/// It returns when the pointer leaves.
+pub fn ping_pong() -> Widget {
+    LetterSwap::new("There and back").ping_pong().into()
+}
+
+/// Downwards
+pub fn downwards() -> Widget {
+    LetterSwap::new("From above").downwards().into()
 }

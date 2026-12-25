@@ -34,3 +34,34 @@ pub fn preview() -> Widget {
     .caption("Your latest invoices.")
     .into()
 }
+
+/// Text only
+pub fn text() -> Widget {
+    Table::new(
+        "Planets",
+        [
+            TableColumn::new("Planet"),
+            TableColumn::new("Moons").align_end(),
+        ],
+    )
+    .row(["Earth", "1"])
+    .row(["Mars", "2"])
+    .into()
+}
+
+/// Column widths
+///
+/// `fixed` is in pixels. The others share what is left, by their `flex`.
+pub fn widths() -> Widget {
+    Table::new(
+        "Files",
+        [
+            TableColumn::new("Name").flex(2),
+            TableColumn::new("Kind"),
+            TableColumn::new("Size").fixed(80.0).align_end(),
+        ],
+    )
+    .row(["Annual report", "PDF", "2.4 MB"])
+    .row(["Notes", "Text", "3 KB"])
+    .into()
+}

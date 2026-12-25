@@ -5,33 +5,41 @@
 
 use incular::{prelude::*, runtime::UiDispatcher};
 use incular_registry_components::{
-    previews::{Preview, previews},
-    ui::theme::Theme,
+    previews::{Example, previews},
+    ui::{clipboard::Clipboard, now::TimeZone, theme::Theme},
 };
 use std::cell::OnceCell;
 use wasm_bindgen::prelude::*;
+
+/// The width that the images of the examples leave them.
+const EXAMPLE_WIDTH: f32 = 432.0;
 
 thread_local! {
     static DISPATCHER: OnceCell<UiDispatcher> = const { OnceCell::new() };
     static THEME: OnceCell<Signal<Theme>> = const { OnceCell::new() };
 }
 
-/// Shows the examples of the components in `names`, which spaces separate,
-/// with a theme like [`set_theme`] takes.
+/// Shows the examples in `names`, which spaces separate.
+///
+/// `button` is the main one of a component and `button.sizes` another. `theme`
+/// is like the one that [`set_theme`] takes, and `offset` is how many seconds
+/// the clocks here are ahead of UTC. One that is `embedded` in a page is as
+/// wide as in its image.
 ///
 /// # Errors
 ///
 /// Fails when there are no such examples, or the browser cannot draw it.
 #[wasm_bindgen]
-pub fn start(names: &str, theme: &str) -> Result<(), JsError> {
-    let shown: Vec<Preview> = names
-        .split_whitespace()
-        .filter_map(|name| previews().find(|preview| preview.name == name).copied())
-        .collect();
-    let opens = shown.iter().any(|preview| preview.opening.is_some());
-    let mut examples: Vec<Widget> = shown.iter().map(|preview| (preview.build)()).collect();
+pub fn start(names: &str, theme: &str, offset: i32, embedded: bool) -> Result<(), JsError> {
+    let shown: Vec<&Example> = names.split_whitespace().filter_map(find).collect();
+    let opens = shown.iter().any(|example| example.below);
+    let mut examples: Vec<Widget> = shown.iter().map(|example| (example.build)()).collect();
     let content = match examples.len() {
         0 => return Err(JsError::new("there is no such example")),
+        1 if embedded => {
+            let width = Constraints::new(0.0, EXAMPLE_WIDTH, 0.0, f32::INFINITY);
+            ConstrainedBox::new(width, examples.remove(0)).into()
+        }
         1 => examples.remove(0),
         _ => sheet(examples),
     };
@@ -52,10 +60,18 @@ pub fn start(names: &str, theme: &str) -> Result<(), JsError> {
             .alignment(alignment)
             .padding(EdgeInsets::all(24.0))
             .child(content.clone());
-        Directionality::new(TextDirection::Ltr, theme.get().scope(framed)).into()
+        let page = TimeZone::new(offset).scope(theme.get().scope(framed));
+        Directionality::new(TextDirection::Ltr, Clipboard::scope(context, page)).into()
     })
     .map_err(|error| JsError::new(&error.to_string()))?;
     incular::run(app).map_err(|error| JsError::new(&error.to_string()))
+}
+
+fn find(name: &str) -> Option<&'static Example> {
+    let (component, example) = name.split_once('.').unwrap_or((name, "preview"));
+    let preview = previews().find(|preview| preview.name == component)?;
+    let mut examples = preview.examples.iter();
+    examples.find(|candidate| candidate.name == example)
 }
 
 /// Changes the theme: `dark` or `light`, then what is different from it, like
@@ -88,7 +104,16 @@ fn sheet(examples: Vec<Widget>) -> Widget {
                 .into()
         })
         .collect::<Vec<Widget>>();
-    SingleChildScrollView::new(Wrap::new(cells).spacing(24.0).run_spacing(32.0)).into()
+    SingleChildScrollView::new(
+        Center::new(
+            Wrap::new(cells)
+                .alignment(WrapAlignment::Center)
+                .spacing(24.0)
+                .run_spacing(32.0),
+        )
+        .height_factor(1.0),
+    )
+    .into()
 }
 
 fn parse(text: &str) -> Theme {

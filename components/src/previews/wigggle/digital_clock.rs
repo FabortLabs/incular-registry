@@ -1,13 +1,22 @@
-use crate::ui::wigggle::{digital_clock::DigitalClock, time::Time};
+use crate::ui::{
+    now::now,
+    wigggle::{digital_clock::DigitalClock, time::Time},
+};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    let time = Time::from_seconds(17 * 3600 + 5 * 60);
-    Row::new([
-        DigitalClock::new("Friday, 12 June", time),
-        DigitalClock::new("New York", time).half_days(),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .spacing(16.0)
-    .into()
+    now(|now| {
+        let time = Time::from_seconds(now.local());
+        DigitalClock::new(now.date().long(), time).into()
+    })
+}
+
+/// Twelve hours
+pub fn half_days() -> Widget {
+    now(|now| {
+        let time = Time::from_seconds(now.local());
+        DigitalClock::new(now.date().long(), time)
+            .half_days()
+            .into()
+    })
 }

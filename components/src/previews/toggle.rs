@@ -5,15 +5,20 @@ use crate::ui::{
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    Row::new([
-        Toggle::new("Bold", Signal::new(true)),
-        Toggle::new("Italic", Signal::new(false)),
-        Toggle::icon("Favourite", Signal::new(true), |color| {
-            icon(Glyph::Star, 16.0, color)
-        }),
-        Toggle::new("Locked", Signal::new(false)).enabled(false),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .spacing(8.0)
+    Toggle::new("Bold", Signal::new(true)).into()
+}
+
+/// Icon
+pub fn with_icon() -> Widget {
+    Toggle::icon("Favourite", Signal::new(false), |color| {
+        icon(Glyph::Star, 16.0, color)
+    })
     .into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    Toggle::new("Locked", Signal::new(false))
+        .enabled(false)
+        .into()
 }

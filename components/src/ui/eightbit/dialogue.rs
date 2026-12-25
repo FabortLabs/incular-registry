@@ -68,8 +68,8 @@ impl Dialogue {
             Expanded::new(frame(
                 Container::new()
                     .padding(EdgeInsets::all(12.0))
-                    .alignment(Alignment::TOP_LEFT)
-                    .child(speech),
+                    // As wide as there is room, and as high as the text.
+                    .child(Align::new(Alignment::TOP_LEFT, speech).height_factor(1.0)),
                 theme.card,
                 theme.foreground,
             ))

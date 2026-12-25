@@ -1,13 +1,26 @@
-use crate::ui::switch::Switch;
+use crate::ui::{label::Label, switch::Switch};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    let wifi = Signal::new(true);
-    let bluetooth = Signal::new(false);
+    Switch::new("Wi-Fi", Signal::new(true)).into()
+}
+
+/// With a label
+pub fn with_label() -> Widget {
     Row::new([
-        Switch::new("Wi-Fi", wifi),
-        Switch::new("Bluetooth", bluetooth),
-        Switch::new("Not available", Signal::new(false)).enabled(false),
+        Widget::from(Switch::new("Airplane mode", Signal::new(false))),
+        Label::new("Airplane mode").into(),
+    ])
+    .main_axis_size(MainAxisSize::Min)
+    .spacing(12.0)
+    .into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    Row::new([
+        Switch::new("Bluetooth", Signal::new(false)).enabled(false),
+        Switch::new("Updates", Signal::new(true)).enabled(false),
     ])
     .main_axis_size(MainAxisSize::Min)
     .spacing(16.0)

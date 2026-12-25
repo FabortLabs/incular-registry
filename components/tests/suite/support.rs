@@ -5,7 +5,7 @@ use incular::{
     core::KeyboardKey,
     platform::{PhysicalSize, WindowMetrics},
     prelude::*,
-    runtime::Runtime,
+    runtime::{BuildContext, Runtime},
     semantics::{Role, SemanticAction, SemanticActionKind, SemanticNode},
 };
 use incular_registry_components::ui::theme::Theme;
@@ -40,11 +40,20 @@ impl Harness {
     }
 
     /// Shows what `build` returns, rebuilt when a signal it reads changes.
-    pub fn from_build([width, height]: Window, build: impl Fn() -> Widget + 'static) -> Self {
-        let mut runtime =
-            Application::new(move |_| Directionality::new(TextDirection::Ltr, build()).into())
-                .expect("the app builds")
-                .into_runtime();
+    pub fn from_build(window: Window, build: impl Fn() -> Widget + 'static) -> Self {
+        Self::from_app(window, move |_| build())
+    }
+
+    /// Shows what `build` returns for the context of its app.
+    pub fn from_app(
+        [width, height]: Window,
+        build: impl Fn(&BuildContext) -> Widget + 'static,
+    ) -> Self {
+        let mut runtime = Application::new(move |context| {
+            Directionality::new(TextDirection::Ltr, build(context)).into()
+        })
+        .expect("the app builds")
+        .into_runtime();
         runtime.update_window_metrics(WindowMetrics::new(
             PhysicalSize::new(width.into(), height.into()),
             1.0,

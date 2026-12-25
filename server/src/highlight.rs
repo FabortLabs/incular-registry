@@ -1,6 +1,6 @@
 //! Rust source as HTML, with a class on what should stand out.
 
-use maud::{PreEscaped, html};
+use maud::{Markup, PreEscaped, html};
 
 const KEYWORDS: [&str; 36] = [
     "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "false",
@@ -24,6 +24,24 @@ pub fn rust(source: &str) -> PreEscaped<String> {
         rest = after;
     }
     PreEscaped(html)
+}
+
+/// Without the brackets of links to other documentation, which lead nowhere
+/// outside of it.
+#[must_use]
+pub fn unlinked(text: &str) -> String {
+    text.replace("[`", "`").replace("`]", "`")
+}
+
+/// Marks up a sentence of documentation, in which backticks are around code.
+#[must_use]
+pub fn prose(text: &str) -> Markup {
+    let text = unlinked(text);
+    html! {
+        @for (index, part) in text.split('`').enumerate() {
+            @if index % 2 == 1 { code { (part) } } @else { (part) }
+        }
+    }
 }
 
 /// The class and the length in bytes of what `rest` starts with.

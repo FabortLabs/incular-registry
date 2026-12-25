@@ -1,7 +1,7 @@
 previews!["elevenlabs/";
-    bar_visualizer,
-    message [320],
+    bar_visualizer { thinking, connecting },
+    message [320] { flat },
     orb,
-    voice_button,
+    voice_button { recording, processing, success, error },
     waveform,
 ];

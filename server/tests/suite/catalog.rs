@@ -23,8 +23,30 @@ fn an_item_is_described_by_its_source() {
         item.files[0].sha256,
         sha256(item.files[0].content.as_bytes())
     );
-    assert_eq!(item.usage.as_deref(), Some("// <example> & more\n"));
+    assert_eq!(
+        item.usage.as_deref(),
+        Some(
+            "use crate::ui::card_list::CardList;\nuse incular::prelude::*;\n\npub fn preview() -> \
+             Widget {\n    // <example> & more\n    CardList::new(3).into()\n}\n"
+        )
+    );
     assert_eq!(list.previews, [b"light".to_vec(), b"dark".to_vec()]);
+
+    let [long] = item.examples.as_slice() else {
+        panic!("one more example");
+    };
+    assert_eq!((&*long.name, &*long.title), ("long", "Long list"));
+    assert_eq!(long.description, "It [`scrolls`], with a bar beside it.");
+    assert_eq!(
+        long.code,
+        "use crate::ui::{card_list::CardList, theme::Theme};\nuse incular::prelude::*;\n\n/// Many \
+         of them.\nconst MANY: usize = 99;\n\npub fn long() -> Widget {\n    \
+         CardList::new(MANY).theme(Theme).into()\n}\n"
+    );
+    assert_eq!(
+        list.examples,
+        [[b"long light".to_vec(), b"long dark".to_vec()]]
+    );
 
     assert_eq!(theme.item.summary.kind, Kind::Foundation);
     assert!(theme.item.requires.is_empty());
@@ -69,6 +91,31 @@ fn siblings_are_found_in_every_kind_of_path() {
         catalog.entries[0].item.requires,
         ["card_list", "icon", "theme"]
     );
+}
+
+#[test]
+fn examples_need_a_title_and_a_main_one() {
+    for (examples, problem) in [
+        ("pub fn preview() {}\npub fn other() {}\n", "`other`"),
+        ("/// Other\npub fn other() {}\n", "pub fn preview()"),
+        ("pub fn", "Rust"),
+    ] {
+        let error = Package::new()
+            .write("src/previews/card_list.rs", examples)
+            .error();
+        let source = std::error::Error::source(&error).expect("what is wrong with the file");
+        assert!(source.to_string().contains(problem), "{source}");
+    }
+}
+
+#[test]
+fn an_example_that_opens_has_images_of_both() {
+    let catalog = Package::new()
+        .write("previews/card_list.preview-light.png", "closed light")
+        .write("previews/card_list.preview-dark.png", "closed dark")
+        .catalog();
+    assert_eq!(catalog.entries[0].previews[0], b"light");
+    assert_eq!(catalog.entries[0].closed[1], b"closed dark");
 }
 
 #[test]
@@ -164,7 +211,10 @@ fn grouped() -> Package {
             "//! A chip.\n\nuse super::{super::theme::Theme, base};\n",
         )
         .write("src/previews/kit/mod.rs", "previews![\"kit/\"; chip];\n")
-        .write("src/previews/kit/chip.rs", "// kit::chip::\n")
+        .write(
+            "src/previews/kit/chip.rs",
+            "pub fn preview() -> Widget {}\n",
+        )
         .write("previews/kit/chip-light.png", "light")
         .write("previews/kit/chip-dark.png", "dark")
 }

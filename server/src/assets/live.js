@@ -33,7 +33,8 @@ for (const kind of ["error", "unhandledrejection"]) {
 try {
   const { default: load, start, set_theme } = await import("./demo/demo.js");
   await load();
-  start(new URLSearchParams(location.search).get("show") ?? "", registryTheme.text());
+  const names = new URLSearchParams(location.search).get("show") ?? "";
+  start(names, registryTheme.text(), -60 * new Date().getTimezoneOffset(), !alone);
   registryTheme.watch(() => set_theme(registryTheme.text()));
 } catch (error) {
   console.error(error);

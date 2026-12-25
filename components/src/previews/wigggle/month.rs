@@ -1,13 +1,22 @@
-use crate::ui::{date::Date, wigggle::month::Month};
+use crate::ui::{date::Weekday, now::now, wigggle::month::Month};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    let today = Date::new(2026, 6, 12).unwrap_or(Date::MIN);
-    Row::new([
-        Month::new(today),
-        Month::new(today).counts((0..30).map(|day| day * 13 % 5)),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .spacing(16.0)
-    .into()
+    now(|now| Month::new(now.date()).into())
+}
+
+/// Counts
+///
+/// How much there is on each day.
+pub fn counts() -> Widget {
+    now(|now| {
+        Month::new(now.date())
+            .counts((0..31).map(|day| day * 13 % 5))
+            .into()
+    })
+}
+
+/// Start of the week
+pub fn week_start() -> Widget {
+    now(|now| Month::new(now.date()).week_start(Weekday::Sunday).into())
 }

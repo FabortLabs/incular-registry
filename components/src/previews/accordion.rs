@@ -29,11 +29,7 @@ pub fn preview() -> Widget {
     .into()
 }
 
-fn question(
-    value: &'static str,
-    title: &str,
-    answer: &'static str,
-) -> AccordionItem<&'static str> {
+fn question(value: &'static str, title: &str, answer: &'static str) -> AccordionItem<&'static str> {
     AccordionItem::new(value, title, move || {
         Builder::new(move |context| {
             Text::new(answer)
@@ -42,4 +38,34 @@ fn question(
         })
         .into()
     })
+}
+
+/// Several at once
+///
+/// With `multiple`, opening one section leaves the others open.
+pub fn multiple() -> Widget {
+    let open = Signal::new(vec!["email", "push"]);
+    Accordion::multiple(
+        open,
+        [
+            question("email", "Email", "We write when someone answers you."),
+            question("push", "Push", "For what cannot wait, on this device."),
+            question("digest", "Digest", "Every Monday, what you missed."),
+        ],
+    )
+    .into()
+}
+
+/// Disabled
+///
+/// A section that is not enabled stays as it is.
+pub fn disabled() -> Widget {
+    Accordion::single(
+        Signal::new(None),
+        [
+            question("plan", "Change your plan", "It starts next month."),
+            question("team", "Invite your team", "").enabled(false),
+        ],
+    )
+    .into()
 }

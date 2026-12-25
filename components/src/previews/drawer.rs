@@ -14,7 +14,8 @@ fn choice(label: &'static str, on: Signal<bool>) -> Widget {
     Row::new([
         Widget::from(Expanded::new(text)),
         Switch::new(label, on).into(),
-    ]).into()
+    ])
+    .into()
 }
 
 pub fn preview() -> Widget {

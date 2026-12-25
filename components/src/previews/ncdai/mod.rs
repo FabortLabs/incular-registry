@@ -1,5 +1,5 @@
 previews!["ncdai/";
-    elastic_slider [200],
+    elastic_slider [200] { disabled },
     icon_swap Press "Done" [120],
     line_nav [240],
     middle_truncation [200],

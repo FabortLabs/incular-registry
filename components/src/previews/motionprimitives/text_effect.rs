@@ -5,15 +5,24 @@ use crate::ui::{
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    Column::new([
-        TextEffect::new("Letter by letter"),
-        TextEffect::new("Up they come, word by word")
-            .split(Split::Words)
-            .effect(Effect::Slide),
-        TextEffect::new("Growing into place").effect(Effect::Scale),
-    ])
-    .main_axis_size(MainAxisSize::Min)
-    .cross_axis_alignment(CrossAxisAlignment::Start)
-    .spacing(12.0)
-    .into()
+    TextEffect::new("Letter by letter").into()
+}
+
+/// Slide
+pub fn slide() -> Widget {
+    TextEffect::new("Up they come").effect(Effect::Slide).into()
+}
+
+/// Scale
+pub fn scale() -> Widget {
+    TextEffect::new("Growing into place")
+        .effect(Effect::Scale)
+        .into()
+}
+
+/// By word
+pub fn words() -> Widget {
+    TextEffect::new("One word after the other")
+        .split(Split::Words)
+        .into()
 }

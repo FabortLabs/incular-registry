@@ -12,7 +12,9 @@ pub fn preview() -> Widget {
         |context| {
             let theme = Theme::of(context);
             Column::new([
-                Widget::from(Text::new("Ada Lovelace").style(Theme::label(theme.popover_foreground))),
+                Widget::from(
+                    Text::new("Ada Lovelace").style(Theme::label(theme.popover_foreground)),
+                ),
                 Text::new("Mathematician. Wrote the first program.")
                     .style(Theme::text(theme.popover_foreground))
                     .into(),

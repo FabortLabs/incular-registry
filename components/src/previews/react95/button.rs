@@ -1,12 +1,18 @@
-use crate::ui::react95::{button::Button, window::Window};
+use crate::ui::react95::button::Button;
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    let buttons = Wrap::new([
-        Button::new("OK").primary(),
-        Button::new("Cancel"),
-        Button::new("Apply").enabled(false),
-    ])
-    .spacing(8.0);
-    Window::new("Buttons", buttons).into()
+    Button::new("Cancel").into()
+}
+
+/// Primary
+///
+/// The one that Enter presses has a dark edge.
+pub fn primary() -> Widget {
+    Button::new("OK").primary().into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    Button::new("Apply").enabled(false).into()
 }

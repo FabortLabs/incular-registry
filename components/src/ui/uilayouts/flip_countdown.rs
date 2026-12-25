@@ -72,6 +72,7 @@ fn card(theme: &Theme, count: u64) -> Widget {
     let digits = Text::new(format!("{count:02}")).style(
         Theme::title(theme.card_foreground)
             .font_size(34.0)
+            .line_height_absolute(40.0)
             .family(FontFamily::Monospace),
     );
     let face = Container::new()

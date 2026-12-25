@@ -31,7 +31,12 @@ pub fn preview() -> Widget {
     let open = Signal::new(None);
     let tools = [
         tool("Documents", Glyph::Folder, "3 files changed", "Open folder"),
-        tool("Messages", Glyph::File, "You have 3 new messages.", "View all"),
+        tool(
+            "Messages",
+            Glyph::File,
+            "You have 3 new messages.",
+            "View all",
+        ),
         tool("Favourites", Glyph::Star, "Nothing starred yet", "Browse"),
         tool("Screens", Glyph::Monitor, "1 screen connected", "Arrange"),
     ];

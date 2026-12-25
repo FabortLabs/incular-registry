@@ -4,7 +4,10 @@ use incular::prelude::*;
 pub fn preview() -> Widget {
     let card = |title: &str, text: &str| Card::new().title(title).description(text);
     let cards = [
-        card("Collect", "Scroll down, and the next card slides over this one."),
+        card(
+            "Collect",
+            "Scroll down, and the next card slides over this one.",
+        ),
         card("Sort", "The tops of the others stay in view."),
         card("Share", "This is the last one."),
     ];

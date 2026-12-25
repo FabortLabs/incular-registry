@@ -1,4 +1,4 @@
-use crate::ui::{collapsible::Collapsible, theme::Theme};
+use crate::ui::{badge::Badge, collapsible::Collapsible, theme::Theme};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
@@ -12,4 +12,21 @@ pub fn preview() -> Widget {
         .into()
     })
     .into()
+}
+
+/// Closed at first
+pub fn closed() -> Widget {
+    let open = Signal::new(false);
+    Collapsible::new("Show the details", open, || {
+        Badge::new("Here they are").into()
+    })
+    .into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    let open = Signal::new(false);
+    Collapsible::new("Needs a paid plan", open, || SizedBox::shrink().into())
+        .enabled(false)
+        .into()
 }

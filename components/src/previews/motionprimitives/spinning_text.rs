@@ -7,3 +7,11 @@ pub fn preview() -> Widget {
         .size(18.0)
         .into()
 }
+
+/// Reverse
+pub fn reverse() -> Widget {
+    SpinningText::new("the other way around • ")
+        .radius(60.0)
+        .reverse(true)
+        .into()
+}

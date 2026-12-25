@@ -1,12 +1,15 @@
 //! The page of one component, also as Markdown.
 
 use super::{
-    Page, Parts, REPOSITORY, address, code, group_title, linked, picture, root_of, rust, shell,
-    tabs,
+    Page, Parts, REPOSITORY, Section, address, code, contents, linked, picture, root_of, rust,
+    shell, side, tabs,
 };
 use crate::{
-    catalog::{Catalog, Entry, split_name},
-    schema::{Item, Kind, Summary},
+    api::Offer,
+    catalog::{Catalog, Entry, height, split_name},
+    highlight,
+    schema::{Example, Item, Summary},
+    usage::MAIN,
 };
 use maud::{Markup, html};
 use std::fmt::Write as _;
@@ -20,12 +23,19 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
         kind,
     } = &item.summary;
     let root = root_of(name);
-    let group = split_name(name).0;
+    let group = split_name(name).0.and_then(|group| {
+        catalog
+            .groups
+            .iter()
+            .find(|candidate| candidate.name == group)
+    });
     let siblings: Vec<&Summary> = catalog
         .entries
         .iter()
         .map(|entry| &entry.item.summary)
-        .filter(|summary| split_name(&summary.name).0 == group && summary.kind == *kind)
+        .filter(|summary| {
+            split_name(&summary.name).0 == split_name(name).0 && summary.kind == *kind
+        })
         .collect();
     let users: Vec<&Summary> = catalog
         .entries
@@ -34,62 +44,55 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
         .map(|entry| &entry.item.summary)
         .collect();
     let content = html! {
-        div.with-side.with-contents {
-            nav.side aria-label="Components" {
-                p {
-                    a href={ (root) "components/index.html" } { "All components" }
-                }
-                p.group { (group_title(catalog, name).unwrap_or("Base")) }
-                ul {
-                    @for summary in &siblings {
-                        li {
-                            a href={ (root) (address(&summary.name)) }
-                                aria-current=[(summary.name == *name).then_some("page")] {
-                                (summary.title)
-                            }
-                        }
-                    }
-                }
-            }
+        div.columns.with-contents {
+            (side(catalog, root, Some(name)))
             main #main {
                 div.heading {
-                    h1 { (title) }
-                    div.tools {
-                        button type="button" data-copy-page={ (root) (markdown_address(name)) } hidden {
-                            "Copy page"
+                    div {
+                        @if let Some(group) = group {
+                            p.group {
+                                a href={ (root) "components/index.html#" (group.name) } { (group.title) }
+                            }
                         }
-                        a href={ (root) (markdown_address(name)) } { "Markdown" }
-                        a href={ (REPOSITORY) "/blob/master/components/src/ui/" (name) ".rs" } { "GitHub" }
+                        h1 { (title) }
+                        p.lead { (description) }
                     }
+                    (tools(&siblings, name, root))
                 }
-                p.lead { (description) }
-                @if *kind == Kind::Component { (example(entry, root, live)) }
-                h2 #install { "Add it" }
+                @if let Some(usage) = &item.usage { (main_example(entry, usage, root, live)) }
+                h2 #installation { "Installation" }
                 (tabs("Ways to add it", &[
                     ("Command", shell(&format!("cargo incular add {name}"))),
-                    ("By hand", by_hand(item, root)),
+                    ("Manual", by_hand(item, root)),
                 ]))
+                @if !item.examples.is_empty() {
+                    h2 #examples { "Examples" }
+                    @for (example, images) in item.examples.iter().zip(&entry.examples) {
+                        (one_example(&item.summary, example, height(images), root, live))
+                    }
+                }
+                @if !entry.offers.is_empty() {
+                    h2 #api { "API reference" }
+                    @for offer in &entry.offers { (reference(offer)) }
+                }
                 (facts(item, root, &users))
                 h2 #source { "Source" }
                 @for file in &item.files {
-                    details open[item.files.len() == 1] {
-                        summary { code { "ui/" (file.path) } }
-                        div.long data-long { (rust(&file.content)) }
-                    }
+                    div.file { "src/ui/" (file.path) }
+                    div.long data-long { (rust(&file.content)) }
                 }
-                @if let Some(group) = group.and_then(|group| {
-                    catalog.groups.iter().find(|candidate| candidate.name == group)
-                }) {
-                    h2 #origin { (group.title) }
+                @if let Some(group) = group {
+                    h2 #origin { "Licence" }
                     p { (linked(&group.description)) }
                     p { "The licence's notice is at the end of the source, where it has to stay." }
                 }
                 (neighbours(&siblings, name, root))
             }
-            (contents(item))
+            (contents(&sections(entry)))
         }
     };
     Page {
+        section: Some(Section::Components),
         title,
         description,
         root,
@@ -100,67 +103,170 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
     .render()
 }
 
-/// Links to the items before and after the one called `name`.
-fn neighbours(siblings: &[&Summary], name: &str, root: &str) -> Markup {
+/// The items before and after the one called `name`.
+fn around<'a>(siblings: &[&'a Summary], name: &str) -> (Option<&'a Summary>, Option<&'a Summary>) {
     let at = siblings.iter().position(|summary| summary.name == name);
     let previous = at.and_then(|at| siblings.get(at.checked_sub(1)?));
     let next = at.and_then(|at| siblings.get(at + 1));
+    (previous.copied(), next.copied())
+}
+
+/// What can be done with the page, beside its title.
+fn tools(siblings: &[&Summary], name: &str, root: &str) -> Markup {
+    let (previous, next) = around(siblings, name);
+    html! {
+        div.tools {
+            button type="button" data-copy-page={ (root) (markdown_address(name)) } hidden {
+                "Copy page"
+            }
+            a.button href={ (root) (markdown_address(name)) } { "Markdown" }
+            a.button href={ (REPOSITORY) "/blob/master/components/src/ui/" (name) ".rs" } { "GitHub" }
+            @if let Some(summary) = previous {
+                a.button href={ (root) (address(&summary.name)) } aria-label={ "Previous: " (summary.title) } { "←" }
+            }
+            @if let Some(summary) = next {
+                a.button href={ (root) (address(&summary.name)) } aria-label={ "Next: " (summary.title) } { "→" }
+            }
+        }
+    }
+}
+
+fn neighbours(siblings: &[&Summary], name: &str, root: &str) -> Markup {
+    let (previous, next) = around(siblings, name);
     html! {
         nav.steps aria-label="Neighbours" {
             @if let Some(summary) = previous {
-                a rel="prev" href={ (root) (address(&summary.name)) } { "← " (summary.title) }
+                a.button rel="prev" href={ (root) (address(&summary.name)) } { "← " (summary.title) }
             }
             span {}
             @if let Some(summary) = next {
-                a rel="next" href={ (root) (address(&summary.name)) } { (summary.title) " →" }
+                a.button rel="next" href={ (root) (address(&summary.name)) } { (summary.title) " →" }
             }
         }
     }
 }
 
-fn contents(item: &Item) -> Markup {
-    let summary = &item.summary;
-    html! {
-        nav.contents aria-label="On this page" {
-            p { "On this page" }
-            ul {
-                @if summary.kind == Kind::Component { li { a href="#example" { "Example" } } }
-                li { a href="#install" { "Add it" } }
-                li { a href="#needs" { "What it needs" } }
-                li { a href="#source" { "Source" } }
-                @if split_name(&summary.name).0.is_some() { li { a href="#origin" { "Where it is from" } } }
-            }
-        }
+fn sections(entry: &Entry) -> Vec<(String, String, bool)> {
+    let item = &entry.item;
+    let outer = |id: &str, title: &str| (id.to_owned(), title.to_owned(), false);
+    let mut sections = vec![outer("installation", "Installation")];
+    if !item.examples.is_empty() {
+        sections.push(outer("examples", "Examples"));
+        let examples = item.examples.iter();
+        sections.extend(examples.map(|example| (anchor(example), example.title.clone(), true)));
     }
+    if !entry.offers.is_empty() {
+        sections.push(outer("api", "API reference"));
+    }
+    sections.push(outer("dependencies", "Dependencies"));
+    sections.push(outer("source", "Source"));
+    if split_name(&item.summary.name).0.is_some() {
+        sections.push(outer("origin", "Licence"));
+    }
+    sections
 }
 
-fn example(entry: &Entry, root: &str, live: bool) -> Markup {
+/// The id of an example, which nothing else on the page has.
+fn anchor(example: &Example) -> String {
+    format!("example-{}", example.name.replace('_', "-"))
+}
+
+fn main_example(entry: &Entry, usage: &str, root: &str, live: bool) -> Markup {
     let summary = &entry.item.summary;
-    let height = entry.height();
-    let address = format!("{root}live.html?show={}", summary.name);
-    let preview = html! {
-        div.preview data-live=[live.then_some(&address)] data-title=(summary.title) {
-            div.bar hidden {
-                div.sizes role="group" aria-label="Width" {
-                    button type="button" data-width="375" { "Phone" }
-                    button type="button" data-width="768" { "Tablet" }
-                    button type="button" data-width="" aria-pressed="true" { "Full" }
-                }
-                span.state role="status" {}
-                @if live {
-                    button type="button" data-restart { "Restart" }
-                    a href=(address) target="_blank" { "Open alone" }
+    // It opens when someone tries it. A picture shows what is inside.
+    let image = if live && !entry.closed.is_empty() {
+        format!("{}.{MAIN}", summary.name)
+    } else {
+        summary.name.clone()
+    };
+    preview(&Shown {
+        address: &summary.name,
+        image: &image,
+        title: &summary.title,
+        height: entry.height(),
+        code: usage,
+        root,
+        live,
+    })
+}
+
+fn one_example(
+    summary: &Summary,
+    example: &Example,
+    height: u32,
+    root: &str,
+    live: bool,
+) -> Markup {
+    let name = format!("{}.{}", summary.name, example.name);
+    let id = anchor(example);
+    html! {
+        section.example {
+            h3 id=(id) { a href={ "#" (id) } { (example.title) } }
+            @if !example.description.is_empty() { p { (highlight::prose(&example.description)) } }
+            (preview(&Shown {
+                address: &name,
+                image: &name,
+                title: &format!("{}, {}", summary.title, example.title.to_lowercase()),
+                height,
+                code: &example.code,
+                root,
+                live,
+            }))
+        }
+    }
+}
+
+/// An example on the page.
+struct Shown<'a> {
+    /// What the live page calls it.
+    address: &'a str,
+    /// The name of its image.
+    image: &'a str,
+    title: &'a str,
+    height: u32,
+    code: &'a str,
+    root: &'a str,
+    live: bool,
+}
+
+/// An example with its code below.
+fn preview(shown: &Shown<'_>) -> Markup {
+    let address = format!("{}live.html?show={}", shown.root, shown.address);
+    html! {
+        div.preview data-live=[shown.live.then_some(&address)] data-title=(shown.title) {
+            div.stage data-height=(shown.height) {
+                (picture(shown.image, &format!("{} example", shown.title), shown.root, shown.height))
+                @if shown.live {
+                    div.corner hidden {
+                        span.state role="status" {}
+                        button type="button" data-run { "Run" }
+                        a.button href=(address) target="_blank" aria-label="Open in a new tab" { "↗" }
+                    }
                 }
             }
-            div.stage data-height=(height) { (picture(summary, root, height)) }
+            div.long data-long { (rust(shown.code)) }
         }
-    };
+    }
+}
+
+/// A type or function and what it has.
+fn reference(offer: &Offer) -> Markup {
     html! {
-        h2.quiet #example { "Example" }
-        @if let Some(usage) = &entry.item.usage {
-            (tabs("Example", &[("Preview", preview), ("Code", rust(usage))]))
-        } @else {
-            (preview)
+        section.offer {
+            h3 { code { (offer.name) } }
+            @if !offer.description.is_empty() { p { (highlight::prose(&offer.description)) } }
+            @if !offer.parts.is_empty() {
+                ul.parts {
+                    @for part in &offer.parts {
+                        li {
+                            pre.code { code { (highlight::rust(&part.code)) } }
+                            @if !part.description.is_empty() {
+                                p { (highlight::prose(&part.description)) }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -190,7 +296,7 @@ fn by_hand(item: &Item, root: &str) -> Markup {
                     @if index > 0 { ", " }
                     code { "ui/" (file.path) }
                 }
-                " from " a href="#source" { "below" } "."
+                " from the " a href="#source" { "source" } " below."
             }
             li { "Declare its module in the " code { "mod.rs" } " beside it." }
         }
@@ -199,7 +305,7 @@ fn by_hand(item: &Item, root: &str) -> Markup {
 
 fn facts(item: &Item, root: &str, users: &[&Summary]) -> Markup {
     html! {
-        h2 #needs { "What it needs" }
+        h2 #dependencies { "Dependencies" }
         dl {
             dt { "Works with" }
             dd { "incular " (item.incular) }
@@ -251,7 +357,8 @@ fn markdown_address(name: &str) -> String {
 }
 
 /// The page as Markdown, to paste into a chat or for programs that read.
-pub fn markdown(item: &Item) -> String {
+pub fn markdown(entry: &Entry) -> String {
+    let item = &entry.item;
     let Summary {
         name,
         title,
@@ -271,7 +378,17 @@ pub fn markdown(item: &Item) -> String {
         let _ = writeln!(text, "- Needs the crate {name} {version}");
     }
     if let Some(usage) = &item.usage {
-        let _ = write!(text, "\n## Example\n\n```rust\n{}\n```\n", usage.trim_end());
+        let _ = write!(text, "\n## Usage\n\n```rust\n{}\n```\n", usage.trim_end());
+    }
+    if !item.examples.is_empty() {
+        text.push_str("\n## Examples\n");
+    }
+    for example in &item.examples {
+        let _ = write!(text, "\n### {}\n\n", example.title);
+        if !example.description.is_empty() {
+            let _ = write!(text, "{}\n\n", highlight::unlinked(&example.description));
+        }
+        let _ = write!(text, "```rust\n{}\n```\n", example.code.trim_end());
     }
     for file in &item.files {
         let _ = write!(

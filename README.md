@@ -96,7 +96,7 @@ original, which has to stay there.
 | Path | |
 | --- | --- |
 | `components/src/ui` | The components. These files are what apps receive. |
-| `components/src/previews` | One example per component, shown as its usage. |
+| `components/src/previews` | The examples of each component, one function each. |
 | `components/previews` | Those examples as images, drawn by the tests. |
 | `icons` | The importer of icon libraries, and the list of them in `sets.toml`. |
 | `server` | Checks the components, builds the registry and its site, and serves both. |
@@ -109,9 +109,12 @@ original, which has to stay there.
    paragraph of its module documentation is its description. What it imports
    through `super::` and from other crates is what `add` brings along, so there
    is no metadata to keep in step.
-2. Write an example in `components/src/previews/<name>.rs` and list it in
-   `previews/mod.rs`. A file without an example is a foundation: shared code
-   that others bring in.
+2. Write its examples in `components/src/previews/<name>.rs` and list them in
+   `previews/mod.rs`. `pub fn preview() -> Widget` is the main one. Each variant,
+   size or state gets a function of its own, with its title as documentation and
+   maybe a paragraph about it. The site shows and runs every one apart, with the
+   imports and helpers that it uses. A component without examples is a
+   foundation: shared code that others bring in.
 3. Test it in `components/tests/suite`, then draw its images:
 
    ```sh

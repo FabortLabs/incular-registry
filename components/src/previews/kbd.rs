@@ -1,9 +1,22 @@
-use crate::ui::kbd::Kbd;
+use crate::ui::{
+    button::{Button, ButtonVariant},
+    kbd::Kbd,
+};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
-    Row::new([Kbd::new(["Ctrl", "K"]), Kbd::new(["Esc"])])
-        .main_axis_size(MainAxisSize::Min)
-        .spacing(16.0)
+    Kbd::new(["Ctrl", "K"]).into()
+}
+
+/// One key
+pub fn single() -> Widget {
+    Kbd::new(["Esc"]).into()
+}
+
+/// In a button
+pub fn in_button() -> Widget {
+    Button::new("Search")
+        .variant(ButtonVariant::Outline)
+        .trailing(|_| Kbd::new(["/"]).into())
         .into()
 }

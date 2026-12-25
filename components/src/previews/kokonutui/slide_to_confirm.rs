@@ -7,3 +7,9 @@ pub fn preview() -> Widget {
         .child(SlideToConfirm::new("Slide to pay", || {}).done("Paid"))
         .into()
 }
+
+/// Disabled
+pub fn disabled() -> Widget {
+    let slide = SlideToConfirm::new("Fill in the address", || {}).enabled(false);
+    SizedBox::new().width(300.0).child(slide).into()
+}

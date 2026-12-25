@@ -1,21 +1,23 @@
-use crate::ui::wigggle::{
-    time::Time,
-    world_clocks::{Place, WorldClocks},
+use crate::ui::{
+    now::now,
+    wigggle::{
+        time::Time,
+        world_clocks::{Place, WorldClocks},
+    },
 };
 use incular::prelude::*;
 
+const HOUR: i32 = 3600;
+
 pub fn preview() -> Widget {
-    let now = 10 * 3600 + 24 * 60;
-    let place = |name, hours: i64, difference| {
-        Place::new(name, Time::from_seconds(now + hours * 3600), difference)
-    };
-    WorldClocks::new(
-        "World",
-        [
-            place("Tokyo", 8, "+8 h"),
-            place("Nairobi", 2, "+2 h"),
-            place("Lima", -6, "−6 h"),
-        ],
-    )
-    .into()
+    now(|now| {
+        // How far their clocks are from UTC.
+        let places = [("Tokyo", 9), ("Nairobi", 3), ("Lima", -5)].map(|(name, hours)| {
+            let offset = hours * HOUR;
+            let time = Time::from_seconds(now.unix() + i64::from(offset));
+            let difference = f64::from(offset - now.offset()) / f64::from(HOUR);
+            Place::new(name, time, format!("{difference:+} h"))
+        });
+        WorldClocks::new("World", places).into()
+    })
 }

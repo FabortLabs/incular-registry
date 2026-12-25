@@ -64,6 +64,20 @@ pub struct Item {
     /// An example that uses the item, as Rust source.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub usage: Option<String>,
+    /// More examples, of one variant or option each.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub examples: Vec<Example>,
+}
+
+/// An example of one thing an item can do.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Example {
+    pub name: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// Rust source with its imports.
+    pub code: String,
 }
 
 /// A source file of an item.

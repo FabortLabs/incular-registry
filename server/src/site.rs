@@ -6,6 +6,7 @@ use crate::{
     pages::{self, Parts},
     schema::{self, Index},
     theme::Themes,
+    usage::MAIN,
 };
 use serde::Serialize;
 use std::{
@@ -49,14 +50,40 @@ const CSS: &str = "text/css; charset=utf-8";
 const JAVASCRIPT: &str = "text/javascript; charset=utf-8";
 const MARKDOWN: &str = "text/markdown; charset=utf-8";
 const SVG: &str = "image/svg+xml";
+const FONT: &str = "font/woff2";
 const TEXT: &str = "text/plain; charset=utf-8";
 
 /// The files that are the same for every registry.
-const ASSETS: [(&str, &str, &[u8]); 12] = [
+const ASSETS: [(&str, &str, &[u8]); 17] = [
     ("style.css", CSS, include_bytes!("assets/style.css")),
+    (
+        "fonts/inter.woff2",
+        FONT,
+        include_bytes!("assets/fonts/inter.woff2"),
+    ),
+    (
+        "fonts/inter.txt",
+        TEXT,
+        include_bytes!("assets/fonts/inter.txt"),
+    ),
+    (
+        "fonts/jetbrains-mono.woff2",
+        FONT,
+        include_bytes!("assets/fonts/jetbrains-mono.woff2"),
+    ),
+    (
+        "fonts/jetbrains-mono.txt",
+        TEXT,
+        include_bytes!("assets/fonts/jetbrains-mono.txt"),
+    ),
     ("icon.svg", SVG, include_bytes!("assets/icon.svg")),
     ("theme.js", JAVASCRIPT, include_bytes!("assets/theme.js")),
     ("site.js", JAVASCRIPT, include_bytes!("assets/site.js")),
+    (
+        "examples.js",
+        JAVASCRIPT,
+        include_bytes!("assets/examples.js"),
+    ),
     (
         "palette.js",
         JAVASCRIPT,
@@ -127,7 +154,7 @@ impl Site {
             site.add_page("themes.html", pages::themes(extras.live, parts));
         }
         site.add_page("index.html", pages::home(catalog, extras, parts));
-        site.add_page("docs.html", pages::docs(base, parts));
+        site.add_page("docs.html", pages::docs(catalog, base, parts));
         site.add_page("404.html", pages::not_found(path_of(base), parts));
         site.add_page("components/index.html", pages::components(catalog, parts));
         site.add(
@@ -146,14 +173,23 @@ impl Site {
             site.add(
                 format!("components/{name}.md"),
                 MARKDOWN,
-                pages::markdown(item).into_bytes(),
+                pages::markdown(entry).into_bytes(),
             );
-            for (theme, image) in THEMES.iter().zip(&entry.previews) {
-                site.add(
-                    format!("previews/{name}-{theme}.png"),
-                    "image/png",
-                    image.clone(),
-                );
+            let examples = item.examples.iter().zip(&entry.examples);
+            let images = examples
+                .map(|(example, images)| (format!("{name}.{}", example.name), images))
+                .chain([
+                    (name.clone(), &entry.previews),
+                    (format!("{name}.{MAIN}"), &entry.closed),
+                ]);
+            for (name, images) in images {
+                for (theme, image) in THEMES.iter().zip(images) {
+                    site.add(
+                        format!("previews/{name}-{theme}.png"),
+                        "image/png",
+                        image.clone(),
+                    );
+                }
             }
         }
         if let Some(icons) = &extras.icons {

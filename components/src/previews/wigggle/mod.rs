@@ -1,14 +1,14 @@
 previews!["wigggle/";
     alarms,
-    clock,
-    digital_clock,
+    clock { numbers, roman },
+    digital_clock { half_days },
     forecast,
-    month,
+    month { counts, week_start },
     now_playing,
     ring,
     score,
     streaks,
     todo,
-    weather [440],
+    weather { details },
     world_clocks,
 ];

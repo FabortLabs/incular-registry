@@ -1,4 +1,4 @@
-use crate::ui::{card::Card, magicui::marquee::Marquee};
+use crate::ui::{badge::Badge, card::Card, magicui::marquee::Marquee};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
@@ -13,4 +13,21 @@ pub fn preview() -> Widget {
     ])
     .pause_on_hover(true)
     .into()
+}
+
+/// Reverse
+pub fn reverse() -> Widget {
+    let words = ["Fast", "Native", "Small", "Yours"];
+    Marquee::new(words.map(Badge::new)).reverse(true).into()
+}
+
+/// Vertical
+pub fn vertical() -> Widget {
+    let words = ["Fast", "Native", "Small", "Yours", "Open"];
+    let marquee = Marquee::new(words.map(Badge::new)).vertical();
+    SizedBox::new()
+        .width(120.0)
+        .height(160.0)
+        .child(marquee)
+        .into()
 }

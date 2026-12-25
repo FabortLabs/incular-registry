@@ -1,7 +1,7 @@
 //! A calendar date without a time or time zone, for the date components.
 //!
-//! It does not know what day it is: the app supplies today's date, because
-//! that depends on the user's time zone.
+//! It does not know what day it is, because that depends on the time zone:
+//! `now` does.
 
 use std::{fmt, str::FromStr};
 

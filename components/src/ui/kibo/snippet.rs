@@ -8,8 +8,8 @@ use super::super::{
 use incular::{prelude::*, text::FontFamily};
 use std::rc::Rc;
 
-/// Writes the text it is given to the clipboard.
-type Copy = Rc<dyn Fn(&str)>;
+/// Writes the text it is given to the clipboard, and says whether it could.
+type Copy = Rc<dyn Fn(&str) -> bool>;
 
 #[derive(Clone)]
 pub struct Snippet {
@@ -20,12 +20,12 @@ pub struct Snippet {
 
 impl Snippet {
     /// `commands` are the names of the tabs and their text. `copy` puts the
-    /// text on the clipboard, which only the app can reach.
+    /// text on the clipboard and returns whether that worked.
     #[must_use]
     pub fn new(
         selected: Signal<usize>,
         commands: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
-        copy: impl Fn(&str) + 'static,
+        copy: impl Fn(&str) -> bool + 'static,
     ) -> Self {
         Self {
             selected,
@@ -70,8 +70,7 @@ fn panel(text: &Rc<str>, copy: &Copy) -> Widget {
                         .into()
                 })
                 .on_press(move || {
-                    copy(&text);
-                    copied.set(true);
+                    copied.set(copy(&text));
                 })
             };
             let command = Text::new(text.to_string()).style(

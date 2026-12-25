@@ -28,6 +28,10 @@ pub enum SourceError {
     AbsolutePath(String),
     #[error("it uses `{0}`, which is outside the components")]
     Outside(String),
+    #[error("the example `{0}` needs documentation (`///`) that starts with its title")]
+    Untitled(String),
+    #[error("it needs `pub fn preview() -> Widget`")]
+    NoMain,
 }
 
 /// Crates every program can use without declaring them.
@@ -78,23 +82,37 @@ impl Source {
 }
 
 fn summary(attributes: &[Attribute]) -> String {
-    let lines = attributes.iter().filter_map(|attribute| {
-        let Meta::NameValue(meta) = &attribute.meta else {
-            return None;
-        };
-        let Expr::Lit(ExprLit {
-            lit: Lit::Str(line),
-            ..
-        }) = &meta.value
-        else {
-            return None;
-        };
-        meta.path
-            .is_ident("doc")
-            .then(|| line.value().trim().to_owned())
-    });
-    let paragraph: Vec<String> = lines.take_while(|line| !line.is_empty()).collect();
-    paragraph.join(" ")
+    paragraphs(attributes)
+        .into_iter()
+        .next()
+        .unwrap_or_default()
+}
+
+/// The paragraphs of a documentation comment, each on one line.
+pub fn paragraphs(attributes: &[Attribute]) -> Vec<String> {
+    let lines: Vec<String> = attributes
+        .iter()
+        .filter_map(|attribute| {
+            let Meta::NameValue(meta) = &attribute.meta else {
+                return None;
+            };
+            let Expr::Lit(ExprLit {
+                lit: Lit::Str(line),
+                ..
+            }) = &meta.value
+            else {
+                return None;
+            };
+            meta.path
+                .is_ident("doc")
+                .then(|| line.value().trim().to_owned())
+        })
+        .collect();
+    lines
+        .split(String::is_empty)
+        .filter(|paragraph| !paragraph.is_empty())
+        .map(|paragraph| paragraph.join(" "))
+        .collect()
 }
 
 /// Every path in the file, and the crates its imports name.

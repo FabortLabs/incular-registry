@@ -1,11 +1,11 @@
 previews!["react95/";
-    button,
-    checkbox,
+    button { primary, disabled },
+    checkbox { disabled },
     group_box,
     hourglass,
-    progress_bar,
+    progress_bar { tiles },
     radio_group,
     tabs,
-    text_input,
-    window,
+    text_input { disabled },
+    window { inactive },
 ];

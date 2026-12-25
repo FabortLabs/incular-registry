@@ -5,8 +5,8 @@ previews!["kibo/";
     comparison,
     contribution_graph,
     credit_card,
-    pill,
+    pill { tones, pulsing, delta, removable },
     snippet,
-    status,
-    ticker,
+    status { degraded, maintenance, offline, label },
+    ticker { falling },
 ];

@@ -12,7 +12,34 @@ pub fn preview() -> Widget {
             Button::new("Archive"),
             Button::new("Report"),
             Button::new("Snooze"),
-            Button::icon("More", |color| icon(Glyph::ChevronDown, 16.0, color)),
+        ],
+    )
+    .into()
+}
+
+/// With an icon
+///
+/// The action, and a button for more of them.
+pub fn split() -> Widget {
+    ButtonGroup::new(
+        "Merge",
+        [
+            Button::new("Merge"),
+            Button::icon("More ways to merge", |color| {
+                icon(Glyph::ChevronDown, 16.0, color)
+            }),
+        ],
+    )
+    .into()
+}
+
+/// Icons only
+pub fn icons() -> Widget {
+    ButtonGroup::new(
+        "Zoom",
+        [
+            Button::icon("Zoom out", |color| icon(Glyph::Minus, 16.0, color)),
+            Button::icon("Zoom in", |color| icon(Glyph::Plus, 16.0, color)),
         ],
     )
     .into()

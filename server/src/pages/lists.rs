@@ -1,6 +1,6 @@
 //! The first page, the list of components and the page for missing ones.
 
-use super::{Page, Parts, address, linked, picture, shell, thousands};
+use super::{Page, Parts, Section, address, contents, linked, picture, shell, side, thousands};
 use crate::{
     catalog::{Catalog, Entry, split_name},
     extras::Extras,
@@ -9,13 +9,15 @@ use crate::{
 use maud::{Markup, html};
 
 /// Examples that show the range of what there is, if the registry has them.
-const FEATURED: [&str; 6] = [
+const FEATURED: [&str; 8] = [
     "data_table",
-    "kibo/gantt",
     "evilcharts/area_chart",
     "calendar",
-    "cult/dynamic_island",
+    "kokonutui/boarding_pass",
+    "color_picker",
+    "smoothui/gantt_chart",
     "command",
+    "cult/dynamic_island",
 ];
 
 pub fn home(catalog: &Catalog, extras: &Extras, parts: Parts) -> String {
@@ -42,7 +44,7 @@ pub fn home(catalog: &Catalog, extras: &Extras, parts: Parts) -> String {
             div.hero-command { (shell("cargo incular add button dialog")) }
             p.actions {
                 a.primary href="components/index.html" { "See the components" }
-                a href="docs.html" { "Get started" }
+                a.button href="docs.html" { "Get started" }
             }
             ul.numbers {
                 li { strong { (thousands(components.len())) } " components" }
@@ -86,6 +88,7 @@ pub fn home(catalog: &Catalog, extras: &Extras, parts: Parts) -> String {
                     @for group in &catalog.groups {
                         li {
                             a href={ "components/index.html#" (group.name) } { (group.title) }
+                            span.count { (of_group(catalog, Some(&group.name)).len()) }
                             p { (group.description.split(", ported from").next().unwrap_or_default()) }
                         }
                     }
@@ -94,6 +97,7 @@ pub fn home(catalog: &Catalog, extras: &Extras, parts: Parts) -> String {
         }
     };
     Page {
+        section: None,
         title: "",
         description: "Components and icons for Incular apps, added as source that is yours.",
         root: "",
@@ -105,24 +109,23 @@ pub fn home(catalog: &Catalog, extras: &Extras, parts: Parts) -> String {
 }
 
 pub fn components(catalog: &Catalog, parts: Parts) -> String {
-    let of_group = |group: Option<&str>| {
-        of_kind(catalog, Kind::Component)
-            .filter(|entry| split_name(&entry.item.summary.name).0 == group)
-            .collect::<Vec<_>>()
-    };
+    let sections: Vec<(String, String, bool)> = std::iter::once(("base", "Base"))
+        .chain(
+            catalog
+                .groups
+                .iter()
+                .map(|group| (group.name.as_str(), group.title.as_str())),
+        )
+        .chain([("foundations", "Foundations")])
+        .map(|(id, title)| (id.to_owned(), title.to_owned(), false))
+        .collect();
     let content = html! {
-        div.with-side {
-            nav.side aria-label="Groups" {
-                ul {
-                    li { a href="#base" { "Base" } }
-                    @for group in &catalog.groups {
-                        li { a href={ "#" (group.name) } { (group.title) } }
-                    }
-                    li { a href="#foundations" { "Foundations" } }
-                }
-            }
+        div.columns.with-contents {
+            (side(catalog, "../", None))
             main #main {
                 h1 { "Components" }
+                p.lead { "Everything you can add, with its source. The base components have one style; "
+                    "the ported libraries each have their own." }
                 div.search {
                     input #filter type="search" placeholder="Filter" aria-label="Filter components" hidden;
                     span #count role="status" {}
@@ -130,13 +133,13 @@ pub fn components(catalog: &Catalog, parts: Parts) -> String {
                 section data-group {
                     h2 #base { "Base" }
                     p { "What most apps need, in one style." }
-                    (grid(&of_group(None)))
+                    (grid(&of_group(catalog, None)))
                 }
                 @for group in &catalog.groups {
                     section data-group {
                         h2 id=(group.name) { (group.title) }
                         p { (linked(&group.description)) }
-                        (grid(&of_group(Some(&group.name))))
+                        (grid(&of_group(catalog, Some(&group.name))))
                     }
                 }
                 section data-group {
@@ -153,9 +156,11 @@ pub fn components(catalog: &Catalog, parts: Parts) -> String {
                     }
                 }
             }
+            (contents(&sections))
         }
     };
     Page {
+        section: Some(Section::Components),
         title: "Components",
         description: "Every component in the registry, with a preview.",
         root: "../",
@@ -164,6 +169,12 @@ pub fn components(catalog: &Catalog, parts: Parts) -> String {
         content,
     }
     .render()
+}
+
+fn of_group<'a>(catalog: &'a Catalog, group: Option<&str>) -> Vec<&'a Entry> {
+    of_kind(catalog, Kind::Component)
+        .filter(|entry| split_name(&entry.item.summary.name).0 == group)
+        .collect()
 }
 
 fn of_kind(catalog: &Catalog, kind: Kind) -> impl Iterator<Item = &Entry> {
@@ -184,9 +195,11 @@ fn tile(entry: &Entry, base: &str, root: &str) -> Markup {
     let summary = &entry.item.summary;
     html! {
         a.tile data-item href={ (base) (summary.name) ".html" } {
-            (picture(summary, root, entry.height()))
+            span.frame {
+                (picture(&summary.name, "", root, entry.height()))
+            }
             strong { (summary.title) }
-            span { (summary.description) }
+            span.about { (summary.description) }
         }
     }
 }
@@ -203,6 +216,7 @@ pub fn not_found(root: &str, parts: Parts) -> String {
         }
     };
     Page {
+        section: None,
         title: "Not found",
         description: "There is nothing here.",
         root,
@@ -220,7 +234,7 @@ pub fn llms(catalog: &Catalog, base: &str) -> String {
     let mut text = String::from(
         "# Incular registry\n\n> Components and icons for Incular, a Rust GUI framework. `cargo \
          incular add <name>` copies a component's source into an app, with what it needs.\n\n\
-         Each link is a page with the component's example and source.\n",
+         Each link is a page with the component's examples and source.\n",
     );
     for (title, kind) in [
         ("Components", Kind::Component),

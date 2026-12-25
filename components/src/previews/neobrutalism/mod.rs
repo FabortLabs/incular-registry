@@ -1,7 +1,7 @@
 previews!["neobrutalism/";
-    alert,
-    badge,
-    button,
+    alert { destructive },
+    badge { neutral },
+    button { neutral, reverse, flat, disabled },
     card,
-    checkbox,
+    checkbox { disabled },
 ];

@@ -1,11 +1,12 @@
 // What every page has: the switch between light and dark, buttons that copy,
-// tabs, live examples, the filter of the list, and the search.
+// tabs, the filter of the list, and the search.
 import { openPalette } from "./palette.js";
+import "./examples.js";
 
 const all = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
 // Controls that need this script are hidden without it.
-for (const control of all("[data-mode], [data-search], [data-copy], [data-copy-page], .preview .bar, #filter")) {
+for (const control of all("[data-mode], [data-search], [data-copy], [data-copy-page], [data-menu], .corner, #filter")) {
   control.hidden = false;
 }
 
@@ -84,69 +85,65 @@ for (const tabs of all("[data-tabs]")) {
 }
 
 for (const long of all("[data-long]")) {
-  // Nothing to unfold when it is short; a closed one has no height yet.
+  const code = long.querySelector("pre");
+  long.classList.add("folded");
+  // The editor of themes writes its code later.
+  if (code.textContent.trim() && code.scrollHeight <= code.clientHeight + 60) {
+    long.classList.remove("folded");
+    continue;
+  }
   const button = document.createElement("button");
   button.type = "button";
   button.className = "unfold";
   button.textContent = "Show all";
   button.addEventListener("click", () => {
-    const open = long.classList.toggle("open");
-    button.textContent = open ? "Show less" : "Show all";
+    const folded = long.classList.toggle("folded");
+    long.classList.toggle("open", !folded);
+    button.textContent = folded ? "Show all" : "Show less";
+    if (folded) {
+      long.scrollIntoView({ block: "nearest" });
+    }
   });
   long.append(button);
 }
 
-for (const preview of all(".preview")) {
-  const stage = preview.querySelector(".stage");
-  const state = preview.querySelector(".state");
-  const height = Number(stage.dataset.height);
-  stage.style.setProperty("--height", `${height}px`);
-  for (const button of all("[data-width]", preview)) {
-    button.addEventListener("click", () => {
-      all("[data-width]", preview).forEach((other) => {
-        other.setAttribute("aria-pressed", other === button);
-      });
-      stage.style.maxWidth = button.dataset.width && `${button.dataset.width}px`;
-    });
+// The list of pages: at the current one, and over the page on a phone.
+const side = document.querySelector(".side");
+const menu = document.querySelector("[data-menu]");
+if (side) {
+  const current = side.querySelector("[aria-current]");
+  if (current) {
+    side.scrollTop = current.offsetTop - side.clientHeight / 3;
   }
-  if (!preview.dataset.live) {
-    continue;
-  }
-  let frame;
-  const start = () => {
-    frame?.remove();
-    stage.classList.remove("running");
-    state.textContent = "Starting…";
-    frame = document.createElement("iframe");
-    frame.title = `${preview.dataset.title}, running`;
-    frame.src = preview.dataset.live;
-    stage.append(frame);
+  const show = (shown) => {
+    side.classList.toggle("shown", shown);
+    menu.setAttribute("aria-expanded", shown);
   };
-  addEventListener("message", ({ source, origin, data }) => {
-    if (origin !== location.origin || source !== frame?.contentWindow) {
-      return;
-    }
-    if (data.registry === "ready") {
-      stage.classList.add("running");
-      state.textContent = "Running: try it";
-    } else if (data.registry === "failed") {
-      frame.remove();
-      state.textContent = "A picture: running it takes WebGPU or WebGL 2";
+  menu.addEventListener("click", () => {
+    show(!side.classList.contains("shown"));
+    current?.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && side.classList.contains("shown")) {
+      show(false);
+      menu.focus();
     }
   });
-  preview.querySelector("[data-restart]").addEventListener("click", start);
-  // It is a few megabytes, once: those who save data ask for it.
-  if (navigator.connection?.saveData) {
-    state.textContent = "Restart runs it";
-    continue;
-  }
-  const seen = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      seen.disconnect();
-      start();
-    }
-  });
-  seen.observe(stage);
+} else {
+  menu.hidden = true;
+}
+
+// Marks where the reader is in the page's contents.
+const entries = all(".contents a");
+if (entries.length > 0) {
+  const places = entries.map((entry) => document.getElementById(entry.hash.slice(1)));
+  const mark = () => {
+    const passed = places.filter((place) => place.getBoundingClientRect().top < innerHeight / 3);
+    const here = Math.max(0, passed.length - 1);
+    entries.forEach((entry, index) => entry.classList.toggle("here", index === here));
+  };
+  addEventListener("scroll", mark, { passive: true });
+  mark();
 }
 
 const filter = document.getElementById("filter");

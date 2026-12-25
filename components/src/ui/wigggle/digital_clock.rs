@@ -41,7 +41,9 @@ impl DigitalClock {
             (self.time.hours_24(), None)
         };
         let spoken = half.map_or_else(|| time.clone(), |half| format!("{time} {half}"));
-        let mut lines = vec![line(&time, digits(theme.card_foreground, 48.0))];
+        // Narrower when the digits are wide ones.
+        let time = line(&time, digits(theme.card_foreground, 48.0));
+        let mut lines: Vec<Widget> = vec![FittedBox::new(time).fit(BoxFit::ScaleDown).into()];
         lines.extend(half.map(|half| line(half, Theme::label(theme.muted_foreground))));
         lines.push(line(&self.label, Theme::text(theme.muted_foreground)));
         let content = Column::new(lines)

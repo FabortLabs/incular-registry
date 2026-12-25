@@ -11,3 +11,10 @@ pub fn preview() -> Widget {
         .on_confirm(|_places| {});
     SizedBox::new().width(400.0).child(list).into()
 }
+
+/// Several answers
+pub fn several() -> Widget {
+    let answers = ["Milk", "Bread", "Apples"].map(Answer::new);
+    let list = OptionList::new("What do we need?", Signal::new(None), answers).several();
+    SizedBox::new().width(400.0).child(list).into()
+}

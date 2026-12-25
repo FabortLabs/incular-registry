@@ -24,7 +24,10 @@ pub fn preview() -> Widget {
                     MenuItem::new("Redo", || {}).enabled(false),
                 ],
             ),
-            MenubarMenu::new("View", [MenuItem::new("Full screen", || {}).shortcut("F11")]),
+            MenubarMenu::new(
+                "View",
+                [MenuItem::new("Full screen", || {}).shortcut("F11")],
+            ),
         ],
     )
     .into()

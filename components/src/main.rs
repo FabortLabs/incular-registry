@@ -3,16 +3,22 @@
 use incular::prelude::*;
 use incular_registry_components::{
     previews::previews,
-    ui::{switch::Switch, theme::Theme},
+    ui::{clipboard::Clipboard, switch::Switch, theme::Theme},
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dark = Signal::new(false);
     // Built once, so the previews keep their state when the theme changes.
-    let previews: Vec<(&str, Widget)> = previews()
-        .map(|preview| (preview.name, (preview.build)()))
+    let previews: Vec<(String, Widget)> = previews()
+        .flat_map(|preview| {
+            preview
+                .examples
+                .iter()
+                .map(|example| (preview.name, example))
+        })
+        .map(|(name, example)| (format!("{name}: {}", example.name), (example.build)()))
         .collect();
-    let app = Application::new(move |_| {
+    let app = Application::new(move |context| {
         let theme = if dark.get() {
             Theme::dark()
         } else {
@@ -39,7 +45,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .spacing(32.0),
         )
         .padding(EdgeInsets::all(32.0));
-        Directionality::new(TextDirection::Ltr, theme.scope(page)).into()
+        let page = Clipboard::scope(context, theme.scope(page));
+        Directionality::new(TextDirection::Ltr, page).into()
     })?;
     incular::run(app)?;
     Ok(())

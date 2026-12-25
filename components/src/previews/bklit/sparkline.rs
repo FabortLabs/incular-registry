@@ -1,7 +1,29 @@
-use crate::ui::{bklit::sparkline::Sparkline, theme::Theme};
+use crate::ui::{
+    bklit::sparkline::Sparkline,
+    theme::{Theme, hex},
+};
 use incular::prelude::*;
 
 pub fn preview() -> Widget {
+    let visitors = [31.0, 34.0, 30.0, 39.0, 42.0, 48.0];
+    Sparkline::new("Visitors this week", visitors)
+        .size(160.0, 40.0)
+        .into()
+}
+
+/// Colour
+pub fn color() -> Widget {
+    let errors = [22.0, 25.0, 19.0, 17.0, 14.0, 12.0];
+    Sparkline::new("Errors this week", errors)
+        .size(160.0, 40.0)
+        .color(hex(0xdc_26_26))
+        .into()
+}
+
+/// In a list
+///
+/// Beside the name and the latest value.
+pub fn rows() -> Widget {
     let rows = [
         ("Visitors", "8,420", [31.0, 34.0, 30.0, 39.0, 42.0, 48.0]),
         ("Errors", "12", [22.0, 25.0, 19.0, 17.0, 14.0, 12.0]),

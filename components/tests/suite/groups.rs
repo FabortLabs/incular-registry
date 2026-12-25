@@ -288,6 +288,7 @@ fn a_snippet_copies_the_tab_on_show() {
         [("Cargo", "cargo add x"), ("Git", "git clone x")],
         move |text| {
             clipboard.set(text.to_owned());
+            true
         },
     ));
     app.click(Role::Tab, "Git");

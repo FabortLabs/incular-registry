@@ -12,3 +12,10 @@ pub fn preview() -> Widget {
         ))
         .into()
 }
+
+/// Follows the pointer
+pub fn follow() -> Widget {
+    let tabs = AnimatedBackground::new("Section", Signal::new(0), ["Home", "Work", "About"])
+        .follow_pointer(true);
+    SizedBox::new().width(300.0).child(tabs).into()
+}

@@ -14,3 +14,15 @@ pub fn preview() -> Widget {
     .spacing(8.0)
     .into()
 }
+
+/// Required
+///
+/// A star after the text. Screen readers say that it is required.
+pub fn required() -> Widget {
+    Label::new("Email").required(true).into()
+}
+
+/// Disabled
+pub fn disabled() -> Widget {
+    Label::new("Not available").enabled(false).into()
+}

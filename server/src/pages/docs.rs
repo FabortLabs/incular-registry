@@ -1,6 +1,7 @@
 //! How to use the registry.
 
-use super::{Page, Parts, code, rust, shell};
+use super::{Page, Parts, Section, code, contents, rust, shell, side};
+use crate::catalog::Catalog;
 use maud::{Markup, html};
 
 const APP: &str = r#"mod ui;
@@ -26,6 +27,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 "#;
 
+const SCOPES: &str = "Application::new(move |context| {
+    let page = TimeZone::new(offset).scope(Theme::light().scope(page()));
+    Directionality::new(TextDirection::Ltr, Clipboard::scope(context, page)).into()
+})
+";
+
 const ICON: &str = "use ui::{icons::lucide, vector::vector};
 
 let house = vector(lucide::HOUSE, 24.0, theme.foreground);
@@ -40,29 +47,29 @@ const SECTIONS: [(&str, &str); 6] = [
     ("agents", "For assistants"),
 ];
 
-pub fn docs(base: &str, parts: Parts) -> String {
+pub fn docs(catalog: &Catalog, base: &str, parts: Parts) -> String {
     let shown = |id: &str| id != "icons" || parts.icons;
+    let sections: Vec<(String, String, bool)> = SECTIONS
+        .into_iter()
+        .filter(|(id, _)| shown(id))
+        .map(|(id, title)| (id.to_owned(), title.to_owned(), false))
+        .collect();
     let content = html! {
-        div.with-side.with-contents {
-            div.side {}
+        div.columns.with-contents {
+            (side(catalog, "", None))
             main #main {
                 h1 { "Docs" }
-                @for (id, title) in SECTIONS.into_iter().filter(|(id, _)| shown(id)) {
+                p.lead { "Add components to an Incular app, theme them, and keep them up to date." }
+                @for (id, title, _) in &sections {
                     h2 id=(id) { (title) }
                     (section(id, base, parts))
                 }
             }
-            nav.contents aria-label="On this page" {
-                p { "On this page" }
-                ul {
-                    @for (id, title) in SECTIONS.into_iter().filter(|(id, _)| shown(id)) {
-                        li { a href={ "#" (id) } { (title) } }
-                    }
-                }
-            }
+            (contents(&sections))
         }
     };
     Page {
+        section: Some(Section::Docs),
         title: "Docs",
         description: "Add components to an Incular app, theme them, and keep them up to date.",
         root: "",
@@ -86,6 +93,13 @@ fn section(id: &str, base: &str, parts: Parts) -> Markup {
                 }
                 "."
             }
+            p {
+                "Two more things go around the whole app when its components need them. "
+                a href="components/clipboard.html" { code { "Clipboard::scope" } }
+                " lets them copy, and " a href="components/now.html" { code { "TimeZone::scope" } }
+                " tells clocks and calendars how far they are from UTC:"
+            }
+            (rust(SCOPES))
         },
         "update" => update(),
         "icons" => html! {

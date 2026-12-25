@@ -1,11 +1,11 @@
 //! The page that edits the theme. A script does it.
 
-use super::{Page, Parts, code};
+use super::{Page, Parts, Section, code};
 use maud::html;
 
 pub fn themes(live: bool, parts: Parts) -> String {
     let content = html! {
-        main #main.wide {
+        main #main {
             h1 { "Themes" }
             p.lead {
                 "Every component takes its colours from " code { "ui/theme.rs" } ". Change them "
@@ -33,6 +33,7 @@ pub fn themes(live: bool, parts: Parts) -> String {
         }
     };
     Page {
+        section: Some(Section::Themes),
         title: "Themes",
         description: "Edit the colours and corners of every component, and copy the theme.",
         root: "",

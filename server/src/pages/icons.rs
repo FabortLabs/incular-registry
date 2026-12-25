@@ -1,6 +1,6 @@
 //! The icon libraries by maker, and the page of each. Scripts draw the icons.
 
-use super::{Page, Parts, linked_to, shell, thousands};
+use super::{Page, Parts, Section, linked_to, shell, thousands};
 use crate::extras::{Icons, Library};
 use maud::{Markup, html};
 use std::collections::BTreeSet;
@@ -9,7 +9,7 @@ pub fn icons(icons: &Icons, parts: Parts) -> String {
     let choices =
         |of: fn(&Library) -> &str| -> BTreeSet<&str> { icons.libraries.iter().map(of).collect() };
     let content = html! {
-        main #main.wide {
+        main #main {
             h1 { "Icons" }
             p.lead {
                 (thousands(icons.count())) " icons from " (icons.libraries.len()) " libraries, by "
@@ -53,6 +53,7 @@ pub fn icons(icons: &Icons, parts: Parts) -> String {
         }
     };
     Page {
+        section: Some(Section::Icons),
         title: "Icons",
         description: "Icon libraries by maker. Each icon can be added to an Incular app as code.",
         root: "../",
@@ -104,8 +105,8 @@ fn chosen() -> Markup {
 
 pub fn library(library: &Library, parts: Parts) -> String {
     let content = html! {
-        main #main.wide {
-            p { a href="index.html" { "All icon libraries" } }
+        main #main {
+            p.group { a href="index.html" { "Icons" } }
             h1 { (library.title) }
             p.lead { (thousands(library.count)) " icons" }
             dl {
@@ -129,6 +130,7 @@ pub fn library(library: &Library, parts: Parts) -> String {
         }
     };
     Page {
+        section: Some(Section::Icons),
         title: &library.title,
         description: &format!(
             "{} icons by {}, to add to an Incular app as code.",

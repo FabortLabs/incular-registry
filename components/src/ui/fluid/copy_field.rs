@@ -25,8 +25,7 @@ enum Copied {
 }
 
 impl CopyField {
-    /// `copy` puts the text on the clipboard, which only the app can reach,
-    /// and returns whether that worked.
+    /// `copy` puts the text on the clipboard and returns whether that worked.
     #[must_use]
     pub fn new(
         label: impl Into<String>,

@@ -8,3 +8,11 @@ pub fn preview() -> Widget {
         .field(draft, "Add a topic")
         .into()
 }
+
+/// Without a field
+///
+/// Tags can be taken away and not added.
+pub fn removable() -> Widget {
+    let filters = Signal::new(["Unread", "From Ada"].map(String::from).to_vec());
+    Tags::new("Filters", filters).into()
+}

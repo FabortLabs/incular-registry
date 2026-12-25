@@ -10,7 +10,11 @@ const HOUSE: Vector = Vector::new(
     24.0,
     24.0,
     &[Part::Line(
-        Line::new("M9 21v-7h6v7M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", 2.0).round(),
+        Line::new(
+            "M9 21v-7h6v7M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+            2.0,
+        )
+        .round(),
     )],
 );
 
@@ -39,17 +43,26 @@ const DROP: Vector = Vector::new(
 );
 
 pub fn preview() -> Widget {
+    Builder::new(|context| vector(HOUSE, 48.0, Theme::of(context).foreground)).into()
+}
+
+/// Sizes
+///
+/// Drawings stay sharp at any size.
+pub fn sizes() -> Widget {
     Builder::new(|context| {
         let color = Theme::of(context).foreground;
-        Row::new([
-            vector(HOUSE, 24.0, color),
-            vector(HOUSE, 48.0, color),
-            vector(DROP, 48.0, color),
-            vector(DROP, 96.0, color),
-        ])
-        .main_axis_size(MainAxisSize::Min)
-        .spacing(24.0)
-        .into()
+        Row::new([16.0, 24.0, 48.0, 96.0].map(|size| vector(HOUSE, size, color)))
+            .main_axis_size(MainAxisSize::Min)
+            .spacing(24.0)
+            .into()
     })
     .into()
+}
+
+/// Colours of its own
+///
+/// The colour you give is only for the parts without one.
+pub fn colorful() -> Widget {
+    Builder::new(|context| vector(DROP, 72.0, Theme::of(context).foreground)).into()
 }

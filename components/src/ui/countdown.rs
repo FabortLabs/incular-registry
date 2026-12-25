@@ -1,6 +1,9 @@
 //! Something that takes a set time and then calls back.
 
-use incular::{prelude::*, widgets::TweenAnimationBuilder};
+use incular::{
+    prelude::*,
+    widgets::{BuildContext, TweenAnimationBuilder},
+};
 use std::time::Duration;
 
 /// Builds with the part that is over, from 0 to 1, and calls `on_end` once
@@ -14,14 +17,8 @@ pub fn countdown(
     on_end: impl Fn() + Clone + 'static,
     build: impl Fn(f32) -> Widget + Clone + 'static,
 ) -> Widget {
-    /// How much faster animations run when the system asks for less motion.
-    const HURRY: u32 = 20;
     Builder::new(move |context| {
-        let duration = if context.disable_animations() {
-            duration.saturating_mul(HURRY)
-        } else {
-            duration
-        };
+        let duration = real_time(context, duration);
         let build = build.clone();
         TweenAnimationBuilder::new(1.0, duration, move |_, part, _| build(part))
             .begin(0.0)
@@ -30,6 +27,19 @@ pub fn countdown(
             .into()
     })
     .into()
+}
+
+/// What to give an animation that has to take the whole `duration`, even when
+/// the system asks for less motion.
+#[must_use]
+pub fn real_time(context: &BuildContext<'_>, duration: Duration) -> Duration {
+    /// How much faster animations run when the system asks for less motion.
+    const HURRY: u32 = 20;
+    if context.disable_animations() {
+        duration.saturating_mul(HURRY)
+    } else {
+        duration
+    }
 }
 
 /// Shows `child` for `duration`, then calls `on_end`.

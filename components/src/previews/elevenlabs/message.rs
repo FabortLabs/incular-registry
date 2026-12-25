@@ -15,3 +15,12 @@ pub fn preview() -> Widget {
     .spacing(16.0)
     .into()
 }
+
+/// Flat
+///
+/// For long answers: no bubble, only the text.
+pub fn flat() -> Widget {
+    Message::new(Sender::Assistant, "AI", "Lunch is at one now.")
+        .flat()
+        .into()
+}

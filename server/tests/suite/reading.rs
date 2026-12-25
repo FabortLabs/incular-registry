@@ -1,6 +1,10 @@
 //! What is read from Rust sources for the pages.
 
-use incular_registry::{highlight, theme::Themes};
+use incular_registry::{
+    api::{Offer, Part, offers},
+    highlight,
+    theme::Themes,
+};
 
 /// The marked parts of the source, as `class:text`.
 fn marks(source: &str) -> Vec<String> {
@@ -89,4 +93,49 @@ fn themes_need_both_functions_with_the_same_colors() {
     assert_eq!(themes.dark, ["fafafa"]);
     assert_eq!(Themes::read(&source.replace("dark", "dim")), None);
     assert_eq!(Themes::read(&source.replacen("primary", "other", 1)), None);
+}
+
+#[test]
+fn a_reference_has_what_is_public() {
+    let source = "/// How big.\n///\n/// More.\n#[derive(Default)]\npub enum Size {\n    Small,\n    \
+                  /// Usual.\n    #[default]\n    Fixed(f32, u8),\n}\n\npub struct Card {\n    pub title: \
+                  Option<String>,\n    hidden: u8,\n}\n\nimpl Card {\n    /// Sets it.\n    pub fn \
+                  size(mut self, size: Size) -> Self { self }\n    fn inner(&self) {}\n}\n\nimpl \
+                  Clone for Card { fn clone(&self) -> Self { Self } }\n\npub fn cards(count: usize) \
+                  -> Vec<Card> { vec![] }\nstruct Private;\n";
+    let part = |code: &str, description: &str| Part {
+        code: code.to_owned(),
+        description: description.to_owned(),
+    };
+    let offer = |name: &str, description: &str, parts| Offer {
+        name: name.to_owned(),
+        description: description.to_owned(),
+        parts,
+    };
+    assert_eq!(
+        offers(source).expect("Rust"),
+        [
+            offer(
+                "Size",
+                "How big.",
+                vec![
+                    part("Small", ""),
+                    part("Fixed(f32, u8)", "The default. Usual.")
+                ]
+            ),
+            offer(
+                "Card",
+                "",
+                vec![
+                    part("title: Option<String>", ""),
+                    part("fn size(self, size: Size) -> Self", "Sets it."),
+                ]
+            ),
+            offer(
+                "cards",
+                "",
+                vec![part("fn cards(count: usize) -> Vec<Card>", "")]
+            ),
+        ]
+    );
 }
