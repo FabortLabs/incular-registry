@@ -27,6 +27,55 @@ pub fn following(build: impl Fn(Option<Offset>) -> Widget + 'static) -> Widget {
     )
 }
 
+/// Which of some parts to show: the one that is pointed at, or else the one
+/// that was pressed.
+#[derive(Clone)]
+pub struct Shown {
+    pointed: Signal<Option<usize>>,
+    pressed: Signal<Option<usize>>,
+}
+
+impl Default for Shown {
+    fn default() -> Self {
+        Self {
+            pointed: Signal::new(None),
+            pressed: Signal::new(None),
+        }
+    }
+}
+
+impl Shown {
+    /// The one to show, by its number.
+    #[must_use]
+    pub fn get(&self) -> Option<usize> {
+        self.pointed.get().or_else(|| self.pressed.get())
+    }
+
+    /// Keeps showing `index`, or no more if it was pressed before.
+    pub fn press(&self, index: usize) {
+        self.pressed.update(|pressed| {
+            *pressed = (*pressed != Some(index)).then_some(index);
+        });
+    }
+
+    /// `child`, which shows part `index` while the pointer is on it.
+    #[must_use]
+    pub fn watch(&self, index: usize, child: impl Into<Widget>) -> Widget {
+        let (enter, leave) = (self.pointed.clone(), self.pointed.clone());
+        MouseRegion::new(child)
+            .on_enter(move |_| {
+                enter.set(Some(index));
+            })
+            .on_exit(move |_| {
+                // The next one may have been entered first.
+                if leave.get_untracked() == Some(index) {
+                    leave.set(None);
+                }
+            })
+            .into()
+    }
+}
+
 /// Where the pointer is over a widget.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pointed {
