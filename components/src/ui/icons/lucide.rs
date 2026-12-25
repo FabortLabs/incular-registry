@@ -1103,6 +1103,14 @@ pub const REFRESH_CW: Vector = Vector::new(24.0, 24.0, &[
     Part::Line(Line::new("m8 16h-5v5", 2.0).round()),
 ]);
 
+/// `lucide/repeat-2`
+#[rustfmt::skip]
+pub const REPEAT_2: Vector = Vector::new(24.0, 24.0, &[
+    Part::Line(Line::new("m2 9l3-3 3 3", 2.0).round()),
+    Part::Line(Line::new("m13 18h-6c-1.105 0-2-.895-2-2v-10m17 9l-3 3-3-3", 2.0).round()),
+    Part::Line(Line::new("m11 6h6c1.105 0 2 .895 2 2v10", 2.0).round()),
+]);
+
 /// `lucide/reply`
 #[rustfmt::skip]
 pub const REPLY: Vector = Vector::new(24.0, 24.0, &[

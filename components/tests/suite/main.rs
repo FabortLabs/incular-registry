@@ -28,4 +28,5 @@ mod smooth;
 mod support;
 mod tiles;
 mod time;
+mod tools;
 mod vector;

@@ -1,13 +1,18 @@
 previews!["toolui/";
     approval_card { destructive, decided },
+    audio_player [230],
     citation { numbered },
     code_diff,
+    image_gallery [420],
+    item_carousel [340],
     link_preview [320],
     message_draft [360],
     option_list [360] { several },
     order_summary [380],
     parameter_slider,
     plan [440],
+    preferences_panel [400],
     progress_tracker,
     question_flow [420],
+    social_post [250] { picture [400] },
 ];
