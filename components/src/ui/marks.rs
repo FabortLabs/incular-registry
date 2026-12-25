@@ -1,0 +1,183 @@
+//! More stroked marks: thumbs, arrows, notices and tools.
+
+use super::drawing::{drawing, square, stroke};
+use incular::{prelude::*, rendering::FillRule};
+
+/// A mark on a 24 by 24 grid.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Mark {
+    ArrowUp,
+    ArrowRight,
+    /// A filled square.
+    Stop,
+    ThumbUp,
+    ThumbDown,
+    /// An i in a circle.
+    Info,
+    /// An exclamation mark in a triangle.
+    Warning,
+    /// An exclamation mark in a circle.
+    Alert,
+    /// A tick in a circle.
+    Done,
+    /// A cross in a circle.
+    Failed,
+    /// Three sliders.
+    Settings,
+    Paperclip,
+    /// An arrow up into a tray.
+    Upload,
+}
+
+type Line = &'static [(f32, f32)];
+
+/// The lines of a mark, and the radius of the circle around it.
+type Shape = (&'static [Line], Option<f32>);
+
+const THUMB: &[Line] = &[
+    &[(7.0, 10.0), (7.0, 21.0)],
+    &[
+        (7.0, 10.0),
+        (11.5, 2.5),
+        (13.8, 3.3),
+        (14.7, 5.5),
+        (13.8, 9.5),
+        (20.0, 9.5),
+        (21.6, 11.4),
+        (19.4, 19.5),
+        (17.5, 21.0),
+        (3.0, 21.0),
+        (3.0, 10.0),
+        (7.0, 10.0),
+    ],
+];
+
+impl Mark {
+    const fn shape(self) -> Shape {
+        match self {
+            Self::ArrowUp => (
+                &[
+                    &[(12.0, 19.0), (12.0, 5.0)],
+                    &[(6.0, 11.0), (12.0, 5.0), (18.0, 11.0)],
+                ],
+                None,
+            ),
+            Self::ArrowRight => (
+                &[
+                    &[(5.0, 12.0), (19.0, 12.0)],
+                    &[(13.0, 6.0), (19.0, 12.0), (13.0, 18.0)],
+                ],
+                None,
+            ),
+            Self::Stop => (
+                &[&[
+                    (7.0, 7.0),
+                    (17.0, 7.0),
+                    (17.0, 17.0),
+                    (7.0, 17.0),
+                    (7.0, 7.0),
+                ]],
+                None,
+            ),
+            Self::ThumbUp | Self::ThumbDown => (THUMB, None),
+            // A stroke this short is a round dot.
+            Self::Info => (
+                &[&[(12.0, 11.5), (12.0, 16.0)], &[(12.0, 8.0), (12.01, 8.0)]],
+                Some(9.5),
+            ),
+            Self::Alert => (
+                &[&[(12.0, 8.0), (12.0, 12.5)], &[(12.0, 16.0), (12.01, 16.0)]],
+                Some(9.5),
+            ),
+            Self::Warning => (
+                &[
+                    &[(12.0, 3.5), (22.0, 20.5), (2.0, 20.5), (12.0, 3.5)],
+                    &[(12.0, 10.0), (12.0, 14.0)],
+                    &[(12.0, 17.2), (12.01, 17.2)],
+                ],
+                None,
+            ),
+            Self::Done => (&[&[(8.0, 12.3), (11.0, 15.2), (16.2, 9.4)]], Some(9.5)),
+            Self::Failed => (
+                &[&[(9.0, 9.0), (15.0, 15.0)], &[(15.0, 9.0), (9.0, 15.0)]],
+                Some(9.5),
+            ),
+            Self::Settings => (
+                &[
+                    &[(3.0, 6.0), (21.0, 6.0)],
+                    &[(15.0, 3.5), (15.0, 8.5)],
+                    &[(3.0, 12.0), (21.0, 12.0)],
+                    &[(8.0, 9.5), (8.0, 14.5)],
+                    &[(3.0, 18.0), (21.0, 18.0)],
+                    &[(13.0, 15.5), (13.0, 20.5)],
+                ],
+                None,
+            ),
+            Self::Paperclip => (
+                &[&[
+                    (20.5, 11.5),
+                    (12.0, 20.0),
+                    (8.5, 21.0),
+                    (5.0, 19.5),
+                    (3.5, 16.0),
+                    (4.5, 12.5),
+                    (13.0, 4.0),
+                    (15.5, 3.2),
+                    (18.0, 4.5),
+                    (18.8, 7.0),
+                    (18.0, 9.2),
+                    (10.0, 17.0),
+                    (8.2, 17.0),
+                    (7.6, 15.2),
+                    (8.2, 14.0),
+                    (15.0, 7.2),
+                ]],
+                None,
+            ),
+            Self::Upload => (
+                &[
+                    &[(12.0, 15.0), (12.0, 4.0)],
+                    &[(7.0, 9.0), (12.0, 4.0), (17.0, 9.0)],
+                    &[(4.0, 15.0), (4.0, 20.0), (20.0, 20.0), (20.0, 15.0)],
+                ],
+                None,
+            ),
+        }
+    }
+}
+
+/// Draws `mark` in a `size` by `size` box.
+#[must_use]
+pub fn mark(mark: Mark, size: f32, color: Color) -> Widget {
+    drawing(
+        Size::new(size, size),
+        (mark, color),
+        |(mark, color), canvas, size| draw(*mark, *color, canvas, size),
+    )
+}
+
+fn draw(mark: Mark, color: Color, canvas: &mut Canvas, size: Size) {
+    let scale = size.width.min(size.height) / 24.0;
+    let paint = stroke(color, (2.0 * scale).max(1.5));
+    let (lines, circle) = mark.shape();
+    for line in lines {
+        let points: Vec<Offset> = line
+            .iter()
+            .map(|&(x, y)| {
+                let y = if mark == Mark::ThumbDown { 24.0 - y } else { y };
+                Offset::new(x * scale, y * scale)
+            })
+            .collect();
+        let mut path = Path::builder();
+        path.add_polygon(&points, false);
+        let path = std::sync::Arc::new(path.build());
+        if mark == Mark::Stop {
+            canvas.fill_path(path.clone(), color, FillRule::NonZero);
+        }
+        canvas.draw_path(path, &paint, FillRule::NonZero);
+    }
+    if let Some(radius) = circle {
+        let middle = Offset::new(12.0 * scale, 12.0 * scale);
+        canvas.draw_oval(square(middle, radius * scale), &paint);
+    }
+}

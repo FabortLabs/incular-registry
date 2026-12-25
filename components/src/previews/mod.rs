@@ -66,6 +66,7 @@ mod kibo;
 mod magicui;
 mod motionprimitives;
 mod neobrutalism;
+mod promptkit;
 
 /// Every preview: the plain components, then those of each group.
 pub fn previews() -> impl Iterator<Item = &'static Preview> {
@@ -79,6 +80,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         magicui::PREVIEWS,
         motionprimitives::PREVIEWS,
         neobrutalism::PREVIEWS,
+        promptkit::PREVIEWS,
     ]
     .into_iter()
     .flatten()

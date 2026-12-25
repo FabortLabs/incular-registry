@@ -1,0 +1,16 @@
+previews!["promptkit/";
+    chain_of_thought,
+    chat_container,
+    feedback_bar [160],
+    file_upload,
+    loader,
+    prompt_input,
+    prompt_suggestion,
+    reasoning,
+    response_stream,
+    source [160],
+    steps,
+    system_message,
+    thinking_bar [160],
+    tool [400],
+];

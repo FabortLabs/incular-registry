@@ -17,9 +17,24 @@ use incular_registry_components::ui::{
         toolbar_expandable::{Tool, ToolbarExpandable},
         transition_panel::TransitionPanel,
     },
+    promptkit::{
+        chain_of_thought::{ChainOfThought, Thought},
+        chat_container::ChatContainer,
+        feedback_bar::{Feedback, FeedbackBar},
+        file_upload::FileUpload,
+        prompt_input::PromptInput,
+        prompt_suggestion::{PromptSuggestion, find},
+        reasoning::Reasoning,
+        response_stream::{Appearance, ResponseStream},
+        source::{Source, site},
+        steps::Steps,
+        system_message::{Notice, SystemMessage},
+        thinking_bar::ThinkingBar,
+        tool::{Tool as UsedTool, ToolState},
+    },
     theme::Theme,
 };
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 fn show(content: impl Into<Widget>) -> Harness {
     Harness::new(Theme::light(), content)
@@ -34,6 +49,17 @@ fn labels(app: &Harness) -> Vec<&str> {
     app.nodes()
         .filter_map(|node| node.label.as_deref())
         .collect()
+}
+
+/// Presses a key while Shift is down.
+fn shift(app: &mut Harness, code: Code) {
+    let _ = app.runtime.handle_input(InputEvent::Key(KeyboardEvent {
+        state: KeyState::Down,
+        code,
+        modifiers: Modifiers::SHIFT,
+        ..KeyboardEvent::default()
+    }));
+    app.settle();
 }
 
 /// A callback that counts its calls.
@@ -198,4 +224,243 @@ fn a_transition_panel_shows_only_the_active_panel() {
     app.settle();
     assert_eq!(labels(&app), ["Panel 1"]);
     assert!((place(&app, "Panel 1") - start).abs() < 0.1);
+}
+
+/// Collects what a callback is given.
+fn collector<T: Clone + PartialEq + 'static>() -> (Signal<Vec<T>>, impl Fn(T) + Clone + 'static) {
+    let given = Signal::new(Vec::new());
+    let collected = given.clone();
+    (given, move |value| {
+        collected.update(|values| values.push(value));
+    })
+}
+
+#[test]
+fn a_prompt_sends_on_enter_and_empties() {
+    let text = TextEditingController::with_text("");
+    let (sent, send) = collector::<String>();
+    let mut app = show(PromptInput::new("Message", text.clone(), send));
+    assert!(!app.node(Role::Button, "Send").state.enabled);
+    app.key(Code::Tab);
+    app.text("Hello");
+    assert!(app.node(Role::Button, "Send").state.enabled);
+    shift(&mut app, Code::Enter);
+    app.text("you");
+    assert_eq!(text.text(), "Hello\nyou");
+    assert!(sent.get().is_empty());
+    app.key(Code::Enter);
+    assert_eq!(sent.get(), ["Hello\nyou"]);
+    assert_eq!(text.text(), "");
+    app.key(Code::Enter);
+    assert_eq!(sent.get().len(), 1, "nothing to send");
+
+    app.text("Again");
+    app.click(Role::Button, "Send");
+    assert_eq!(sent.get().len(), 2);
+}
+
+#[test]
+fn a_prompt_can_stop_but_not_send_while_an_answer_comes() {
+    let text = TextEditingController::with_text("Next");
+    let (sent, send) = collector::<String>();
+    let (stops, stop) = counter();
+    let mut app = show(PromptInput::new("Message", text, send).on_stop(stop));
+    app.key(Code::Tab);
+    app.key(Code::Enter);
+    assert!(sent.get().is_empty());
+    app.click(Role::Button, "Stop");
+    assert_eq!(stops.get(), 1);
+}
+
+#[test]
+fn suggestions_find_what_was_typed() {
+    assert_eq!(find("Plan a trip", "PLAN "), Some(0..4));
+    assert_eq!(find("Öffne das Über", "über"), Some(11..16));
+    assert_eq!(find("Plan", ""), None);
+    assert_eq!(find("Plan", "plane"), None);
+
+    let (chosen, choose) = collector::<String>();
+    let suggestion = PromptSuggestion::new("Plan a trip", move |text| choose(text.to_owned()));
+    let mut app = show(suggestion.completing("plan"));
+    app.click(Role::Button, "Plan a trip");
+    app.key(Code::Enter);
+    assert_eq!(chosen.get(), ["Plan a trip", "Plan a trip"]);
+}
+
+fn tall(lines: usize) -> Vec<Widget> {
+    (0..lines)
+        .map(|line| {
+            let text = Text::new(format!("Line {line}"));
+            SizedBox::new().height(100.0).child(text).into()
+        })
+        .collect()
+}
+
+#[test]
+fn a_chat_stays_at_the_newest_until_the_user_looks_back() {
+    const NEWEST: &str = "Scroll to the newest";
+    let count = Signal::new(10);
+    let shown = count.clone();
+    let mut app = live(move || {
+        SizedBox::new()
+            .width(300.0)
+            .height(300.0)
+            .child(ChatContainer::new("Chat", tall(shown.get())))
+            .into()
+    });
+    let seen = |app: &Harness, line: &str| {
+        let line = app.find(Role::Text, line);
+        line.is_some_and(|node| center(node.bounds).y < 390.0 && center(node.bounds).y > 90.0)
+    };
+    assert!(seen(&app, "Line 9"), "{}", app.dump());
+    count.set(12);
+    app.settle();
+    assert!(seen(&app, "Line 11"));
+    assert!(app.find(Role::Button, NEWEST).is_none());
+
+    let _ = app.runtime.handle_input(InputEvent::ScrollAt {
+        position: Offset::new(320.0, 240.0),
+        delta: Offset::new(0.0, -400.0),
+    });
+    app.settle();
+    assert!(!seen(&app, "Line 11"));
+    app.node(Role::Button, NEWEST);
+    count.set(14);
+    app.settle();
+    assert!(!seen(&app, "Line 13"), "it leaves the user where they are");
+
+    app.click(Role::Button, NEWEST);
+    app.settle();
+    assert!(seen(&app, "Line 13"));
+    assert!(app.find(Role::Button, NEWEST).is_none());
+}
+
+#[test]
+fn reasoning_shows_while_it_comes_in() {
+    let streaming = Signal::new(true);
+    let shown = streaming.clone();
+    let mut app = live(move || Reasoning::new("Because", shown.get()).into());
+    let open = |app: &Harness| labels(app).contains(&"Because");
+    assert!(open(&app));
+    app.click(Role::Button, "Reasoning");
+    assert!(!open(&app));
+    app.key(Code::Enter);
+    assert!(open(&app));
+    streaming.set(false);
+    app.settle();
+    assert!(!open(&app), "it folds away when it is done");
+    assert!(app.activate(Role::Button, "Reasoning"));
+    assert!(open(&app));
+}
+
+#[test]
+fn steps_and_thoughts_fold() {
+    let open = Signal::new(true);
+    let mut app = show(Column::new([
+        Widget::from(Steps::new("Searching", open.clone(), ["Read a page"])),
+        ChainOfThought::new([Thought::new("Compared", ["It is cheaper"])]).into(),
+    ]));
+    assert!(labels(&app).contains(&"Read a page"));
+    app.click(Role::Button, "Searching");
+    assert!(!open.get());
+    assert!(!labels(&app).contains(&"Read a page"));
+    let expanded = |app: &Harness| app.node(Role::Button, "Compared").state.expanded;
+    assert_eq!(expanded(&app), Some(false));
+    app.key(Code::Tab);
+    app.key(Code::Space);
+    assert_eq!(expanded(&app), Some(true));
+    assert!(labels(&app).contains(&"It is cheaper"));
+}
+
+#[test]
+fn a_tool_says_how_it_went_and_shows_why() {
+    let open = Signal::new(false);
+    let tool = UsedTool::new("send_mail", ToolState::Error, open.clone())
+        .input([("to", "Ada")])
+        .output("No such address");
+    let mut app = show(tool);
+    app.click(Role::Button, "send_mail, Error");
+    assert!(open.get());
+    assert!(labels(&app).contains(&"to: Ada"));
+    assert!(labels(&app).contains(&"No such address"));
+    app.key(Code::Enter);
+    assert!(!open.get());
+}
+
+#[test]
+fn a_source_opens_its_address() {
+    assert_eq!(site("https://www.example.com/a?b"), "example.com");
+    assert_eq!(site("http://me@example.com:80"), "example.com:80");
+    assert_eq!(site("example.com"), "example.com");
+    let (opened, open) = collector::<String>();
+    let address = "https://example.com/a";
+    let mut app = show(Source::new(address, "A page", "About it", move |address| {
+        open(address.to_owned());
+    }));
+    app.click(Role::Link, "A page, example.com");
+    app.key(Code::Enter);
+    assert_eq!(opened.get(), [address, address]);
+}
+
+#[test]
+fn chat_controls_report_presses() {
+    let (answers, answer) = collector::<Feedback>();
+    let (stops, stop) = counter();
+    let (shows, show_thoughts) = counter();
+    let (retries, retry) = counter();
+    let mut app = show(Column::new([
+        Widget::from(FeedbackBar::new("Helpful?", answer)),
+        ThinkingBar::new("Thinking")
+            .on_press(show_thoughts)
+            .on_stop("Answer now", stop)
+            .into(),
+        SystemMessage::new(Notice::Error, "It failed")
+            .action("Try again", retry)
+            .into(),
+    ]));
+    for label in ["Helpful", "Not helpful", "Close"] {
+        app.click(Role::Button, label);
+    }
+    assert_eq!(
+        answers.get(),
+        [Feedback::Helpful, Feedback::NotHelpful, Feedback::Dismissed]
+    );
+    app.key(Code::Tab);
+    assert_eq!(app.focused(), Some("Thinking"));
+    app.key(Code::Enter);
+    app.click(Role::Button, "Answer now");
+    app.node(Role::Alert, "It failed");
+    app.click(Role::Button, "Try again");
+    assert_eq!((shows.get(), stops.get(), retries.get()), (1, 1, 1));
+}
+
+#[test]
+fn files_can_be_dropped_or_chosen() {
+    let (files, take) = collector::<Vec<PathBuf>>();
+    let (browses, browse) = counter();
+    let mut app = show(FileUpload::new(take, browse).label("Add files").hint("PDF"));
+    app.click(Role::Button, "Add files, PDF");
+    app.key(Code::Enter);
+    assert_eq!(browses.get(), 2);
+
+    let place = center(app.node(Role::Button, "Add files, PDF").bounds);
+    let mut drag = |phase, paths: &[&str]| {
+        let event = ExternalDragEvent::files(phase, paths.iter().copied(), place);
+        let response = app.runtime.handle_external_drag(event);
+        response.requested_operation.is_some()
+    };
+    assert!(drag(ExternalDragPhase::Enter, &["a.pdf", "b.pdf"]));
+    let _ = drag(ExternalDragPhase::Drop, &["a.pdf", "b.pdf"]);
+    assert_eq!(
+        files.get(),
+        [[PathBuf::from("a.pdf"), PathBuf::from("b.pdf")]]
+    );
+}
+
+#[test]
+fn a_response_is_read_whole_while_it_appears() {
+    for appearance in [Appearance::Typewriter, Appearance::Fade] {
+        let app = show(ResponseStream::new("All of it").appearance(appearance));
+        assert_eq!(labels(&app), ["All of it"]);
+    }
 }
