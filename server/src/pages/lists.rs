@@ -196,7 +196,7 @@ fn tile(entry: &Entry, base: &str, root: &str) -> Markup {
     html! {
         a.tile data-item href={ (base) (summary.name) ".html" } {
             span.frame {
-                (picture(&summary.name, "", root, entry.height()))
+                (picture(&summary.name, "", root, entry.size()))
             }
             strong { (summary.title) }
             span.about { (summary.description) }

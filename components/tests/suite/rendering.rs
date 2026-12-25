@@ -39,8 +39,11 @@ fn examples() -> impl Iterator<Item = (String, &'static Example)> {
     })
 }
 
-const WIDTH: u16 = 480;
-const MARGIN: u16 = 24;
+/// How wide the image of an example is, and the space around what it shows.
+const fn frame(example: &Example) -> [u16; 2] {
+    if example.wide { [960, 0] } else { [480, 24] }
+}
+
 const MIN_HEIGHT: u16 = 140;
 /// Higher than any example.
 const ROOM: u16 = 1200;
@@ -51,6 +54,7 @@ fn image_height(example: &Example, renderer: &mut WgpuRenderer) -> u16 {
     if let Some(height) = example.height {
         return height;
     }
+    let [width, margin] = frame(example);
     let theme = Theme::light();
     let mut app = window(example, theme, ROOM, true);
     let image = capture(&mut app, renderer, 1.0);
@@ -63,14 +67,14 @@ fn image_height(example: &Example, renderer: &mut WgpuRenderer) -> u16 {
     let last = pixels
         .iter()
         .rposition(|pixel| pixel[..3] != page)
-        .and_then(|last| u16::try_from(last / usize::from(WIDTH) + 1).ok())
+        .and_then(|last| u16::try_from(last / usize::from(width) + 1).ok())
         .expect("it draws something");
     assert!(
-        last < ROOM - MARGIN,
+        last < ROOM - margin.max(1),
         "{} fills its window: give it a height",
         example.name
     );
-    (last + MARGIN).max(MIN_HEIGHT)
+    (last + margin).max(MIN_HEIGHT)
 }
 
 /// Nine minutes past ten on 12 June 2026, an hour ahead of UTC: in an image,
@@ -80,6 +84,7 @@ const MORNING: i64 = 1_781_255_376;
 /// The example in a window, opened if it starts closed.
 fn window(example: &Example, theme: Theme, height: u16, at_top: bool) -> Harness {
     let content = (example.build)();
+    let [width, margin] = frame(example);
     // What opens needs the room under it.
     let alignment = if at_top {
         Alignment::TOP_CENTER
@@ -88,10 +93,10 @@ fn window(example: &Example, theme: Theme, height: u16, at_top: bool) -> Harness
     };
     let framed = Container::new()
         .alignment(alignment)
-        .padding(EdgeInsets::all(f32::from(MARGIN)))
+        .padding(EdgeInsets::all(f32::from(margin)))
         .child(content);
     let framed = TimeZone::new(3600).stopped_at(MORNING).scope(framed);
-    let mut app = Harness::sized(theme, [WIDTH, height], framed);
+    let mut app = Harness::sized(theme, [width, height], framed);
     match example.opening {
         None => {}
         Some(Opening::Press(label)) => app.click(Role::Button, label),

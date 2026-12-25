@@ -105,6 +105,7 @@ pub struct Sidebar {
     label: String,
     header: Option<Widget>,
     sections: Vec<SidebarSection>,
+    bottom: Vec<SidebarSection>,
     footer: Option<Widget>,
     side: SidebarSide,
     variant: SidebarVariant,
@@ -123,6 +124,7 @@ impl Sidebar {
             label: label.into(),
             header: None,
             sections: sections.into_iter().collect(),
+            bottom: Vec::new(),
             footer: None,
             side: SidebarSide::default(),
             variant: SidebarVariant::default(),
@@ -135,6 +137,13 @@ impl Sidebar {
     #[must_use]
     pub fn header(mut self, header: impl Into<Widget>) -> Self {
         self.header = Some(header.into());
+        self
+    }
+
+    /// A section that stays under the ones that scroll, for help and settings.
+    #[must_use]
+    pub fn bottom(mut self, section: SidebarSection) -> Self {
+        self.bottom.push(section);
         self
     }
 
@@ -184,6 +193,8 @@ impl Sidebar {
         let mut parts: Vec<Widget> = Vec::new();
         parts.extend(self.header.clone().map(fixed));
         parts.push(Expanded::new(SingleChildScrollView::new(sections)).into());
+        let bottom = self.bottom.iter();
+        parts.extend(bottom.map(|section| section.build(theme, folded)));
         parts.extend(self.footer.clone().map(fixed));
         let column = Column::new(parts).cross_axis_alignment(CrossAxisAlignment::Stretch);
         Semantics::new(column)
@@ -252,7 +263,8 @@ impl Sidebar {
     }
 }
 
-/// A page with its sidebar. It fills its parent, which must be bounded.
+/// A page with its sidebar. It fills its parent, and is 600 high in one that
+/// scrolls.
 ///
 /// Control and B, or Command and B, open and close the sidebar while the
 /// focus is in here.
@@ -422,6 +434,8 @@ impl From<SidebarLayout> for Widget {
                     layout.beside(theme)
                 }
             });
+            // In a page that scrolls there is no height to fill.
+            let page = LimitedBox::new(page).max_height(600.0);
             Focus::new(page)
                 .can_request_focus(false)
                 .skip_traversal(true)

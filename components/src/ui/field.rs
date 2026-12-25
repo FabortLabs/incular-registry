@@ -43,6 +43,7 @@ pub struct Field {
     description: Option<String>,
     error: Option<String>,
     focus: Option<FocusNode>,
+    action: Option<Widget>,
     control: Control,
 }
 
@@ -57,6 +58,7 @@ impl Field {
             description: None,
             error: None,
             focus: None,
+            action: None,
             control: Rc::new(control),
         }
     }
@@ -71,6 +73,14 @@ impl Field {
     #[must_use]
     pub fn error(mut self, error: Option<String>) -> Self {
         self.error = error;
+        self
+    }
+
+    /// Something at the end of the label's line, such as a link for people who
+    /// forgot their password.
+    #[must_use]
+    pub fn action(mut self, action: impl Into<Widget>) -> Self {
+        self.action = Some(action.into());
         self
     }
 
@@ -96,7 +106,13 @@ impl Field {
         .on_tap(move || {
             clicked.request_focus();
         });
-        let mut children = vec![ExcludeSemantics::new(label).into(), (self.control)(&state)];
+        let mut label: Widget = ExcludeSemantics::new(label).into();
+        if let Some(action) = &self.action {
+            label = Row::new([Expanded::new(label).into(), action.clone()])
+                .spacing(8.0)
+                .into();
+        }
+        let mut children = vec![label, (self.control)(&state)];
         children.extend(state.description.map(|message| {
             let color = if state.invalid {
                 theme.destructive_text()

@@ -33,10 +33,12 @@ thread_local! {
 pub fn start(names: &str, theme: &str, offset: i32, embedded: bool) -> Result<(), JsError> {
     let shown: Vec<&Example> = names.split_whitespace().filter_map(find).collect();
     let opens = shown.iter().any(|example| example.below);
+    // Some are whole windows, on their own.
+    let fills = matches!(shown.as_slice(), [example] if example.wide);
     let mut examples: Vec<Widget> = shown.iter().map(|example| (example.build)()).collect();
     let content = match examples.len() {
         0 => return Err(JsError::new("there is no such example")),
-        1 if embedded => {
+        1 if embedded && !fills => {
             let width = Constraints::new(0.0, EXAMPLE_WIDTH, 0.0, f32::INFINITY);
             ConstrainedBox::new(width, examples.remove(0)).into()
         }
@@ -58,7 +60,7 @@ pub fn start(names: &str, theme: &str, offset: i32, embedded: bool) -> Result<()
         });
         let framed = Container::new()
             .alignment(alignment)
-            .padding(EdgeInsets::all(24.0))
+            .padding(EdgeInsets::all(if fills { 0.0 } else { 24.0 }))
             .child(content.clone());
         let page = TimeZone::new(offset).scope(theme.get().scope(framed));
         Directionality::new(TextDirection::Ltr, Clipboard::scope(context, page)).into()

@@ -247,10 +247,10 @@ fn tabs(label: &str, panels: &[(&str, Markup)]) -> Markup {
 }
 
 /// The image of an example, in the site's theme.
-fn picture(name: &str, alt: &str, root: &str, height: u32) -> Markup {
+fn picture(name: &str, alt: &str, root: &str, [width, height]: [u32; 2]) -> Markup {
     html! {
         @for theme in crate::catalog::THEMES {
-            img class={ "on-" (theme) } loading="lazy" width="480" height=(height)
+            img class={ "on-" (theme) } loading="lazy" width=(width) height=(height)
                 src={ (root) "previews/" (name) "-" (theme) ".png" } alt=(alt);
         }
     }

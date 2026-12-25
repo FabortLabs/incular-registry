@@ -6,7 +6,7 @@ use super::{
 };
 use crate::{
     api::Offer,
-    catalog::{Catalog, Entry, height, split_name},
+    catalog::{Catalog, Entry, USUAL, size, split_name},
     highlight,
     schema::{Example, Item, Summary},
     usage::MAIN,
@@ -43,8 +43,10 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
         .filter(|entry| entry.item.requires.contains(name))
         .map(|entry| &entry.item.summary)
         .collect();
+    // A whole window needs the room of the list of contents.
+    let wide = entry.size()[0] > USUAL[0];
     let content = html! {
-        div.columns.with-contents {
+        div.columns.with-contents[!wide] {
             (side(catalog, root, Some(name)))
             main #main {
                 div.heading {
@@ -68,7 +70,7 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
                 @if !item.examples.is_empty() {
                     h2 #examples { "Examples" }
                     @for (example, images) in item.examples.iter().zip(&entry.examples) {
-                        (one_example(&item.summary, example, height(images), root, live))
+                        (one_example(&item.summary, example, size(images), root, live))
                     }
                 }
                 @if !entry.offers.is_empty() {
@@ -88,7 +90,7 @@ pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> 
                 }
                 (neighbours(&siblings, name, root))
             }
-            (contents(&sections(entry)))
+            @if !wide { (contents(&sections(entry))) }
         }
     };
     Page {
@@ -183,7 +185,7 @@ fn main_example(entry: &Entry, usage: &str, root: &str, live: bool) -> Markup {
         address: &summary.name,
         image: &image,
         title: &summary.title,
-        height: entry.height(),
+        size: entry.size(),
         code: usage,
         root,
         live,
@@ -193,7 +195,7 @@ fn main_example(entry: &Entry, usage: &str, root: &str, live: bool) -> Markup {
 fn one_example(
     summary: &Summary,
     example: &Example,
-    height: u32,
+    size: [u32; 2],
     root: &str,
     live: bool,
 ) -> Markup {
@@ -207,7 +209,7 @@ fn one_example(
                 address: &name,
                 image: &name,
                 title: &format!("{}, {}", summary.title, example.title.to_lowercase()),
-                height,
+                size,
                 code: &example.code,
                 root,
                 live,
@@ -223,7 +225,7 @@ struct Shown<'a> {
     /// The name of its image.
     image: &'a str,
     title: &'a str,
-    height: u32,
+    size: [u32; 2],
     code: &'a str,
     root: &'a str,
     live: bool,
@@ -234,8 +236,8 @@ fn preview(shown: &Shown<'_>) -> Markup {
     let address = format!("{}live.html?show={}", shown.root, shown.address);
     html! {
         div.preview data-live=[shown.live.then_some(&address)] data-title=(shown.title) {
-            div.stage data-height=(shown.height) {
-                (picture(shown.image, &format!("{} example", shown.title), shown.root, shown.height))
+            div.stage data-height=(shown.size[1]) {
+                (picture(shown.image, &format!("{} example", shown.title), shown.root, shown.size))
                 @if shown.live {
                     div.corner hidden {
                         span.state role="status" {}

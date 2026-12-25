@@ -43,24 +43,25 @@ pub struct Entry {
     pub offers: Vec<Offer>,
 }
 
+/// How large most examples are. Wider ones are whole windows.
+pub const USUAL: [u32; 2] = [480, 300];
+
 impl Entry {
-    /// How high the main example is at the width of its images, 480 pixels.
+    /// How large the main example is.
     #[must_use]
-    pub fn height(&self) -> u32 {
-        height(&self.previews)
+    pub fn size(&self) -> [u32; 2] {
+        size(&self.previews)
     }
 }
 
-/// How high an example is, from its images.
+/// The width and height of an example, from its images. They have two pixels
+/// for each of a page.
 #[must_use]
-pub fn height(images: &[Vec<u8>]) -> u32 {
-    const WIDTH: u32 = 480;
-    const USUAL: u32 = 300;
+pub fn size(images: &[Vec<u8>]) -> [u32; 2] {
     images
         .first()
         .and_then(|image| png_size(image))
-        .and_then(|(width, height)| (height * WIDTH).checked_div(width))
-        .unwrap_or(USUAL)
+        .map_or(USUAL, |(width, height)| [width / 2, height / 2])
 }
 
 /// The width and height that the start of a PNG file gives.

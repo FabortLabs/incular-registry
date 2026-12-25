@@ -10,6 +10,7 @@ pub mod autocomplete;
 pub mod avatar;
 pub mod badge;
 pub mod bklit;
+pub mod blocks;
 pub mod breadcrumb;
 pub mod bubble;
 pub mod button;

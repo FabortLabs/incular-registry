@@ -16,12 +16,17 @@ use incular::prelude::Widget;
 /// 300 pixels high unless brackets say otherwise. The others are as high as
 /// what they draw. One that fills its window needs a height, and `below` when
 /// something opens under it.
+///
+/// The examples of a `wide` group are whole windows: they are 960 pixels wide
+/// and not 480, without space around them.
 macro_rules! previews {
-    ($group:literal; $(
+    ($group:literal $($wide:ident)?; $(
         $name:ident $($opening:ident $opener:literal)? $([$height:literal])?
         $({ $($example:ident $([$room:literal $($below:ident)?])?),+ $(,)? })?
     ),+ $(,)?) => {
         $(mod $name;)+
+
+        const WIDE: bool = !concat!($(stringify!($wide))?).is_empty();
 
         /// The previews of this group, by component name.
         pub const PREVIEWS: &[$crate::previews::Preview] = &[$($crate::previews::Preview {
@@ -30,6 +35,7 @@ macro_rules! previews {
                 $crate::previews::main_example(
                     &[$($crate::previews::Opening::$opening($opener))?],
                     &[$($height)?],
+                    WIDE,
                     $name::preview,
                 ),
                 $($($crate::previews::Example {
@@ -37,6 +43,7 @@ macro_rules! previews {
                     opening: None,
                     height: $crate::previews::first(&[$($room)?]),
                     below: !concat!($($(stringify!($below))?)?).is_empty(),
+                    wide: WIDE,
                     build: $name::$example,
                 },)+)?
             ],
@@ -44,7 +51,12 @@ macro_rules! previews {
     };
 }
 
-const fn main_example(opening: &[Opening], height: &[u16], build: fn() -> Widget) -> Example {
+const fn main_example(
+    opening: &[Opening],
+    height: &[u16],
+    wide: bool,
+    build: fn() -> Widget,
+) -> Example {
     let opening = match opening {
         [opening] => Some(*opening),
         _ => None,
@@ -57,6 +69,7 @@ const fn main_example(opening: &[Opening], height: &[u16], build: fn() -> Widget
             given => given,
         },
         below: opening.is_some(),
+        wide,
         build,
     }
 }
@@ -100,6 +113,8 @@ pub struct Example {
     pub height: Option<u16>,
     /// Whether something opens under it, so that it belongs at the top.
     pub below: bool,
+    /// Whether it is a whole window, 960 pixels wide.
+    pub wide: bool,
     /// Creates the example with its own state. Call it once, outside the
     /// app's build closure.
     pub build: fn() -> Widget,
@@ -107,6 +122,7 @@ pub struct Example {
 
 mod astryx;
 mod bklit;
+mod blocks;
 mod cult;
 mod diceui;
 mod eightbit;
@@ -134,6 +150,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
     [
         PREVIEWS,
         astryx::PREVIEWS,
+        blocks::PREVIEWS,
         bklit::PREVIEWS,
         cult::PREVIEWS,
         diceui::PREVIEWS,

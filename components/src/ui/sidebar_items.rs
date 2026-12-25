@@ -31,6 +31,7 @@ pub struct SidebarItem {
     on_press: Option<Action>,
     menu: Vec<MenuEntry>,
     children: Option<(Signal<bool>, Vec<Self>)>,
+    opens: Vec<MenuEntry>,
 }
 
 impl SidebarItem {
@@ -45,6 +46,7 @@ impl SidebarItem {
             on_press: None,
             menu: Vec::new(),
             children: None,
+            opens: Vec::new(),
         }
     }
 
@@ -87,6 +89,13 @@ impl SidebarItem {
     #[must_use]
     pub fn menu(mut self, entries: impl IntoIterator<Item = impl Into<MenuEntry>>) -> Self {
         self.menu = entries.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Makes the whole row open a menu, in place of going somewhere.
+    #[must_use]
+    pub fn opens(mut self, entries: impl IntoIterator<Item = impl Into<MenuEntry>>) -> Self {
+        self.opens = entries.into_iter().map(Into::into).collect();
         self
     }
 
@@ -138,6 +147,9 @@ impl SidebarItem {
                 let style = Theme::small(theme.foreground).font_weight(FontWeight::MEDIUM);
                 Text::new(badge).style(style).into()
             }));
+            if !self.opens.is_empty() {
+                parts.push(icon(Glyph::ChevronDown, 16.0, theme.muted_foreground));
+            }
             parts.extend(self.children.as_ref().map(|(open, _)| {
                 let glyph = if open.get() {
                     Glyph::ChevronDown
@@ -162,6 +174,19 @@ impl SidebarItem {
     fn row(&self, folded: bool) -> Widget {
         let label = with(&self.label, self.badge.as_deref());
         let item = self.clone();
+        if !self.opens.is_empty() {
+            let rows: Vec<ListRow> = self.opens.iter().cloned().map(ListRow::from).collect();
+            return ListPopup::new(
+                move |_| {
+                    let item = item.clone();
+                    Pressable::new(label.clone(), move |theme, state| {
+                        item.draw(theme, folded, state)
+                    })
+                },
+                rows,
+            )
+            .into();
+        }
         let mut row = Pressable::new(label, move |theme, state| item.draw(theme, folded, state));
         let active = self.active;
         row = match &self.children {
@@ -226,6 +251,7 @@ impl SidebarItem {
 #[derive(Clone)]
 pub struct SidebarSection {
     title: Option<String>,
+    open: Option<Signal<bool>>,
     action: Option<(String, Icon, Action)>,
     content: Content,
 }
@@ -259,6 +285,7 @@ impl SidebarSection {
     fn with(content: Content) -> Self {
         Self {
             title: None,
+            open: None,
             action: None,
             content,
         }
@@ -267,6 +294,13 @@ impl SidebarSection {
     #[must_use]
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
+        self
+    }
+
+    /// Lets a press on the title hide and show what is under it.
+    #[must_use]
+    pub fn folding(mut self, open: Signal<bool>) -> Self {
+        self.open = Some(open);
         self
     }
 
@@ -282,6 +316,44 @@ impl SidebarSection {
         self
     }
 
+    fn heading(&self, theme: &Theme, title: &str) -> Widget {
+        fn text(title: &str, color: Color) -> Text {
+            let style = Theme::small(color).font_weight(FontWeight::MEDIUM);
+            Text::new(title).style(style)
+        }
+        let Some(signal) = self.open.clone() else {
+            let title = text(title, theme.muted_foreground);
+            return Semantics::new(title).header(true).into();
+        };
+        let (open, drawn) = (signal.get(), title.to_owned());
+        Pressable::new(title, move |theme, state| {
+            let color = if state.hovered {
+                theme.foreground
+            } else {
+                theme.muted_foreground
+            };
+            let glyph = if open {
+                Glyph::ChevronDown
+            } else {
+                Glyph::ChevronRight
+            };
+            let row = Row::new([
+                Expanded::new(text(&drawn, color)).into(),
+                icon(glyph, 16.0, color),
+            ]);
+            Container::new()
+                .height(28.0)
+                .padding(EdgeInsetsDirectional::only(0.0, 0.0, 4.0, 0.0))
+                .child(row)
+                .into()
+        })
+        .semantics(move |semantics| semantics.expanded(open))
+        .on_press(move || {
+            signal.set(!open);
+        })
+        .into()
+    }
+
     /// The section, or what shows of it when the sidebar is `folded` to icons.
     #[must_use]
     pub fn build(&self, theme: &Theme, folded: bool) -> Widget {
@@ -294,9 +366,7 @@ impl SidebarSection {
         };
         let mut parts: Vec<Widget> = Vec::new();
         if !folded && let Some(title) = &self.title {
-            let style = Theme::small(theme.muted_foreground).font_weight(FontWeight::MEDIUM);
-            let title = Semantics::new(Text::new(title.clone()).style(style)).header(true);
-            let mut heading: Vec<Widget> = vec![Expanded::new(title).into()];
+            let mut heading: Vec<Widget> = vec![Expanded::new(self.heading(theme, title)).into()];
             heading.extend(self.action.clone().map(|(label, icon, on_press)| {
                 small_button(&label, move |color| icon(color))
                     .on_press(move || on_press())
@@ -310,7 +380,10 @@ impl SidebarSection {
                     .into(),
             );
         }
-        parts.push(content);
+        let open = self.open.as_ref().is_none_or(Signal::get);
+        if open || folded {
+            parts.push(content);
+        }
         let section = Padding::new(EdgeInsets::all(INSET), rows(parts));
         match &self.title {
             None => section.into(),
