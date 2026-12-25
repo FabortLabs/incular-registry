@@ -209,6 +209,7 @@ previews!["";
     empty [340] { outline, background, avatars, search },
     field { error, group },
     file_tree,
+    flow_chart [400],
     form { controls },
     hover_card Hover "@ada",
     image_zoom Press "Enlarge green hills",

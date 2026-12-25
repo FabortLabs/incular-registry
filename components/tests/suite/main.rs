@@ -23,6 +23,7 @@ mod overlays;
 mod ports;
 mod records;
 mod rendering;
+mod smooth;
 mod support;
 mod tiles;
 mod time;

@@ -47,6 +47,7 @@ pub mod field;
 pub mod field_popover;
 pub mod figures;
 pub mod file_tree;
+pub mod flow_chart;
 pub mod fluid;
 pub mod focus_panel;
 pub mod form;

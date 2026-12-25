@@ -100,8 +100,8 @@ pub fn step(phase: f32, count: usize) -> (usize, f32) {
     (index, rest)
 }
 
-/// `child` turned around its upright and its level axis, in radians, as an
-/// eye in front of it would see it.
+/// `child` turned in its middle around its upright and its level axis, in
+/// radians, as an eye in front of it would see it.
 #[must_use]
 pub fn turned(child: Widget, upright: f32, level: f32) -> Widget {
     /// How near the eye is: things further back are smaller.
@@ -114,5 +114,6 @@ pub fn turned(child: Widget, upright: f32, level: f32) -> Widget {
     let seen = Matrix4::from_columns(eye)
         .multiply(Matrix4::rotation_x(level.into()))
         .multiply(Matrix4::rotation_y(upright.into()));
-    Transform::from_matrix4(seen, child.clone()).map_or(child, Into::into)
+    let turned = Transform::from_matrix4(seen, child.clone());
+    turned.map_or(child, |turned| turned.alignment(Alignment::CENTER).into())
 }
