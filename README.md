@@ -97,6 +97,7 @@ original, which has to stay there.
 | --- | --- |
 | `components/src/ui` | The components. These files are what apps receive. |
 | `components/src/previews` | The examples of each component, one function each. |
+| `components/src/ui/icons` | Icons for the examples only. Components take theirs from the app. |
 | `components/previews` | Those examples as images, drawn by the tests. |
 | `icons` | The importer of icon libraries, and the list of them in `sets.toml`. |
 | `server` | Checks the components, builds the registry and its site, and serves both. |

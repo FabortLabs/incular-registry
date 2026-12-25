@@ -63,6 +63,8 @@ fn every_ported_file_carries_its_licence() {
             .collect()
     };
     let groups = files(&ui).into_iter().filter(|path| path.is_dir());
+    // The icons have their own licence, which `add` writes at the top.
+    let groups = groups.filter(|path| !path.ends_with("icons"));
     for file in groups.flat_map(|group| files(&group)) {
         if file.ends_with("mod.rs") {
             continue;

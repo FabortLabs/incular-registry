@@ -166,12 +166,6 @@ fn mistakes_are_named() {
             "version requirement for incular",
         ),
         (
-            Package::new()
-                .write("src/ui/icons/mod.rs", "//! Icons\n//!\n//! Of ours.\n")
-                .error(),
-            "a group cannot be called icons",
-        ),
-        (
             Package::new().write("Cargo.toml", "dependencies").error(),
             "cannot understand",
         ),
@@ -180,6 +174,21 @@ fn mistakes_are_named() {
         let message = error.to_string();
         assert!(message.contains(expected), "{message:?} names {expected:?}");
     }
+}
+
+#[test]
+fn the_icons_of_the_examples_are_left_out() {
+    let icons = Package::new()
+        .write("src/ui/icons/mod.rs", "pub mod lucide;\n")
+        .write("src/ui/icons/lucide.rs", "pub const HOUSE: u8 = 1;\n");
+    let catalog = icons.catalog();
+    assert!(catalog.groups.is_empty());
+    assert!(
+        catalog
+            .entries
+            .iter()
+            .all(|entry| !entry.item.summary.name.contains("icons"))
+    );
 }
 
 #[test]

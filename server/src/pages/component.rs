@@ -12,7 +12,7 @@ use crate::{
     usage::MAIN,
 };
 use maud::{Markup, html};
-use std::fmt::Write as _;
+use std::{collections::BTreeSet, fmt::Write as _};
 
 pub fn component(catalog: &Catalog, entry: &Entry, live: bool, parts: Parts) -> String {
     let item = &entry.item;
@@ -246,7 +246,27 @@ fn preview(shown: &Shown<'_>) -> Markup {
             }
             div.long data-long { (rust(shown.code)) }
         }
+        @if let Some(command) = icons(shown.code) {
+            p.example-icons { "Its icons: " code { (command) } }
+        }
     }
+}
+
+/// The command for the icons that an example uses, such as `lucide::HOUSE`.
+fn icons(code: &str) -> Option<String> {
+    let names: BTreeSet<String> = code
+        .split("lucide::")
+        .skip(1)
+        .map(|rest| {
+            rest.chars()
+                .take_while(|letter| matches!(letter, 'A'..='Z' | '0'..='9' | '_'))
+                .collect::<String>()
+        })
+        .filter(|name| !name.is_empty())
+        .map(|name| format!(" icons/lucide/{}", name.to_lowercase().replace('_', "-")))
+        .collect();
+    (!names.is_empty())
+        .then(|| format!("cargo incular add{}", names.into_iter().collect::<String>()))
 }
 
 /// A type or function and what it has.
@@ -356,6 +376,12 @@ fn markdown_address(name: &str) -> String {
     format!("components/{name}.md")
 }
 
+fn note_icons(text: &mut String, code: &str) {
+    if let Some(command) = icons(code) {
+        let _ = write!(text, "\nIts icons: `{command}`\n");
+    }
+}
+
 /// The page as Markdown, to paste into a chat or for programs that read.
 pub fn markdown(entry: &Entry) -> String {
     let item = &entry.item;
@@ -379,6 +405,7 @@ pub fn markdown(entry: &Entry) -> String {
     }
     if let Some(usage) = &item.usage {
         let _ = write!(text, "\n## Usage\n\n```rust\n{}\n```\n", usage.trim_end());
+        note_icons(&mut text, usage);
     }
     if !item.examples.is_empty() {
         text.push_str("\n## Examples\n");
@@ -389,6 +416,7 @@ pub fn markdown(entry: &Entry) -> String {
             let _ = write!(text, "{}\n\n", highlight::unlinked(&example.description));
         }
         let _ = write!(text, "```rust\n{}\n```\n", example.code.trim_end());
+        note_icons(&mut text, &example.code);
     }
     for file in &item.files {
         let _ = write!(

@@ -102,6 +102,50 @@ pub fn stroke(color: Color, width: f32) -> Paint {
     })
 }
 
+/// Cuts a line through `points` into dashes `on` long and `off` apart, each
+/// from where to where. Give round-ended strokes some more space.
+#[must_use]
+pub fn dashes(points: &[Offset], on: f32, off: f32) -> Vec<[Offset; 2]> {
+    let mut dashes = Vec::new();
+    let round = on + off;
+    // How much of the current dash and the space after it is behind.
+    let mut done = 0.0_f32;
+    for pair in points.windows(2) {
+        let [from, to] = pair else { continue };
+        let length = (to.x - from.x).hypot(to.y - from.y);
+        if length <= 0.0 || round <= 0.0 {
+            continue;
+        }
+        let at = |distance: f32| from.lerp(to, distance / length);
+        let starts = (0_u16..).map(|dash| f32::from(dash).mul_add(round, -done));
+        let mut latest = -done;
+        for start in starts.take_while(|start| *start < length) {
+            let (first, last) = (start.max(0.0), (start + on).min(length));
+            if last > first {
+                dashes.push([at(first), at(last)]);
+            }
+            latest = start;
+        }
+        done = length - latest;
+    }
+    dashes
+}
+
+/// Black or white, whichever stands out more on `color`.
+#[must_use]
+pub fn readable(color: Color) -> Color {
+    let linear = |channel: u8| (f32::from(channel) / 255.0).powf(2.2);
+    let light = linear(color.blue).mul_add(
+        0.072,
+        linear(color.red).mul_add(0.213, linear(color.green) * 0.715),
+    );
+    if light > 0.18 {
+        Color::BLACK
+    } else {
+        Color::WHITE
+    }
+}
+
 /// A number from 0 to 1 that looks random but is always the same for `seed`.
 #[must_use]
 pub fn scatter(seed: u16) -> f32 {

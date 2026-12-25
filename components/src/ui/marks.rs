@@ -27,12 +27,39 @@ pub enum Mark {
     Paperclip,
     /// An arrow up into a tray.
     Upload,
+    ArrowDown,
+    ArrowLeft,
+    /// An arrow that goes round.
+    Retry,
+    /// A window with a panel at its side.
+    Panel,
 }
 
 type Line = &'static [(f32, f32)];
 
 /// The lines of a mark, and the radius of the circle around it.
 type Shape = (&'static [Line], Option<f32>);
+
+/// Most of a circle, from the arrowhead on.
+const ROUND: Line = &[
+    (3.5, 8.9),
+    (5.1, 6.2),
+    (7.5, 4.2),
+    (10.4, 3.1),
+    (13.6, 3.1),
+    (16.5, 4.2),
+    (18.9, 6.2),
+    (20.5, 8.9),
+    (21.0, 12.0),
+    (20.5, 15.1),
+    (18.9, 17.8),
+    (16.5, 19.8),
+    (13.6, 20.9),
+    (10.4, 20.9),
+    (7.5, 19.8),
+    (5.1, 17.8),
+    (3.5, 15.1),
+];
 
 const THUMB: &[Line] = &[
     &[(7.0, 10.0), (7.0, 21.0)],
@@ -52,6 +79,33 @@ const THUMB: &[Line] = &[
     ],
 ];
 
+const DOWN: &[Line] = &[
+    &[(12.0, 5.0), (12.0, 19.0)],
+    &[(5.0, 12.0), (12.0, 19.0), (19.0, 12.0)],
+];
+
+const LEFT: &[Line] = &[
+    &[(19.0, 12.0), (5.0, 12.0)],
+    &[(12.0, 5.0), (5.0, 12.0), (12.0, 19.0)],
+];
+
+const RETRY: &[Line] = &[ROUND, &[(3.0, 4.0), (3.0, 9.0), (8.0, 9.0)]];
+
+const PANEL: &[Line] = &[
+    &[
+        (4.0, 3.5),
+        (20.0, 3.5),
+        (21.0, 4.5),
+        (21.0, 19.5),
+        (20.0, 20.5),
+        (4.0, 20.5),
+        (3.0, 19.5),
+        (3.0, 4.5),
+        (4.0, 3.5),
+    ],
+    &[(9.0, 3.5), (9.0, 20.5)],
+];
+
 impl Mark {
     const fn shape(self) -> Shape {
         match self {
@@ -62,6 +116,10 @@ impl Mark {
                 ],
                 None,
             ),
+            Self::ArrowDown => (DOWN, None),
+            Self::ArrowLeft => (LEFT, None),
+            Self::Retry => (RETRY, None),
+            Self::Panel => (PANEL, None),
             Self::ArrowRight => (
                 &[
                     &[(5.0, 12.0), (19.0, 12.0)],

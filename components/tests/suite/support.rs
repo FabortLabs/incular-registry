@@ -208,7 +208,7 @@ impl Harness {
         );
     }
 
-    fn key_as(&mut self, code: Code, key: &KeyboardKey, modifiers: Modifiers) {
+    pub fn key_as(&mut self, code: Code, key: &KeyboardKey, modifiers: Modifiers) {
         for state in [KeyState::Down, KeyState::Up] {
             self.input(InputEvent::Key(KeyboardEvent {
                 state,

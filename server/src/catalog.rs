@@ -102,13 +102,12 @@ pub enum CatalogError {
     OrphanPreview(String),
     #[error("no mod.rs declares {0}, so nothing compiles it")]
     Undeclared(String),
-    #[error("a group cannot be called {0}: that is where icons are")]
-    Reserved(String),
     #[error("the documentation of {0} needs its title, a blank line and a description")]
     Group(String),
 }
 
-/// `icons/lucide/house` is an icon, not a component.
+/// `icons/lucide/house` is an icon, not a component. The examples use some,
+/// which are in this directory as `cargo incular add` puts them in an app.
 const ICONS: &str = "icons";
 
 /// The part of the component package's manifest the registry needs.
@@ -151,10 +150,7 @@ impl Catalog {
         let mut sources = modules(&ui, None)?;
         let mut usages = modules(&previews, None)?;
         let mut groups = Vec::new();
-        for name in directories(&ui)? {
-            if name == ICONS {
-                return Err(CatalogError::Reserved(name));
-            }
+        for name in directories(&ui)?.into_iter().filter(|name| name != ICONS) {
             groups.push(group(&ui, &name)?);
             sources.extend(modules(&ui.join(&name), Some(&name))?);
             if previews.join(&name).is_dir() {

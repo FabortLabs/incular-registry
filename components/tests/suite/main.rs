@@ -2,11 +2,13 @@
 
 mod behavior;
 mod cards;
+mod chat;
 mod collections;
 mod display;
 mod frames;
 mod groups;
 mod inputs;
+mod navigation;
 mod numbers;
 mod overlays;
 mod ports;
