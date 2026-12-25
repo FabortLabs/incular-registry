@@ -16,6 +16,7 @@ use incular_registry_components::ui::{
         bar_chart::BarChart,
         chart::{Scale, Series, number},
     },
+    figures::grouped,
     kibo::{
         banner::Banner,
         choicebox::{Card, Choicebox},
@@ -25,12 +26,8 @@ use incular_registry_components::ui::{
         snippet::Snippet,
     },
     magicui::{
-        marquee::Marquee,
-        number_ticker::{NumberTicker, grouped},
-        orbiting_circles::OrbitingCircles,
-        shimmer_button::ShimmerButton,
-        typing_animation::TypingAnimation,
-        word_rotate::WordRotate,
+        marquee::Marquee, number_ticker::NumberTicker, orbiting_circles::OrbitingCircles,
+        shimmer_button::ShimmerButton, typing_animation::TypingAnimation, word_rotate::WordRotate,
     },
     motion::step,
     neobrutalism::checkbox::Checkbox,

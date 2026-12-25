@@ -59,6 +59,14 @@ impl Harness {
         harness
     }
 
+    /// Asks for less motion, as a setting of the system does.
+    pub fn reduce_motion(&mut self) {
+        let mut environment = self.runtime.environment();
+        environment.reduced_motion = true;
+        self.runtime.set_environment(environment);
+        self.settle();
+    }
+
     /// Moves the clock on and draws one frame.
     pub fn advance(&mut self, duration: Duration) {
         self.now += duration;

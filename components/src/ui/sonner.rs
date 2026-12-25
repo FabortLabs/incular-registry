@@ -2,6 +2,7 @@
 
 use super::{
     button::{Button, ButtonSize, ButtonVariant},
+    countdown::pause,
     icon::{Glyph, icon},
     theme::Theme,
 };
@@ -232,12 +233,10 @@ impl Toaster {
             .into()
     }
 
-    /// Nothing to see: closes the toast when its animation ends.
+    /// Nothing to see: closes the toast when its time is over.
     fn timer(&self, id: u64, duration: Duration) -> Widget {
         let toasts = self.toasts.clone();
-        let timer = TweenAnimationBuilder::new(1.0f32, duration, |_, _, _| SizedBox::shrink())
-            .begin(0.0)
-            .on_end(move || toasts.close(id));
+        let timer = pause(duration, SizedBox::shrink(), move || toasts.close(id));
         Positioned::new(timer).left(0.0).top(0.0).into()
     }
 

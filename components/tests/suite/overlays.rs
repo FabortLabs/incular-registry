@@ -306,6 +306,24 @@ fn toasts_go_away_unless_hovered() {
 }
 
 #[test]
+fn a_toast_stays_as_long_with_less_motion() {
+    let toasts = ToastHandle::new();
+    let toaster = Toaster::new(toasts.clone(), SizedBox::expand());
+    let mut app = Harness::sized(Theme::light(), [640, 480], toaster);
+    app.reduce_motion();
+    toasts.show(Toast::new("Saved").duration(Some(Duration::from_secs(3))));
+    app.settle();
+    for _ in 0..20 {
+        app.advance(Duration::from_millis(100));
+    }
+    assert!(has_text(&app, "Saved"));
+    for _ in 0..10 {
+        app.advance(Duration::from_millis(100));
+    }
+    assert!(!has_text(&app, "Saved"));
+}
+
+#[test]
 fn a_toast_action_runs_and_closes_it() {
     let (undone, record) = log();
     let toasts = ToastHandle::new();

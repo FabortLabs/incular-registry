@@ -66,10 +66,15 @@ mod eightbit;
 mod eldoraui;
 mod elevenlabs;
 mod evilcharts;
+mod fancy;
 mod fluid;
 mod kibo;
+mod kokonutui;
 mod magicui;
+mod motionprimitives;
+mod ncdai;
 mod neobrutalism;
+mod promptkit;
 mod react95;
 mod reui;
 mod smoothui;
@@ -83,21 +88,26 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         PREVIEWS,
         astryx::PREVIEWS,
         bklit::PREVIEWS,
+        cult::PREVIEWS,
         diceui::PREVIEWS,
         eightbit::PREVIEWS,
+        eldoraui::PREVIEWS,
         elevenlabs::PREVIEWS,
         evilcharts::PREVIEWS,
+        fancy::PREVIEWS,
+        fluid::PREVIEWS,
         kibo::PREVIEWS,
+        kokonutui::PREVIEWS,
         magicui::PREVIEWS,
+        motionprimitives::PREVIEWS,
+        ncdai::PREVIEWS,
         neobrutalism::PREVIEWS,
-        cult::PREVIEWS,
+        promptkit::PREVIEWS,
         react95::PREVIEWS,
         reui::PREVIEWS,
         smoothui::PREVIEWS,
-        eldoraui::PREVIEWS,
-        fluid::PREVIEWS,
-        uilayouts::PREVIEWS,
         toolui::PREVIEWS,
+        uilayouts::PREVIEWS,
         wigggle::PREVIEWS,
     ]
     .into_iter()
