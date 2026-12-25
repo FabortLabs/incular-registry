@@ -7,21 +7,59 @@ use incular::{
     semantics::{CheckedState, Role},
 };
 use incular_registry_components::ui::{
-    letters::{Split, Stagger, count, letters, right_to_left},
+    badge::Badge,
+    button::Button,
+    fancy::{
+        elastic_line::ElasticLine,
+        letter_swap::LetterSwap,
+        scramble_hover::ScrambleHover,
+        screensaver::bounce,
+        stacking_cards::StackingCards,
+        text_rotate::TextRotate,
+        underline::{Underline, UnderlineMotion},
+        vertical_cut_reveal::Start,
+    },
+    kokonutui::{
+        amount_pad::{AmountPad, PadKey, cents, typed, written},
+        boarding_pass::{BoardingPass, Stop},
+        context_meter::{ContextMeter, ContextSegment, tokens},
+        figures::grouped,
+        hold_button::HoldButton,
+        save_status::{SaveState, SaveStatus},
+        slide_to_confirm::SlideToConfirm,
+        todo::{Todo, TodoItem, TodoState},
+        tool_approval::{Approval, ToolApproval},
+        undo_button::UndoButton,
+        uptime_card::{Day, uptime},
+    },
+    letters::{Split, Stagger, count, letters, right_to_left, scrambled},
     motionprimitives::{
         animated_background::AnimatedBackground,
         dock::{Dock, DockItem},
         sliding_number::SlidingNumber,
+        spinning_text::SpinningText,
+        spotlight::Spotlight,
         text_effect::TextEffect,
-        text_scramble::scrambled,
         toolbar_expandable::{Tool, ToolbarExpandable},
         transition_panel::TransitionPanel,
+    },
+    ncdai::{
+        elastic_slider::ElasticSlider,
+        icon_swap::IconSwap,
+        line_nav::LineNav,
+        middle_truncation::MiddleTruncation,
+        pull_quote::PullQuote,
+        swap_grid::shown,
+        swipe_actions::{SwipeAction, SwipeActions},
+        timescale::{Moment, Timescale},
+        wheel_picker::WheelPicker,
     },
     promptkit::{
         chain_of_thought::{ChainOfThought, Thought},
         chat_container::ChatContainer,
         feedback_bar::{Feedback, FeedbackBar},
         file_upload::FileUpload,
+        loader::{Loader, LoaderKind},
         prompt_input::PromptInput,
         prompt_suggestion::{PromptSuggestion, find},
         reasoning::Reasoning,
@@ -463,4 +501,477 @@ fn a_response_is_read_whole_while_it_appears() {
         let app = show(ResponseStream::new("All of it").appearance(appearance));
         assert_eq!(labels(&app), ["All of it"]);
     }
+}
+
+#[test]
+fn letters_on_the_move_are_read_whole() {
+    let texts = Column::new([
+        Widget::from(LetterSwap::new("Roll")),
+        ScrambleHover::new("Hide").into(),
+        TextRotate::new(["One", "Two"]).into(),
+    ]);
+    let mut app = show(texts);
+    assert_eq!(labels(&app), ["Roll", "Hide", "One, Two"]);
+    let middle = center(app.node(Role::GenericContainer, "Hide").bounds);
+    app.move_to(middle);
+    app.advance(Duration::from_millis(200));
+    assert_eq!(labels(&app), ["Roll", "Hide", "One, Two"]);
+}
+
+#[test]
+fn a_reveal_starts_where_it_is_told() {
+    let turns = |start: Start| (0..5).map(|index| start.turn(index, 5)).collect::<Vec<_>>();
+    assert_eq!(turns(Start::First), [0, 1, 2, 3, 4]);
+    assert_eq!(turns(Start::Last), [4, 3, 2, 1, 0]);
+    assert_eq!(turns(Start::Center), [2, 1, 0, 1, 2]);
+}
+
+#[test]
+fn underlines_come_and_go() {
+    use UnderlineMotion::{Center, ComesInGoesOut, GoesOutComesIn, ToBackground};
+    let length = |motion: UnderlineMotion, value| {
+        let (start, end) = motion.line(value);
+        end - start
+    };
+    assert!(length(Center, 0.0) < 0.01 && length(Center, 1.0) > 0.99);
+    assert!(length(ComesInGoesOut, 0.0) < 0.01 && length(ComesInGoesOut, 1.0) > 0.99);
+    assert!(length(ComesInGoesOut, 1.999) < 0.01);
+    assert!(length(GoesOutComesIn, 0.0) > 0.99 && length(GoesOutComesIn, 0.5) < 0.01);
+    assert!(length(ToBackground, 0.0) > 0.99);
+
+    let (presses, press) = counter();
+    let mut app = show(Underline::new("Read on", press));
+    app.click(Role::Link, "Read on");
+    app.key(Code::Tab);
+    app.key(Code::Enter);
+    assert_eq!(presses.get_untracked(), 2);
+}
+
+#[test]
+fn a_screensaver_turns_at_the_edges() {
+    let near = |phase, place: f32| (bounce(phase) - place).abs() < 0.001;
+    assert!(near(0.0, -1.0) && near(0.25, 0.0) && near(0.5, 1.0) && near(1.0, -1.0));
+}
+
+#[test]
+fn stacked_cards_stop_at_their_place_on_the_pile() {
+    let cards = StackingCards::new(200.0, ["One", "Two", "Three"].map(Badge::new)).peek(10.0);
+    let mut app = show(SizedBox::new().width(200.0).child(cards));
+    let top = |app: &Harness, label: &str| app.node(Role::Text, label).bounds.origin.y;
+    let first = top(&app, "One");
+    let middle = center(app.node(Role::Text, "One").bounds);
+    let _ = app.runtime.handle_input(InputEvent::ScrollAt {
+        position: middle,
+        delta: Offset::new(0.0, 1000.0),
+    });
+    app.settle();
+    // The pile holds still, and the last card is on top of it.
+    assert!((top(&app, "One") - first).abs() < 8.0);
+    assert!((top(&app, "Three") - first - 20.0).abs() < 8.0);
+}
+
+#[test]
+fn an_elastic_line_comes_to_rest() {
+    let mut app = show(SizedBox::new().width(200.0).child(ElasticLine::new()));
+    app.move_to(Offset::new(1.0, 1.0));
+    app.advance(Duration::from_secs(2));
+    assert!(labels(&app).is_empty());
+}
+
+#[test]
+fn a_hold_button_wants_the_whole_time() {
+    let (holds, held) = counter();
+    let mut app = show(HoldButton::new("Delete", held).done("Deleted"));
+    let middle = center(app.node(Role::Button, "Delete").bounds);
+    app.click_at(middle);
+    app.advance(Duration::from_secs(3));
+    assert_eq!(holds.get_untracked(), 0, "a click is not enough");
+
+    app.press_at(middle);
+    for _ in 0..90 {
+        app.advance(Duration::from_millis(16));
+    }
+    assert_eq!(holds.get_untracked(), 1);
+    app.node(Role::Button, "Deleted");
+    app.release_at(middle);
+    for _ in 0..4 {
+        app.settle();
+    }
+    app.node(Role::Button, "Delete");
+    assert_eq!(holds.get_untracked(), 1);
+}
+
+#[test]
+fn a_hold_button_starts_and_stops_by_key() {
+    let (holds, held) = counter();
+    let mut app = show(HoldButton::new("Delete", held));
+    app.key(Code::Tab);
+    app.key(Code::Enter);
+    app.key(Code::Enter);
+    app.settle();
+    app.settle();
+    app.settle();
+    assert_eq!(holds.get_untracked(), 0, "the second press stops it");
+    app.key(Code::Enter);
+    app.settle();
+    app.settle();
+    app.settle();
+    assert_eq!(holds.get_untracked(), 1);
+}
+
+#[test]
+fn an_undo_button_acts_only_when_the_time_is_up() {
+    let (commits, commit) = counter();
+    let button = UndoButton::new("Archive", commit).duration(Duration::from_millis(1500));
+    let mut app = show(button);
+    app.click(Role::Button, "Archive");
+    app.click(Role::Button, "Undo");
+    for _ in 0..4 {
+        app.settle();
+    }
+    assert_eq!(commits.get_untracked(), 0);
+    app.click(Role::Button, "Archive");
+    for _ in 0..3 {
+        app.settle();
+    }
+    assert_eq!(commits.get_untracked(), 1);
+}
+
+#[test]
+fn sliding_to_confirm_goes_all_the_way() {
+    let (confirms, confirm) = counter();
+    let slider = SlideToConfirm::new("Pay", confirm).done("Paid");
+    let mut app = show(SizedBox::new().width(300.0).height(48.0).child(slider));
+    let knob = center(app.node(Role::Button, "Pay").bounds);
+    app.drag(knob, Offset::new(knob.x + 120.0, knob.y));
+    assert_eq!(confirms.get_untracked(), 0);
+    let back = center(app.node(Role::Button, "Pay").bounds);
+    assert!((back.x - knob.x).abs() < 1.0, "it slides back");
+    app.drag(knob, Offset::new(knob.x + 260.0, knob.y));
+    assert_eq!(confirms.get_untracked(), 1);
+    app.node(Role::Button, "Paid");
+}
+
+#[test]
+fn sliding_to_confirm_works_by_key_but_not_by_one_press() {
+    let (confirms, confirm) = counter();
+    let slider = SlideToConfirm::new("Pay", confirm);
+    let mut app = show(SizedBox::new().width(300.0).height(48.0).child(slider));
+    app.key(Code::Tab);
+    app.key(Code::Enter);
+    app.key(Code::ArrowRight);
+    assert_eq!(confirms.get_untracked(), 0);
+    app.key(Code::End);
+    assert_eq!(confirms.get_untracked(), 1);
+}
+
+#[test]
+fn large_numbers_get_commas() {
+    assert_eq!(grouped(1_234_567.8, 2), "1,234,567.80");
+    assert_eq!(grouped(-1_000.0, 0), "-1,000");
+    assert_eq!(grouped(-100.0, 0), "-100");
+    assert_eq!(grouped(999.0, 0), "999");
+}
+
+#[test]
+fn typed_amounts_stay_amounts() {
+    const DOT: PadKey = PadKey::Point;
+    let write = |keys: &[PadKey]| {
+        let mut text = String::new();
+        for key in keys {
+            text = typed(&text, *key, 100_000);
+        }
+        text
+    };
+    let digit = PadKey::Digit;
+    assert_eq!(write(&[digit(1), digit(2), DOT, digit(5)]), "12.5");
+    assert_eq!(write(&[DOT, DOT, digit(5)]), "0.5");
+    assert_eq!(
+        write(&[digit(1), DOT, digit(2), digit(3), digit(4)]),
+        "1.23"
+    );
+    assert_eq!(write(&[digit(0), digit(0), digit(7)]), "7");
+    assert_eq!(write(&[digit(9), digit(9), digit(9), digit(9)]), "999");
+    assert_eq!(write(&[digit(4), PadKey::Delete, PadKey::Delete]), "");
+    assert_eq!(cents("12.5"), Some(1_250));
+    assert_eq!(cents("1.234"), None);
+    assert_eq!(written(1_205), "12.05");
+}
+
+#[test]
+fn an_amount_pad_takes_presses_and_keys() {
+    let (amount, sent) = (Signal::new(0), Signal::new(0));
+    let send = sent.clone();
+    let on_send = move |cents| {
+        send.set(cents);
+    };
+    let pad = AmountPad::new(amount.clone(), on_send).presets([2_500]);
+    let mut app = show(SizedBox::new().width(280.0).child(pad));
+    app.click(Role::Button, "4");
+    app.click(Role::Button, "2");
+    assert_eq!(amount.get_untracked(), 4_200);
+    app.character(Code::Digit7, "7");
+    assert_eq!(amount.get_untracked(), 42_700);
+    app.key(Code::Backspace);
+    assert_eq!(amount.get_untracked(), 4_200);
+    app.click(Role::Button, "$25");
+    assert_eq!(amount.get_untracked(), 2_500);
+    app.click(Role::Button, "Send");
+    assert_eq!(sent.get_untracked(), 2_500);
+}
+
+#[test]
+fn a_context_meter_says_how_full_it_is() {
+    assert_eq!(tokens(950), "950");
+    assert_eq!(tokens(14_200), "14.2k");
+    assert_eq!(tokens(200_000), "200k");
+    assert_eq!(tokens(1_500_000), "1.5M");
+    let parts = [
+        ContextSegment::new("Files", 40_000),
+        ContextSegment::new("Tools", 10_000),
+    ];
+    let app = show(ContextMeter::new(200_000, parts));
+    let meter = app.node(Role::Meter, "Context");
+    assert_eq!(meter.value.as_deref(), Some("25%, 50k of 200k tokens"));
+}
+
+#[test]
+fn a_tool_is_approved_once_always_or_not() {
+    let answers = Signal::new(Vec::new());
+    let given = answers.clone();
+    let ask = ToolApproval::new("terminal", "Run it?", "ls", move |answer| {
+        given.update(|answers| answers.push(answer));
+    });
+    let mut app = show(SizedBox::new().width(400.0).child(ask));
+    app.click(Role::Button, "Allow");
+    app.click(Role::Checkbox, "Always allow");
+    app.click(Role::Button, "Allow");
+    app.key(Code::Escape);
+    let expected = [Approval::Once, Approval::Always, Approval::Denied];
+    assert_eq!(answers.get_untracked(), expected);
+}
+
+#[test]
+fn plans_and_saving_are_announced() {
+    let plan = Todo::new(
+        "Plan",
+        [
+            TodoItem::new("Look", TodoState::Completed),
+            TodoItem::new("Book", TodoState::InProgress).doing("Booking"),
+        ],
+    );
+    let app = show(SizedBox::new().width(300.0).child(plan));
+    app.node(Role::ListItem, "Look, done");
+    app.node(Role::ListItem, "Booking, in progress");
+    app.node(Role::Status, "1 of 2 done");
+
+    let (retries, retry) = counter();
+    let mut app = show(SaveStatus::new(SaveState::Failed).on_retry(retry));
+    app.node(Role::Status, "Could not save");
+    app.click(Role::Button, "Try again");
+    assert_eq!(retries.get_untracked(), 1);
+}
+
+#[test]
+fn uptime_leaves_out_unknown_days() {
+    assert_eq!(uptime(&[Day::Unknown]), None);
+    let half_down = [Day::Up, Day::Down(1440, String::new()), Day::Unknown];
+    assert!(uptime(&half_down).is_some_and(|share| (share - 50.0).abs() < 0.001));
+}
+
+#[test]
+fn a_changed_gate_says_what_it_was() {
+    let stop = |code: &str| Stop::new(code, "Town", "10:00");
+    let pass =
+        BoardingPass::new("NW 1", stop("LIS"), stop("VIE"), "Mara").changed("Gate", "B1", "C4");
+    let app = show(SizedBox::new().width(380.0).child(pass));
+    assert!(labels(&app).contains(&"C4, was B1"), "{}", app.dump());
+}
+
+#[test]
+fn an_elastic_slider_moves_by_steps() {
+    let value = Signal::new(1.0);
+    let slider = ElasticSlider::new("Scale", value.clone()).scale(0.0, 2.0, 0.1);
+    assert!((slider.snap(0.34) - 0.3).abs() < 1e-6);
+    assert!((slider.snap(9.0) - 2.0).abs() < 1e-6);
+    let mut app = show(SizedBox::new().width(200.0).height(40.0).child(slider));
+    let near = |expected: f32| (value.get_untracked() - expected).abs() < 1e-6;
+    app.key(Code::Tab);
+    app.key(Code::ArrowRight);
+    assert!(near(1.1));
+    app.key(Code::End);
+    assert!(near(2.0));
+    let bounds = app.node(Role::Slider, "Scale").bounds;
+    let middle = center(bounds);
+    app.drag(middle, Offset::new(bounds.origin.x - 80.0, middle.y));
+    assert!(near(0.0));
+    app.click_at(middle);
+    assert!(near(1.0));
+}
+
+#[test]
+fn an_elastic_slider_stretches_less_and_less() {
+    let pull = |part| ElasticSlider::stretch(part, 100.0);
+    assert!(pull(0.4).abs() < 1e-6 && pull(1.0).abs() < 1e-6);
+    assert!(pull(-0.5) < 0.0);
+    assert!(pull(1.5) > 0.0 && pull(9.0) > pull(1.5) && pull(9.0) < 12.0);
+}
+
+#[test]
+fn a_wheel_picker_turns_by_every_means() {
+    let chosen = Signal::new(3);
+    let options = (0..10).map(|index| index.to_string());
+    let picker = WheelPicker::new("Hour", options, chosen.clone());
+    let mut app = show(SizedBox::new().width(100.0).height(180.0).child(picker));
+    let middle = center(app.node(Role::Slider, "Hour").bounds);
+    assert_eq!(app.node(Role::Slider, "Hour").value.as_deref(), Some("3"));
+    app.click_at(Offset::new(middle.x, middle.y + 36.0));
+    assert_eq!(chosen.get_untracked(), 4);
+    app.key(Code::ArrowUp);
+    app.key(Code::ArrowUp);
+    assert_eq!(chosen.get_untracked(), 2);
+    app.drag(middle, Offset::new(middle.x, middle.y - 80.0));
+    assert!(chosen.get_untracked() > 2);
+    app.key(Code::End);
+    let _ = app.runtime.handle_input(InputEvent::ScrollAt {
+        position: middle,
+        delta: Offset::new(0.0, -50.0),
+    });
+    app.settle();
+    assert_eq!(chosen.get_untracked(), 8);
+}
+
+#[test]
+fn a_swiped_row_shows_its_actions() {
+    let (deletes, delete) = counter();
+    let icon = |_| SizedBox::shrink().into();
+    let row = SwipeActions::new(
+        50.0,
+        Badge::new("Mail"),
+        [SwipeAction::new("Delete", icon, delete)],
+    );
+    let mut app = show(SizedBox::new().width(300.0).height(50.0).child(row));
+    let action = center(app.node(Role::Button, "Delete").bounds);
+    app.click_at(action);
+    assert_eq!(deletes.get_untracked(), 0, "the row covers it");
+    app.drag(action, Offset::new(action.x - 90.0, action.y));
+    app.click_at(action);
+    assert_eq!(deletes.get_untracked(), 1);
+    app.click_at(action);
+    assert_eq!(deletes.get_untracked(), 1, "the row is back");
+}
+
+#[test]
+fn a_row_opens_for_the_keyboard() {
+    let (deletes, delete) = counter();
+    let icon = |_| SizedBox::shrink().into();
+    let row = SwipeActions::new(
+        50.0,
+        Badge::new("Mail"),
+        [SwipeAction::new("Delete", icon, delete)],
+    );
+    let mut app = show(SizedBox::new().width(300.0).height(50.0).child(row));
+    let place = |app: &Harness| {
+        let bounds = app.node(Role::Text, "Mail").bounds;
+        bounds.origin.x + bounds.size.width
+    };
+    let rest = place(&app);
+    app.key(Code::Tab);
+    app.settle();
+    assert!(place(&app) < rest - 70.0, "{}", app.dump());
+    app.key(Code::Enter);
+    app.settle();
+    assert_eq!(deletes.get_untracked(), 1);
+    assert!((place(&app) - rest).abs() < 1.0);
+}
+
+#[test]
+fn a_swap_grid_never_shows_a_thing_twice() {
+    for (places, count) in [(4, 7), (3, 4), (2, 5)] {
+        for turn in 0..places * count {
+            let mut row: Vec<_> = (0..places)
+                .map(|place| shown(place, turn, places, count))
+                .collect();
+            row.sort_unstable();
+            row.dedup();
+            assert_eq!(row.len(), places, "{places} of {count}, turn {turn}");
+        }
+    }
+}
+
+#[test]
+fn a_name_cut_in_the_middle_is_read_whole() {
+    let name = MiddleTruncation::new("a-very-long-report-name-final.pdf").end(9);
+    assert_eq!(
+        name.split(),
+        ("a-very-long-report-name-".into(), "final.pdf".into())
+    );
+    let app = show(SizedBox::new().width(120.0).child(name));
+    assert_eq!(labels(&app), ["a-very-long-report-name-final.pdf"]);
+}
+
+#[test]
+fn a_line_nav_goes_to_the_pressed_link() {
+    let current = Signal::new(0);
+    let chosen = current.clone();
+    let mut app = live(move || LineNav::new("Page", ["One", "Two"], chosen.clone()).into());
+    app.click(Role::Link, "Two");
+    assert_eq!(current.get_untracked(), 1);
+    assert!(app.node(Role::Link, "Two").state.selected);
+}
+
+#[test]
+fn a_timescale_starts_at_the_latest() {
+    let moments = (0..9).map(|year| Moment::new(format!("{year}"), "Title", "Text"));
+    let app = show(
+        SizedBox::new()
+            .width(300.0)
+            .child(Timescale::new("Years", moments)),
+    );
+    let place = |label| app.node(Role::Text, label).bounds.origin.x;
+    let area = app.node(Role::List, "Years").bounds.origin.x;
+    assert!(place("8") > area, "{}", app.dump());
+    assert!(place("0") < area, "{}", app.dump());
+}
+
+#[test]
+fn swapped_icons_and_quotes_show() {
+    let state = Signal::new(0);
+    let now = state.clone();
+    let mut app = live(move || {
+        let index = now.get();
+        IconSwap::new(index, Badge::new(["Copy", "Copied"][index])).into()
+    });
+    state.set(1);
+    app.settle();
+    assert_eq!(labels(&app), ["Copied"]);
+    let app = show(PullQuote::new("Good.", "Ines", "Printer").marks("«", "»"));
+    assert_eq!(labels(&app), ["«Good.»", "Ines", "Printer"]);
+}
+
+#[test]
+fn spinning_text_and_loaders_say_one_thing() {
+    use LoaderKind::{Bars, Classic, Dots, Pulse, Terminal, Text, TextDots, Typing, Wave};
+    let app = show(SpinningText::new("round and round · "));
+    assert_eq!(labels(&app).len(), 1, "{}", app.dump());
+    for kind in [
+        Classic, Pulse, Dots, Typing, Wave, Bars, Terminal, Text, TextDots,
+    ] {
+        let mut app = show(Loader::new(kind, "Loading"));
+        for _ in 0..3 {
+            assert_eq!(labels(&app), ["Loading"], "{kind:?}");
+            app.advance(Duration::from_millis(300));
+        }
+    }
+}
+
+#[test]
+fn a_spotlight_leaves_its_content_usable() {
+    let (presses, press) = counter();
+    let mut app = show(Spotlight::new(Button::new("Open").on_press(press)));
+    app.click(Role::Button, "Open");
+    app.move_to(Offset::new(1.0, 1.0));
+    app.settle();
+    app.click(Role::Button, "Open");
+    assert_eq!(presses.get_untracked(), 2);
 }

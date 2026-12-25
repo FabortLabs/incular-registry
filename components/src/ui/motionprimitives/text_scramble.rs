@@ -1,15 +1,12 @@
 //! Text that settles out of a jumble of letters when it is first shown.
 
 use super::super::{
-    drawing::scatter,
-    letters::{letters, position, run, spoken},
+    letters::{JUMBLE, run, scrambled, spoken},
     motion::step,
     theme::Theme,
 };
 use incular::prelude::*;
 use std::time::Duration;
-
-const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 /// Assistive technology hears the text at once, never the jumble.
 #[derive(Clone, Debug)]
@@ -26,7 +23,7 @@ impl TextScramble {
         Self {
             text: text.into(),
             duration: Duration::from_millis(800),
-            jumble: LETTERS.into(),
+            jumble: JUMBLE.into(),
             size: 24.0,
         }
     }
@@ -67,23 +64,6 @@ impl TextScramble {
         });
         spoken(self.text.clone(), settling)
     }
-}
-
-/// `text` with all but the first `settled` part of it, from 0 to 1, replaced
-/// by letters of `jumble` that differ at every `turn`. Spaces stay.
-#[must_use]
-pub fn scrambled(text: &str, jumble: &str, settled: f32, turn: usize) -> String {
-    let (letters, jumble) = (letters(text), self::letters(jumble));
-    let settled = settled * position(letters.len());
-    let shown = letters.iter().enumerate().map(|(index, letter)| {
-        if position(index) < settled || letter.trim().is_empty() || jumble.is_empty() {
-            return letter.as_str();
-        }
-        let seed = u16::try_from(turn * 131 + index).unwrap_or(u16::MAX);
-        let (picked, _) = step(scatter(seed), jumble.len());
-        jumble[picked].as_str()
-    });
-    shown.collect()
 }
 
 impl From<TextScramble> for Widget {

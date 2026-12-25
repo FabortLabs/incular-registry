@@ -62,9 +62,12 @@ mod diceui;
 mod eightbit;
 mod elevenlabs;
 mod evilcharts;
+mod fancy;
 mod kibo;
+mod kokonutui;
 mod magicui;
 mod motionprimitives;
+mod ncdai;
 mod neobrutalism;
 mod promptkit;
 
@@ -76,9 +79,12 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         eightbit::PREVIEWS,
         elevenlabs::PREVIEWS,
         evilcharts::PREVIEWS,
+        fancy::PREVIEWS,
         kibo::PREVIEWS,
+        kokonutui::PREVIEWS,
         magicui::PREVIEWS,
         motionprimitives::PREVIEWS,
+        ncdai::PREVIEWS,
         neobrutalism::PREVIEWS,
         promptkit::PREVIEWS,
     ]

@@ -1,6 +1,9 @@
 //! Text in pieces that move one after the other: what animated text shares.
 
-use super::motion::Looping;
+use super::{
+    drawing::scatter,
+    motion::{Looping, step},
+};
 use incular::{
     prelude::*,
     text::{RichText, TextSpan},
@@ -166,4 +169,24 @@ pub fn shimmer(text: &str, style: &TextStyle, light: Color, period: Duration) ->
 #[must_use]
 pub fn position(index: usize) -> f32 {
     f32::from(u16::try_from(index).unwrap_or(u16::MAX))
+}
+
+/// Letters and digits for a jumble.
+pub const JUMBLE: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+/// `text` with all but the first `settled` part of it, from 0 to 1, replaced
+/// by letters of `jumble` that differ at every `turn`. Spaces stay.
+#[must_use]
+pub fn scrambled(text: &str, jumble: &str, settled: f32, turn: usize) -> String {
+    let (letters, jumble) = (self::letters(text), self::letters(jumble));
+    let settled = settled * position(letters.len());
+    let shown = letters.iter().enumerate().map(|(index, letter)| {
+        if position(index) < settled || letter.trim().is_empty() || jumble.is_empty() {
+            return letter.as_str();
+        }
+        let seed = u16::try_from(turn * 131 + index).unwrap_or(u16::MAX);
+        let (picked, _) = step(scatter(seed), jumble.len());
+        jumble[picked].as_str()
+    });
+    shown.collect()
 }
