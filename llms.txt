@@ -1,0 +1,677 @@
+# Incular registry
+
+> Components and icons for Incular, a Rust GUI framework. `cargo incular add <name>` copies a component's source into an app, with what it needs.
+
+Each link is a page with the component's examples and source.
+
+## Components
+
+- [accordion](https://fabortlabs.github.io/incular-registry/components/accordion.md): A stack of titled sections, of which one or several can be open.
+- [alert](https://fabortlabs.github.io/incular-registry/components/alert.md): A message that stays in the page: a note, warning or error.
+- [alert_dialog](https://fabortlabs.github.io/incular-registry/components/alert_dialog.md): A question that must be answered before going on.
+- [aspect_ratio](https://fabortlabs.github.io/incular-registry/components/aspect_ratio.md): A box that keeps its shape as its width changes.
+- [attachment](https://fabortlabs.github.io/incular-registry/components/attachment.md): A file that goes with a message, while it uploads and after.
+- [autocomplete](https://fabortlabs.github.io/incular-registry/components/autocomplete.md): A text field that suggests ways to complete what is typed.
+- [avatar](https://fabortlabs.github.io/incular-registry/components/avatar.md): A person's picture, with their initials until there is one.
+- [badge](https://fabortlabs.github.io/incular-registry/components/badge.md): A small label for a status or count.
+- [breadcrumb](https://fabortlabs.github.io/incular-registry/components/breadcrumb.md): The path to the current page, with a link to each page above it.
+- [bubble](https://fabortlabs.github.io/incular-registry/components/bubble.md): What someone said, in a box as wide as the words.
+- [button](https://fabortlabs.github.io/incular-registry/components/button.md): Buttons in six variants and four sizes.
+- [button_group](https://fabortlabs.github.io/incular-registry/components/button_group.md): Related buttons joined in one outline.
+- [calendar](https://fabortlabs.github.io/incular-registry/components/calendar.md): A month of days to pick one date or a range from.
+- [card](https://fabortlabs.github.io/incular-registry/components/card.md): A bordered surface with an optional title, description and footer.
+- [carousel](https://fabortlabs.github.io/incular-registry/components/carousel.md): Slides shown one at a time.
+- [chart](https://fabortlabs.github.io/incular-registry/components/chart.md): Bars, lines and areas on the same axes, whose legend shows and hides them.
+- [checkbox](https://fabortlabs.github.io/incular-registry/components/checkbox.md): A checkbox with a clickable label.
+- [code_block](https://fabortlabs.github.io/incular-registry/components/code_block.md): Code in a monospace font, with an optional title and line numbers.
+- [collapsible](https://fabortlabs.github.io/incular-registry/components/collapsible.md): A heading that shows and hides the content under it.
+- [color_picker](https://fabortlabs.github.io/incular-registry/components/color_picker.md): A field that opens a colour square, a hue slider and swatches.
+- [combobox](https://fabortlabs.github.io/incular-registry/components/combobox.md): A select with a search field, for long lists of options.
+- [command](https://fabortlabs.github.io/incular-registry/components/command.md): A command palette: a search field over a list of actions.
+- [context_menu](https://fabortlabs.github.io/incular-registry/components/context_menu.md): A menu of actions for what is under the pointer.
+- [data_table](https://fabortlabs.github.io/incular-registry/components/data_table.md): A table that the user sorts, searches, pages through and selects from.
+- [date_picker](https://fabortlabs.github.io/incular-registry/components/date_picker.md): A field that opens a calendar to pick a date.
+- [dialog](https://fabortlabs.github.io/incular-registry/components/dialog.md): A window over the page that must be answered or closed first.
+- [drawer](https://fabortlabs.github.io/incular-registry/components/drawer.md): A panel that rises from the bottom of the window and can be dragged down to close.
+- [empty](https://fabortlabs.github.io/incular-registry/components/empty.md): What a page or list says while it has nothing to show, and what to do about it.
+- [field](https://fabortlabs.github.io/incular-registry/components/field.md): A form control with its label, help text and error message.
+- [file_tree](https://fabortlabs.github.io/incular-registry/components/file_tree.md): Folders and files that open in place.
+- [flow_chart](https://fabortlabs.github.io/incular-registry/components/flow_chart.md): Steps with arrows between them. The way through a step lights up when it is pointed at.
+- [form](https://fabortlabs.github.io/incular-registry/components/form.md): Fields that are checked together when the user submits them.
+- [hover_card](https://fabortlabs.github.io/incular-registry/components/hover_card.md): A card with more about a control, shown while it is hovered or focused.
+- [image_zoom](https://fabortlabs.github.io/incular-registry/components/image_zoom.md): A picture that opens large over the page.
+- [input](https://fabortlabs.github.io/incular-registry/components/input.md): A text field, single-line unless it is given more lines.
+- [input_group](https://fabortlabs.github.io/incular-registry/components/input_group.md): A text field with text, icons or buttons inside its frame.
+- [input_mask](https://fabortlabs.github.io/incular-registry/components/input_mask.md): A text field that formats what is typed, such as a date or card number.
+- [input_otp](https://fabortlabs.github.io/incular-registry/components/input_otp.md): A one-time code field that shows each digit in its own cell.
+- [item](https://fabortlabs.github.io/incular-registry/components/item.md): A row with an icon or picture, a title, a description and actions.
+- [kanban](https://fabortlabs.github.io/incular-registry/components/kanban.md): Columns of cards that the user moves between them.
+- [kbd](https://fabortlabs.github.io/incular-registry/components/kbd.md): A keyboard key or shortcut, such as `Ctrl` `K`.
+- [label](https://fabortlabs.github.io/incular-registry/components/label.md): The visible name of a form control.
+- [list](https://fabortlabs.github.io/incular-registry/components/list.md): A bulleted, numbered or custom-marked list of text.
+- [marker](https://fabortlabs.github.io/incular-registry/components/marker.md): A quiet line between messages: a date, a status or what an assistant did.
+- [menu](https://fabortlabs.github.io/incular-registry/components/menu.md): A dropdown menu of actions.
+- [menubar](https://fabortlabs.github.io/incular-registry/components/menubar.md): A row of menus across the top of an app.
+- [message](https://fabortlabs.github.io/incular-registry/components/message.md): A message in a conversation: who sent it, what it says and when.
+- [message_scroller](https://fabortlabs.github.io/incular-registry/components/message_scroller.md): A conversation that keeps to its newest message, until someone scrolls back to read.
+- [navigation_menu](https://fabortlabs.github.io/incular-registry/components/navigation_menu.md): The main links of a site, some of them in panels with descriptions.
+- [pagination](https://fabortlabs.github.io/incular-registry/components/pagination.md): Buttons for moving through numbered pages.
+- [phone_input](https://fabortlabs.github.io/incular-registry/components/phone_input.md): A phone number field with a choice of country.
+- [popover](https://fabortlabs.github.io/incular-registry/components/popover.md): A panel of any content that opens next to a button.
+- [pricing](https://fabortlabs.github.io/incular-registry/components/pricing.md): Plans side by side, paid by the month or by the year.
+- [progress](https://fabortlabs.github.io/incular-registry/components/progress.md): A bar showing how much of a task is done.
+- [questionnaire](https://fabortlabs.github.io/incular-registry/components/questionnaire.md): Questions one at a time, with choices, room for an answer of one's own, and a way back.
+- [radio_group](https://fabortlabs.github.io/incular-registry/components/radio_group.md): Radio buttons: pick exactly one of a few visible options.
+- [rating](https://fabortlabs.github.io/incular-registry/components/rating.md): A rating of one to five stars.
+- [resizable](https://fabortlabs.github.io/incular-registry/components/resizable.md): Two panes with a handle between them that shares out the space.
+- [scroll_area](https://fabortlabs.github.io/incular-registry/components/scroll_area.md): Content that scrolls inside a fixed box, with a scrollbar in the theme's colours.
+- [select](https://fabortlabs.github.io/incular-registry/components/select.md): A field that picks one of several options.
+- [separator](https://fabortlabs.github.io/incular-registry/components/separator.md): A thin line between content.
+- [sheet](https://fabortlabs.github.io/incular-registry/components/sheet.md): A panel that covers one edge of the window, for a task or details beside the page.
+- [shopping_cart](https://fabortlabs.github.io/incular-registry/components/shopping_cart.md): What someone is about to buy, with amounts to change and the sum.
+- [sidebar](https://fabortlabs.github.io/incular-registry/components/sidebar.md): Navigation at the side of an app. It folds to icons or out of sight, and covers the page in a narrow window.
+- [skeleton](https://fabortlabs.github.io/incular-registry/components/skeleton.md): A pulsing placeholder in the shape of content that is still loading.
+- [slider](https://fabortlabs.github.io/incular-registry/components/slider.md): A slider for one number or a range, by pointer and keyboard.
+- [sonner](https://fabortlabs.github.io/incular-registry/components/sonner.md): Short messages that stack in a corner and go away by themselves.
+- [sortable](https://fabortlabs.github.io/incular-registry/components/sortable.md): A list the user puts in order, by dragging or with the arrow keys.
+- [spinner](https://fabortlabs.github.io/incular-registry/components/spinner.md): A turning ring for work of unknown length.
+- [stepper](https://fabortlabs.github.io/incular-registry/components/stepper.md): The steps of a task, showing which are done and which is next.
+- [switch](https://fabortlabs.github.io/incular-registry/components/switch.md): An on/off switch.
+- [table](https://fabortlabs.github.io/incular-registry/components/table.md): Rows and columns of read-only data, with a header and a caption.
+- [tabs](https://fabortlabs.github.io/incular-registry/components/tabs.md): Tabs that switch between panels.
+- [tags](https://fabortlabs.github.io/incular-registry/components/tags.md): Removable chips, with an optional field that adds more.
+- [terminal](https://fabortlabs.github.io/incular-registry/components/terminal.md): Commands and their output in a terminal window.
+- [textarea](https://fabortlabs.github.io/incular-registry/components/textarea.md): A text field for several lines that grows with its text.
+- [theme_switcher](https://fabortlabs.github.io/incular-registry/components/theme_switcher.md): A choice between the light theme, the dark one and the system's.
+- [toggle](https://fabortlabs.github.io/incular-registry/components/toggle.md): A button that stays pressed until it is pressed again.
+- [toggle_group](https://fabortlabs.github.io/incular-registry/components/toggle_group.md): A row of toggles, of which one or several can be on.
+- [tooltip](https://fabortlabs.github.io/incular-registry/components/tooltip.md): A short hint shown while a control is hovered or focused.
+- [trace](https://fabortlabs.github.io/incular-registry/components/trace.md): The steps of a run, such as the tools an assistant called, each with what came out of it.
+- [typography](https://fabortlabs.github.io/incular-registry/components/typography.md): Headings, paragraphs, quotes and inline code in matching styles.
+- [vector](https://fabortlabs.github.io/incular-registry/components/vector.md): Drawings as code: icons and logos that stay sharp at any size. `cargo incular add icons/lucide/house` writes them, from any icon library.
+- [video_player](https://fabortlabs.github.io/incular-registry/components/video_player.md): The controls of a video, over a picture that your app draws.
+- [astryx/comment_pin](https://fabortlabs.github.io/incular-registry/components/astryx/comment_pin.md): A marker on a drawing or a page, where people comment.
+- [astryx/comments](https://fabortlabs.github.io/incular-registry/components/astryx/comments.md): What people say about something, and what happened to it, in order of time.
+- [astryx/date_range_input](https://fabortlabs.github.io/incular-registry/components/astryx/date_range_input.md): A field that opens a calendar to pick a first and a last day.
+- [astryx/line_clamp](https://fabortlabs.github.io/incular-registry/components/astryx/line_clamp.md): Long text that is cut after some lines, with a button to read the rest.
+- [astryx/list_input](https://fabortlabs.github.io/incular-registry/components/astryx/list_input.md): Rows of fields that people add, take away and put in order.
+- [astryx/log_stream](https://fabortlabs.github.io/incular-registry/components/astryx/log_stream.md): Lines of a log. It stays at the newest line until the reader scrolls up.
+- [astryx/metadata_list](https://fabortlabs.github.io/incular-registry/components/astryx/metadata_list.md): Names and their values, such as the facts about an order.
+- [astryx/ruby_text](https://fabortlabs.github.io/incular-registry/components/astryx/ruby_text.md): Text with small notes over its words: how they sound, or what they mean.
+- [astryx/time_input](https://fabortlabs.github.io/incular-registry/components/astryx/time_input.md): A field for a time of day. It reads what people type, such as `9:30`, `930` or `9:30 pm`.
+- [astryx/transfer_list](https://fabortlabs.github.io/incular-registry/components/astryx/transfer_list.md): Two lists side by side: what there is, and what was chosen from it.
+- [bklit/box_plot](https://fabortlabs.github.io/incular-registry/components/bklit/box_plot.md): Boxes that show how the values of each group are spread.
+- [bklit/brush_chart](https://fabortlabs.github.io/incular-registry/components/bklit/brush_chart.md): A long line chart with a small one under it, on which you choose the part that is shown.
+- [bklit/candlestick_chart](https://fabortlabs.github.io/incular-registry/components/bklit/candlestick_chart.md): How a price moved in each period: where it opened and closed, and how far it went.
+- [bklit/funnel_chart](https://fabortlabs.github.io/incular-registry/components/bklit/funnel_chart.md): How many are left after each stage.
+- [bklit/heatmap](https://fabortlabs.github.io/incular-registry/components/bklit/heatmap.md): A grid of cells, stronger where the value is higher.
+- [bklit/live_line_chart](https://fabortlabs.github.io/incular-registry/components/bklit/live_line_chart.md): A line that moves on as values come in.
+- [bklit/notch_gauge](https://fabortlabs.github.io/incular-registry/components/bklit/notch_gauge.md): A dial of notches that fill up to a value.
+- [bklit/profit_loss_line](https://fabortlabs.github.io/incular-registry/components/bklit/profit_loss_line.md): A line that is green over a level and red under it.
+- [bklit/sankey](https://fabortlabs.github.io/incular-registry/components/bklit/sankey.md): Flows between stages, as wide as what they carry.
+- [bklit/scatter_chart](https://fabortlabs.github.io/incular-registry/components/bklit/scatter_chart.md): Points placed by two values, to see how these go together.
+- [bklit/sparkline](https://fabortlabs.github.io/incular-registry/components/bklit/sparkline.md): A small line that shows a trend next to a number.
+- [bklit/stat_flow](https://fabortlabs.github.io/incular-registry/components/bklit/stat_flow.md): A large number over its line. Point at the line to read what the number was there.
+- [bklit/sunburst](https://fabortlabs.github.io/incular-registry/components/bklit/sunburst.md): Parts of a whole, and the parts of those, in rings around each other.
+- [bklit/treemap](https://fabortlabs.github.io/incular-registry/components/bklit/treemap.md): Rectangles whose areas show the parts of a whole.
+- [bklit/violin_chart](https://fabortlabs.github.io/incular-registry/components/bklit/violin_chart.md): Shapes as wide as many values are, for each group.
+- [bklit/waterfall_chart](https://fabortlabs.github.io/incular-registry/components/bklit/waterfall_chart.md): How a total comes about, step by step.
+- [blocks/app_shell](https://fabortlabs.github.io/incular-registry/components/blocks/app_shell.md): The frame of an app: a sidebar, a bar with the way to the page, and the page.
+- [blocks/chart_card](https://fabortlabs.github.io/incular-registry/components/blocks/chart_card.md): A chart with its title, and buttons for how far back it goes.
+- [blocks/code_form](https://fabortlabs.github.io/incular-registry/components/blocks/code_form.md): Asks for the code that the app sent someone, and sends another after a while.
+- [blocks/inbox](https://fabortlabs.github.io/incular-registry/components/blocks/inbox.md): Messages in a list that can be searched, with the open one beside it.
+- [blocks/login_form](https://fabortlabs.github.io/incular-registry/components/blocks/login_form.md): Asks for an email address and a password, or leads to another way in.
+- [blocks/settings_dialog](https://fabortlabs.github.io/incular-registry/components/blocks/settings_dialog.md): Settings in a dialog, with a list of their pages beside them.
+- [blocks/signup_form](https://fabortlabs.github.io/incular-registry/components/blocks/signup_form.md): Asks for what a new account needs: a name, an address and a password written twice.
+- [blocks/stat_cards](https://fabortlabs.github.io/incular-registry/components/blocks/stat_cards.md): Figures in cards of the same height, in as many columns as there is room for.
+- [cult/carousel_ring](https://fabortlabs.github.io/incular-registry/components/cult/carousel_ring.md): Cards on a ring that turns when it is dragged.
+- [cult/choice_poll](https://fabortlabs.github.io/incular-registry/components/cult/choice_poll.md): A question that shows how others voted once you did.
+- [cult/circuit_board](https://fabortlabs.github.io/incular-registry/components/cult/circuit_board.md): Parts of a system, joined by lines along which light runs.
+- [cult/cosmic_button](https://fabortlabs.github.io/incular-registry/components/cult/cosmic_button.md): A button with a night sky in it, and a light that runs around it.
+- [cult/cutout_card](https://fabortlabs.github.io/incular-registry/components/cult/cutout_card.md): A card with a corner cut out, in which a button sits.
+- [cult/direction_tabs](https://fabortlabs.github.io/incular-registry/components/cult/direction_tabs.md): Tabs whose panel comes in from the side of the tab that was chosen.
+- [cult/display](https://fabortlabs.github.io/incular-registry/components/cult/display.md): A computer screen on its stand.
+- [cult/dynamic_island](https://fabortlabs.github.io/incular-registry/components/cult/dynamic_island.md): A black pill that grows and shrinks around what it shows.
+- [cult/expandable_card](https://fabortlabs.github.io/incular-registry/components/cult/expandable_card.md): A card that shows more when it is pressed.
+- [cult/expandable_screen](https://fabortlabs.github.io/incular-registry/components/cult/expandable_screen.md): A button that grows until it fills the window.
+- [cult/family_button](https://fabortlabs.github.io/incular-registry/components/cult/family_button.md): A round button that unfolds into a small panel.
+- [cult/family_drawer](https://fabortlabs.github.io/incular-registry/components/cult/family_drawer.md): A drawer with several views, which grows and shrinks as you go from one to the other.
+- [cult/feature_carousel](https://fabortlabs.github.io/incular-registry/components/cult/feature_carousel.md): Steps beside a picture of the one that is shown, which go on by themselves.
+- [cult/folded_card](https://fabortlabs.github.io/incular-registry/components/cult/folded_card.md): A card with a corner folded over, which unfolds a little under the pointer.
+- [cult/gradient_heading](https://fabortlabs.github.io/incular-registry/components/cult/gradient_heading.md): Large text that is lighter towards the bottom.
+- [cult/guide_lines](https://fabortlabs.github.io/incular-registry/components/cult/guide_lines.md): Lines down a page along which a light runs now and then.
+- [cult/hold_timer](https://fabortlabs.github.io/incular-registry/components/cult/hold_timer.md): A timer that you start, hold and set back.
+- [cult/intro_disclosure](https://fabortlabs.github.io/incular-registry/components/cult/intro_disclosure.md): A dialog that shows what is new, step by step.
+- [cult/keyboard](https://fabortlabs.github.io/incular-registry/components/cult/keyboard.md): A keyboard whose keys go down with those that you press, or that can be pressed itself.
+- [cult/lightboard](https://fabortlabs.github.io/incular-registry/components/cult/lightboard.md): A board of lamps on which words run past. Draw on it to light more.
+- [cult/loading_carousel](https://fabortlabs.github.io/incular-registry/components/cult/loading_carousel.md): Pictures with tips, to read while something loads.
+- [cult/logo_carousel](https://fabortlabs.github.io/incular-registry/components/cult/logo_carousel.md): Columns of logos that change one after the other.
+- [cult/merging_bubbles](https://fabortlabs.github.io/incular-registry/components/cult/merging_bubbles.md): Drops that flow into each other as they pass.
+- [cult/metal_button](https://fabortlabs.github.io/incular-registry/components/cult/metal_button.md): A button that looks turned from metal.
+- [cult/minimal_card](https://fabortlabs.github.io/incular-registry/components/cult/minimal_card.md): A soft card with a picture, a title and a few words.
+- [cult/morph_surface](https://fabortlabs.github.io/incular-registry/components/cult/morph_surface.md): A small bar that grows into a place to write, and back when it is sent.
+- [cult/neumorph_button](https://fabortlabs.github.io/incular-registry/components/cult/neumorph_button.md): A button that stands out of the page and sinks when pressed.
+- [cult/neumorph_eyebrow](https://fabortlabs.github.io/incular-registry/components/cult/neumorph_eyebrow.md): A small raised label over a heading.
+- [cult/popover_form](https://fabortlabs.github.io/incular-registry/components/cult/popover_form.md): A button that opens a short form, and says thanks for it.
+- [cult/prompt_library](https://fabortlabs.github.io/incular-registry/components/cult/prompt_library.md): Texts to search through and copy.
+- [cult/shift_card](https://fabortlabs.github.io/incular-registry/components/cult/shift_card.md): A card whose picture makes room for more text under the pointer.
+- [cult/side_panel](https://fabortlabs.github.io/incular-registry/components/cult/side_panel.md): A button that widens into a panel beside it.
+- [cult/speech_bubble](https://fabortlabs.github.io/incular-registry/components/cult/speech_bubble.md): What someone says, with a tail towards them.
+- [cult/squiggle_arrow](https://fabortlabs.github.io/incular-registry/components/cult/squiggle_arrow.md): A hand-drawn arrow that points at something.
+- [cult/texture_button](https://fabortlabs.github.io/incular-registry/components/cult/texture_button.md): A button with a fine light edge and a shaded face.
+- [cult/texture_card](https://fabortlabs.github.io/incular-registry/components/cult/texture_card.md): A card with fine lines around it, like a pressed sheet.
+- [cult/vote_tally](https://fabortlabs.github.io/incular-registry/components/cult/vote_tally.md): Suggestions that people vote for.
+- [cult/watch](https://fabortlabs.github.io/incular-registry/components/cult/watch.md): A watch around what you give it.
+- [diceui/action_bar](https://fabortlabs.github.io/incular-registry/components/diceui/action_bar.md): Actions for what is selected, on a bar that floats over the page.
+- [diceui/angle_slider](https://fabortlabs.github.io/incular-registry/components/diceui/angle_slider.md): An angle picked on a ring.
+- [diceui/badge_overflow](https://fabortlabs.github.io/incular-registry/components/diceui/badge_overflow.md): Badges on one line, with a count of those that have no room.
+- [diceui/checkbox_group](https://fabortlabs.github.io/incular-registry/components/diceui/checkbox_group.md): Checkboxes that belong together, with one that checks them all.
+- [diceui/color_swatch](https://fabortlabs.github.io/incular-registry/components/diceui/color_swatch.md): A sample of a colour.
+- [diceui/cropper](https://fabortlabs.github.io/incular-registry/components/diceui/cropper.md): Picks a part of a picture: drag it under the frame and zoom.
+- [diceui/editable](https://fabortlabs.github.io/incular-registry/components/diceui/editable.md): Text that turns into a field when it is pressed.
+- [diceui/faceted](https://fabortlabs.github.io/incular-registry/components/diceui/faceted.md): A filter with several choices, shown as badges on its button.
+- [diceui/fps](https://fabortlabs.github.io/incular-registry/components/diceui/fps.md): How many frames a second the app draws: a tool for those who make it.
+- [diceui/gauge](https://fabortlabs.github.io/incular-registry/components/diceui/gauge.md): A dial that shows where a value lies between two ends.
+- [diceui/key_value](https://fabortlabs.github.io/incular-registry/components/diceui/key_value.md): Pairs of names and values, such as variables or headers.
+- [diceui/masonry](https://fabortlabs.github.io/incular-registry/components/diceui/masonry.md): Columns of things with different heights, without gaps.
+- [diceui/mention](https://fabortlabs.github.io/incular-registry/components/diceui/mention.md): A field in which `@` offers people to mention.
+- [diceui/query_builder](https://fabortlabs.github.io/incular-registry/components/diceui/query_builder.md): Conditions in groups, joined by "and" or "or", such as for a search.
+- [diceui/relative_time_card](https://fabortlabs.github.io/incular-registry/components/diceui/relative_time_card.md): How long ago something was, with the exact time when the pointer rests on it.
+- [diceui/responsive_dialog](https://fabortlabs.github.io/incular-registry/components/diceui/responsive_dialog.md): A dialog that is a drawer in a narrow window.
+- [diceui/scroll_spy](https://fabortlabs.github.io/incular-registry/components/diceui/scroll_spy.md): A page in sections beside links that follow it.
+- [diceui/scroller](https://fabortlabs.github.io/incular-registry/components/diceui/scroller.md): Content that fades out where there is more of it to scroll to.
+- [diceui/segmented_input](https://fabortlabs.github.io/incular-registry/components/diceui/segmented_input.md): Fields joined to one, such as the parts of a colour or an address.
+- [diceui/selection_toolbar](https://fabortlabs.github.io/incular-registry/components/diceui/selection_toolbar.md): Actions that appear over text when it is selected.
+- [diceui/shortcut_recorder](https://fabortlabs.github.io/incular-registry/components/diceui/shortcut_recorder.md): A field that takes the shortcut you press.
+- [diceui/shortcuts_dialog](https://fabortlabs.github.io/incular-registry/components/diceui/shortcuts_dialog.md): All shortcuts of an app, in a dialog with a search field.
+- [diceui/speed_dial](https://fabortlabs.github.io/incular-registry/components/diceui/speed_dial.md): A round button that brings out more buttons.
+- [diceui/stack](https://fabortlabs.github.io/incular-registry/components/diceui/stack.md): Things on a pile that spreads out when the pointer comes.
+- [diceui/stat](https://fabortlabs.github.io/incular-registry/components/diceui/stat.md): One figure with its name, its trend and a note.
+- [diceui/timeline](https://fabortlabs.github.io/incular-registry/components/diceui/timeline.md): Events down a line, with those that are done marked.
+- [diceui/tour](https://fabortlabs.github.io/incular-registry/components/diceui/tour.md): Shows people around: one part of the page after the other is lit, with a few words beside it.
+- [eightbit/accordion](https://fabortlabs.github.io/incular-registry/components/eightbit/accordion.md): Blocky sections that fold open.
+- [eightbit/audio_settings](https://fabortlabs.github.io/incular-registry/components/eightbit/audio_settings.md): How loud a game is, sound by sound.
+- [eightbit/badge](https://fabortlabs.github.io/incular-registry/components/eightbit/badge.md): A blocky label for a level, a rank or a count.
+- [eightbit/button](https://fabortlabs.github.io/incular-registry/components/eightbit/button.md): A chunky button that sinks when pressed.
+- [eightbit/card](https://fabortlabs.github.io/incular-registry/components/eightbit/card.md): A blocky panel with an optional title and description.
+- [eightbit/chapter_intro](https://fabortlabs.github.io/incular-registry/components/eightbit/chapter_intro.md): The start of a chapter: its number, its name, and its story letter by letter.
+- [eightbit/character_sheet](https://fabortlabs.github.io/incular-registry/components/eightbit/character_sheet.md): Who a player is: portrait, level, bars and abilities.
+- [eightbit/checkbox](https://fabortlabs.github.io/incular-registry/components/eightbit/checkbox.md): A blocky checkbox with its label.
+- [eightbit/dialog](https://fabortlabs.github.io/incular-registry/components/eightbit/dialog.md): A blocky window over the page.
+- [eightbit/dialogue](https://fabortlabs.github.io/incular-registry/components/eightbit/dialogue.md): What a character says, next to their portrait.
+- [eightbit/difficulty_select](https://fabortlabs.github.io/incular-registry/components/eightbit/difficulty_select.md): A game menu: pick one line with the arrow keys or the mouse.
+- [eightbit/end_screen](https://fabortlabs.github.io/incular-registry/components/eightbit/end_screen.md): What is shown when a game is over, or won.
+- [eightbit/friend_list](https://fabortlabs.github.io/incular-registry/components/eightbit/friend_list.md): Friends, and whether they can play.
+- [eightbit/game_menu](https://fabortlabs.github.io/incular-registry/components/eightbit/game_menu.md): The menu of a game: a title and lines to choose from.
+- [eightbit/hud_bar](https://fabortlabs.github.io/incular-registry/components/eightbit/hud_bar.md): Health, mana and experience, in segments or as a smooth bar.
+- [eightbit/input](https://fabortlabs.github.io/incular-registry/components/eightbit/input.md): A blocky text field.
+- [eightbit/inventory](https://fabortlabs.github.io/incular-registry/components/eightbit/inventory.md): What a player carries, in a grid of slots.
+- [eightbit/leaderboard](https://fabortlabs.github.io/incular-registry/components/eightbit/leaderboard.md): The best players and their scores.
+- [eightbit/loading_screen](https://fabortlabs.github.io/incular-registry/components/eightbit/loading_screen.md): What is shown while a level loads: how far it is, and hints to read.
+- [eightbit/progress](https://fabortlabs.github.io/incular-registry/components/eightbit/progress.md): A blocky bar that fills up.
+- [eightbit/quest_log](https://fabortlabs.github.io/incular-registry/components/eightbit/quest_log.md): A list of quests and how far each one is.
+- [eightbit/save_slots](https://fabortlabs.github.io/incular-registry/components/eightbit/save_slots.md): Where games are saved.
+- [eightbit/select](https://fabortlabs.github.io/incular-registry/components/eightbit/select.md): A blocky field that picks one of several options.
+- [eightbit/slider](https://fabortlabs.github.io/incular-registry/components/eightbit/slider.md): A blocky slider.
+- [eightbit/switch](https://fabortlabs.github.io/incular-registry/components/eightbit/switch.md): A blocky switch with its label.
+- [eightbit/tabs](https://fabortlabs.github.io/incular-registry/components/eightbit/tabs.md): Blocky tabs.
+- [eldoraui/animated_badge](https://fabortlabs.github.io/incular-registry/components/eldoraui/animated_badge.md): A badge with a light that runs around its edge.
+- [eldoraui/flip_card](https://fabortlabs.github.io/incular-registry/components/eldoraui/flip_card.md): A card that turns around when it is pressed.
+- [eldoraui/hacker_background](https://fabortlabs.github.io/incular-registry/components/eldoraui/hacker_background.md): Columns of signs that rain down a dark screen.
+- [eldoraui/holographic_card](https://fabortlabs.github.io/incular-registry/components/eldoraui/holographic_card.md): A trading card that tips and shines in all colours under the pointer.
+- [eldoraui/laptop](https://fabortlabs.github.io/incular-registry/components/eldoraui/laptop.md): The frame of a laptop around a picture of your app.
+- [eldoraui/live_button](https://fabortlabs.github.io/incular-registry/components/eldoraui/live_button.md): A button with a dot that says something is live.
+- [eldoraui/logo_timeline](https://fabortlabs.github.io/incular-registry/components/eldoraui/logo_timeline.md): Names that travel along dashed rows, each at its own pace.
+- [eldoraui/phone](https://fabortlabs.github.io/incular-registry/components/eldoraui/phone.md): The frame of a phone around a picture of your app.
+- [eldoraui/photon_beam](https://fabortlabs.github.io/incular-registry/components/eldoraui/photon_beam.md): Signals that run along lines which come together in a bundle.
+- [eldoraui/review_thread](https://fabortlabs.github.io/incular-registry/components/eldoraui/review_thread.md): Comments on a line of code, with a reply and a way to settle them.
+- [eldoraui/scale_letter_text](https://fabortlabs.github.io/incular-registry/components/eldoraui/scale_letter_text.md): Text whose letters grow under the pointer.
+- [eldoraui/separate_away_text](https://fabortlabs.github.io/incular-registry/components/eldoraui/separate_away_text.md): Two lines that appear as one and then draw apart.
+- [eldoraui/tablet](https://fabortlabs.github.io/incular-registry/components/eldoraui/tablet.md): A tablet that shows something on its screen.
+- [eldoraui/testimonial_slider](https://fabortlabs.github.io/incular-registry/components/eldoraui/testimonial_slider.md): What people said, one after the other, with all their faces below.
+- [eldoraui/wavy_text](https://fabortlabs.github.io/incular-registry/components/eldoraui/wavy_text.md): Text whose letters rise and sink like a wave.
+- [elevenlabs/bar_visualizer](https://fabortlabs.github.io/incular-registry/components/elevenlabs/bar_visualizer.md): Bars that show what a voice agent is doing.
+- [elevenlabs/conversation_bar](https://fabortlabs.github.io/incular-registry/components/elevenlabs/conversation_bar.md): What a call with an agent needs: its sound, mute, a place to type, and the button that starts and ends it.
+- [elevenlabs/matrix](https://fabortlabs.github.io/incular-registry/components/elevenlabs/matrix.md): A board of round lights: numbers, small animations and levels.
+- [elevenlabs/message](https://fabortlabs.github.io/incular-registry/components/elevenlabs/message.md): One message in a chat, on the side of whoever sent it.
+- [elevenlabs/mic_selector](https://fabortlabs.github.io/incular-registry/components/elevenlabs/mic_selector.md): Picks the microphone to listen with, and mutes it.
+- [elevenlabs/orb](https://fabortlabs.github.io/incular-registry/components/elevenlabs/orb.md): A glowing ball that stirs with an agent's voice.
+- [elevenlabs/pong](https://fabortlabs.github.io/incular-registry/components/elevenlabs/pong.md): The game of Pong on a board of lights.
+- [elevenlabs/speech_input](https://fabortlabs.github.io/incular-registry/components/elevenlabs/speech_input.md): A button that listens and shows the words as they are heard.
+- [elevenlabs/voice_button](https://fabortlabs.github.io/incular-registry/components/elevenlabs/voice_button.md): A button to talk to an app, which shows what became of it.
+- [elevenlabs/voice_picker](https://fabortlabs.github.io/incular-registry/components/elevenlabs/voice_picker.md): Picks a voice by listening to it first.
+- [elevenlabs/waveform](https://fabortlabs.github.io/incular-registry/components/elevenlabs/waveform.md): The shape of a sound, with the part already played marked.
+- [evilcharts/area_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/area_chart.md): Lines over a wash of colour, for how much there is over time.
+- [evilcharts/bar_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/bar_chart.md): Bars to compare values, side by side or stacked.
+- [evilcharts/line_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/line_chart.md): Lines that show how values change.
+- [evilcharts/pie_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/pie_chart.md): The parts of a whole, as slices of a ring.
+- [evilcharts/radar_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/radar_chart.md): Several qualities of a few things, as shapes on a web.
+- [evilcharts/radial_chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/radial_chart.md): Bars bent into rings, for a few shares side by side.
+- [fancy/box_carousel](https://fabortlabs.github.io/incular-registry/components/fancy/box_carousel.md): A box that turns to show its next side.
+- [fancy/breathing_text](https://fabortlabs.github.io/incular-registry/components/fancy/breathing_text.md): Text whose letters grow bold and thin again, one after the other.
+- [fancy/drag_elements](https://fabortlabs.github.io/incular-registry/components/fancy/drag_elements.md): Things on a table that can be moved about.
+- [fancy/elastic_line](https://fabortlabs.github.io/incular-registry/components/fancy/elastic_line.md): A dividing line that the pointer can pluck like a string.
+- [fancy/float](https://fabortlabs.github.io/incular-registry/components/fancy/float.md): Something that hovers in place, never quite still.
+- [fancy/gravity](https://fabortlabs.github.io/incular-registry/components/fancy/gravity.md): Things that fall into a box, pile up, and can be thrown.
+- [fancy/image_trail](https://fabortlabs.github.io/incular-registry/components/fancy/image_trail.md): Pictures that appear along the way of the pointer.
+- [fancy/letter_3d_swap](https://fabortlabs.github.io/incular-registry/components/fancy/letter_3d_swap.md): Text whose letters turn over like cubes when the pointer comes.
+- [fancy/letter_swap](https://fabortlabs.github.io/incular-registry/components/fancy/letter_swap.md): Text whose letters roll over one by one under the pointer.
+- [fancy/marquee_along_path](https://fabortlabs.github.io/incular-registry/components/fancy/marquee_along_path.md): Things that travel along a path one after the other, round and round.
+- [fancy/media_between_text](https://fabortlabs.github.io/incular-registry/components/fancy/media_between_text.md): A line of text that opens to show a picture between its words.
+- [fancy/parallax_floating](https://fabortlabs.github.io/incular-registry/components/fancy/parallax_floating.md): Things at different depths that shift as the pointer moves.
+- [fancy/pixel_trail](https://fabortlabs.github.io/incular-registry/components/fancy/pixel_trail.md): Squares that light up under the pointer and fade out behind it.
+- [fancy/scramble_hover](https://fabortlabs.github.io/incular-registry/components/fancy/scramble_hover.md): Text that turns into a jumble under the pointer and settles again.
+- [fancy/screensaver](https://fabortlabs.github.io/incular-registry/components/fancy/screensaver.md): Something that drifts about and bounces off the edges.
+- [fancy/stacking_cards](https://fabortlabs.github.io/incular-registry/components/fancy/stacking_cards.md): Cards that pile up as you scroll, each sliding over the one before.
+- [fancy/text_along_path](https://fabortlabs.github.io/incular-registry/components/fancy/text_along_path.md): Text that runs along a line of any shape.
+- [fancy/text_highlighter](https://fabortlabs.github.io/incular-registry/components/fancy/text_highlighter.md): Text with a marker drawn behind it, at once or under the pointer.
+- [fancy/text_rotate](https://fabortlabs.github.io/incular-registry/components/fancy/text_rotate.md): Texts that take turns, letter by letter.
+- [fancy/underline](https://fabortlabs.github.io/incular-registry/components/fancy/underline.md): A text link whose underline moves under the pointer, in four ways.
+- [fancy/vertical_cut_reveal](https://fabortlabs.github.io/incular-registry/components/fancy/vertical_cut_reveal.md): Text that rises into view from behind a straight edge, piece by piece.
+- [fluid/carousel_dots](https://fabortlabs.github.io/incular-registry/components/fluid/carousel_dots.md): Dots for a carousel; the current one is long, and can show how much of its time is over.
+- [fluid/confirmation](https://fabortlabs.github.io/incular-registry/components/fluid/confirmation.md): A question before something runs, which gives way to its answer.
+- [fluid/copy_field](https://fabortlabs.github.io/incular-registry/components/fluid/copy_field.md): A value, such as a link, that is copied with one press.
+- [fluid/file_thumbnail](https://fabortlabs.github.io/incular-registry/components/fluid/file_thumbnail.md): A small square that stands for a file: its picture, or its kind.
+- [fluid/table_of_contents](https://fabortlabs.github.io/incular-registry/components/fluid/table_of_contents.md): The headings of a page as short bars that open into a list.
+- [fluid/thinking_indicator](https://fabortlabs.github.io/incular-registry/components/fluid/thinking_indicator.md): A ring that turns into an endless loop and back, beside words that change.
+- [fluid/toolbar](https://fabortlabs.github.io/incular-registry/components/fluid/toolbar.md): Buttons and switches in a row with one Tab stop and a light that glides between them.
+- [kibo/announcement](https://fabortlabs.github.io/incular-registry/components/kibo/announcement.md): A pill that announces something new, with a tag in front.
+- [kibo/banner](https://fabortlabs.github.io/incular-registry/components/kibo/banner.md): A strip across the top of a window with news and an action.
+- [kibo/choicebox](https://fabortlabs.github.io/incular-registry/components/kibo/choicebox.md): Radio buttons as cards, each with a title and a description.
+- [kibo/comparison](https://fabortlabs.github.io/incular-registry/components/kibo/comparison.md): Two versions of a picture with a divider to drag between them.
+- [kibo/contribution_graph](https://fabortlabs.github.io/incular-registry/components/kibo/contribution_graph.md): A calendar of squares, darker on days with more activity.
+- [kibo/credit_card](https://fabortlabs.github.io/incular-registry/components/kibo/credit_card.md): A payment card that turns over when pressed.
+- [kibo/deck](https://fabortlabs.github.io/incular-registry/components/kibo/deck.md): Cards on a pile, which are thrown to one side or the other.
+- [kibo/dialog_stack](https://fabortlabs.github.io/incular-registry/components/kibo/dialog_stack.md): Dialogs that open one over the other, such as the steps of a wizard.
+- [kibo/glimpse](https://fabortlabs.github.io/incular-registry/components/kibo/glimpse.md): A link that shows a picture of its page while it is hovered.
+- [kibo/grouped_list](https://fabortlabs.github.io/incular-registry/components/kibo/grouped_list.md): Items in groups by status, which can be moved from one to another.
+- [kibo/live_cursors](https://fabortlabs.github.io/incular-registry/components/kibo/live_cursors.md): The pointers of other people who work on the same page.
+- [kibo/mini_calendar](https://fabortlabs.github.io/incular-registry/components/kibo/mini_calendar.md): A few days in a row to pick one from.
+- [kibo/pill](https://fabortlabs.github.io/incular-registry/components/kibo/pill.md): A rounded label that can carry a state, a change and a button.
+- [kibo/qr_code](https://fabortlabs.github.io/incular-registry/components/kibo/qr_code.md): A QR code, drawn on the spot from any text.
+- [kibo/reel](https://fabortlabs.github.io/incular-registry/components/kibo/reel.md): Pictures that follow each other by themselves, with bars that say how far they are.
+- [kibo/relative_time](https://fabortlabs.github.io/incular-registry/components/kibo/relative_time.md): What time it is in several places.
+- [kibo/snippet](https://fabortlabs.github.io/incular-registry/components/kibo/snippet.md): A command to copy, with a tab for each way to run it.
+- [kibo/status](https://fabortlabs.github.io/incular-registry/components/kibo/status.md): Whether a service is up, with a dot that pings.
+- [kibo/stories](https://fabortlabs.github.io/incular-registry/components/kibo/stories.md): Stories of people in a row, which open to be watched one by one.
+- [kibo/ticker](https://fabortlabs.github.io/incular-registry/components/kibo/ticker.md): A share price with its change.
+- [kokonutui/activity_terrain](https://fabortlabs.github.io/incular-registry/components/kokonutui/activity_terrain.md): The activity of a year as a landscape of columns that can be turned.
+- [kokonutui/agent_lanes](https://fabortlabs.github.io/incular-registry/components/kokonutui/agent_lanes.md): What several agents did at the same time, each in a lane.
+- [kokonutui/aligned_translation](https://fabortlabs.github.io/incular-registry/components/kokonutui/aligned_translation.md): A sentence and its translation, with the parts that mean the same.
+- [kokonutui/amount_pad](https://fabortlabs.github.io/incular-registry/components/kokonutui/amount_pad.md): A keypad for an amount of money, for the mouse and the keyboard.
+- [kokonutui/attract_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/attract_button.md): A button in a field of iron filings that turn to the pointer.
+- [kokonutui/background_paths](https://fabortlabs.github.io/incular-registry/components/kokonutui/background_paths.md): Many fine lines side by side that sweep across, with light running along.
+- [kokonutui/balloon_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/balloon_text.md): Letters on balloons that sway on their strings, and can be popped.
+- [kokonutui/bell_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/bell_button.md): A button to follow something, whose bell rings.
+- [kokonutui/boarding_pass](https://fabortlabs.github.io/incular-registry/components/kokonutui/boarding_pass.md): A boarding pass, with the changes since it was issued picked out.
+- [kokonutui/branches](https://fabortlabs.github.io/incular-registry/components/kokonutui/branches.md): Steps between the versions of an answer: "2 of 3".
+- [kokonutui/break_glass_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/break_glass_button.md): A button behind glass, for what is only pressed in an emergency.
+- [kokonutui/card_field](https://fabortlabs.github.io/incular-registry/components/kokonutui/card_field.md): Asks for a payment card, and checks it while it is typed.
+- [kokonutui/cart_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/cart_button.md): Adds to the cart, and turns into a stepper once something is in it.
+- [kokonutui/caustics_background](https://fabortlabs.github.io/incular-registry/components/kokonutui/caustics_background.md): Light on the floor of a pool, which moves with the water.
+- [kokonutui/checkpoint](https://fabortlabs.github.io/incular-registry/components/kokonutui/checkpoint.md): A line in a chat that everything after it can be taken back to.
+- [kokonutui/clip_trimmer](https://fabortlabs.github.io/incular-registry/components/kokonutui/clip_trimmer.md): Cuts a clip: the part between two handles is kept.
+- [kokonutui/code_run](https://fabortlabs.github.io/incular-registry/components/kokonutui/code_run.md): Code that an assistant wrote, with what it printed when it ran.
+- [kokonutui/connect_app](https://fabortlabs.github.io/incular-registry/components/kokonutui/connect_app.md): Asks to connect another app, with what may be done there.
+- [kokonutui/contact_sheet](https://fabortlabs.github.io/incular-registry/components/kokonutui/contact_sheet.md): Strips of film to choose the best frames from, with a red pencil.
+- [kokonutui/context_meter](https://fabortlabs.github.io/incular-registry/components/kokonutui/context_meter.md): How full an assistant's context window is, and with what.
+- [kokonutui/cradle_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/cradle_text.md): Letters on strings, whose ends swing and knock each other away.
+- [kokonutui/currency_transfer](https://fabortlabs.github.io/incular-registry/components/kokonutui/currency_transfer.md): Money sent in one currency and received in another, with how far it is.
+- [kokonutui/dot_field](https://fabortlabs.github.io/incular-registry/components/kokonutui/dot_field.md): A field of dots that make way for the pointer.
+- [kokonutui/extruded_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/extruded_text.md): Solid letters, whose sides turn away from the pointer.
+- [kokonutui/flow_field](https://fabortlabs.github.io/incular-registry/components/kokonutui/flow_field.md): Lines that follow a slow current.
+- [kokonutui/focal_point_picker](https://fabortlabs.github.io/incular-registry/components/kokonutui/focal_point_picker.md): Chooses the point of a picture that stays in view when it is cropped.
+- [kokonutui/glitch_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/glitch_text.md): Text that breaks up now and then, like a bad signal.
+- [kokonutui/halftone_background](https://fabortlabs.github.io/incular-registry/components/kokonutui/halftone_background.md): A soft light printed in dots, that wanders about.
+- [kokonutui/handoff](https://fabortlabs.github.io/incular-registry/components/kokonutui/handoff.md): Hands a chat over to a person: a place in the line, and then who joined.
+- [kokonutui/hold_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/hold_button.md): A button that must be held down before it acts.
+- [kokonutui/ink_background](https://fabortlabs.github.io/incular-registry/components/kokonutui/ink_background.md): Drops of ink that push each other aside on water, as when paper is marbled.
+- [kokonutui/inline_edit](https://fabortlabs.github.io/incular-registry/components/kokonutui/inline_edit.md): Changes to a text, each to be kept or taken back where it stands.
+- [kokonutui/lenticular_card](https://fabortlabs.github.io/incular-registry/components/kokonutui/lenticular_card.md): A card of several pictures under ribs: which one shows depends on where it is looked at from.
+- [kokonutui/liquid_gauge](https://fabortlabs.github.io/incular-registry/components/kokonutui/liquid_gauge.md): A glass that shows how full something is, and can be filled by hand.
+- [kokonutui/location_picker](https://fabortlabs.github.io/incular-registry/components/kokonutui/location_picker.md): Picks a place: the map moves under a pin that stays in the middle, and comes to rest at the nearest street.
+- [kokonutui/marking_menu](https://fabortlabs.github.io/incular-registry/components/kokonutui/marking_menu.md): A round menu that opens where you press and takes the way you move.
+- [kokonutui/memory](https://fabortlabs.github.io/incular-registry/components/kokonutui/memory.md): What an assistant remembers about someone, who can change and forget it.
+- [kokonutui/message_queue](https://fabortlabs.github.io/incular-registry/components/kokonutui/message_queue.md): Messages that wait until an agent is done with the one before.
+- [kokonutui/metric_card](https://fabortlabs.github.io/incular-registry/components/kokonutui/metric_card.md): A number with its change, and the days behind it.
+- [kokonutui/model_selector](https://fabortlabs.github.io/incular-registry/components/kokonutui/model_selector.md): Chooses a model, and how hard it thinks.
+- [kokonutui/morphic_navbar](https://fabortlabs.github.io/incular-registry/components/kokonutui/morphic_navbar.md): Links in a bar that comes apart at the current one.
+- [kokonutui/notification_stack](https://fabortlabs.github.io/incular-registry/components/kokonutui/notification_stack.md): Messages in a pile that spreads out under the pointer.
+- [kokonutui/order_status](https://fabortlabs.github.io/incular-registry/components/kokonutui/order_status.md): A delivery on its way: a courier moves along a map to the door.
+- [kokonutui/page_flip](https://fabortlabs.github.io/incular-registry/components/kokonutui/page_flip.md): A book whose pages turn over.
+- [kokonutui/particle_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/particle_button.md): A button that throws sparks when it is pressed.
+- [kokonutui/patch_cable](https://fabortlabs.github.io/incular-registry/components/kokonutui/patch_cable.md): Sockets that are wired up with cables, like an old switchboard.
+- [kokonutui/photo_straighten](https://fabortlabs.github.io/incular-registry/components/kokonutui/photo_straighten.md): Turns a crooked photo until it is level, under a grid.
+- [kokonutui/plucked_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/plucked_text.md): Words on a string that can be plucked.
+- [kokonutui/pull_cord](https://fabortlabs.github.io/incular-registry/components/kokonutui/pull_cord.md): A lamp with a cord to switch it.
+- [kokonutui/receipt_printer](https://fabortlabs.github.io/incular-registry/components/kokonutui/receipt_printer.md): A till that prints a receipt, which can be torn off.
+- [kokonutui/redacted](https://fabortlabs.github.io/incular-registry/components/kokonutui/redacted.md): Text where private parts are covered, each until it is pressed.
+- [kokonutui/save_status](https://fabortlabs.github.io/incular-registry/components/kokonutui/save_status.md): A small pill that says whether the user's work is saved.
+- [kokonutui/scroll_index](https://fabortlabs.github.io/incular-registry/components/kokonutui/scroll_index.md): Ticks beside a long text, one for each heading, which swell near the pointer and lead to their headings.
+- [kokonutui/seat_map](https://fabortlabs.github.io/incular-registry/components/kokonutui/seat_map.md): The seats of a cabin or a hall, to choose some from.
+- [kokonutui/signature_pad](https://fabortlabs.github.io/incular-registry/components/kokonutui/signature_pad.md): A place to sign with a pen, a finger or the pointer.
+- [kokonutui/slide_to_confirm](https://fabortlabs.github.io/incular-registry/components/kokonutui/slide_to_confirm.md): A knob to push all the way across before something happens.
+- [kokonutui/slot_picker](https://fabortlabs.github.io/incular-registry/components/kokonutui/slot_picker.md): Books a time: a day, a length, and one of the free times.
+- [kokonutui/spending_ring](https://fabortlabs.github.io/incular-registry/components/kokonutui/spending_ring.md): Where the money went: a ring whose parts are also a list.
+- [kokonutui/split_flap_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/split_flap_text.md): Text on a board of flaps, as in old railway stations.
+- [kokonutui/spoiler_text](https://fabortlabs.github.io/incular-registry/components/kokonutui/spoiler_text.md): Words hidden under a shimmer until they are pressed.
+- [kokonutui/stack_trace](https://fabortlabs.github.io/incular-registry/components/kokonutui/stack_trace.md): An error with the way that led to it, down to the line of code.
+- [kokonutui/status_island](https://fabortlabs.github.io/incular-registry/components/kokonutui/status_island.md): A pill that tells how the tasks in the background go, and opens to list them.
+- [kokonutui/stay_picker](https://fabortlabs.github.io/incular-registry/components/kokonutui/stay_picker.md): Chooses the nights of a stay, and says what they cost.
+- [kokonutui/synced_transcript](https://fabortlabs.github.io/incular-registry/components/kokonutui/synced_transcript.md): A transcript that follows a recording, word by word.
+- [kokonutui/team_selector](https://fabortlabs.github.io/incular-registry/components/kokonutui/team_selector.md): Picks how many seats a team has, with a face for each.
+- [kokonutui/tear_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/tear_button.md): A ticket whose stub is torn off to confirm.
+- [kokonutui/test_results](https://fabortlabs.github.io/incular-registry/components/kokonutui/test_results.md): The results of a test run, by suite, with what failed first.
+- [kokonutui/timezone_planner](https://fabortlabs.github.io/incular-registry/components/kokonutui/timezone_planner.md): Finds a time to meet for people around the world.
+- [kokonutui/tip_selector](https://fabortlabs.github.io/incular-registry/components/kokonutui/tip_selector.md): How much to give on top of a bill, as a share or by hand.
+- [kokonutui/todo](https://fabortlabs.github.io/incular-registry/components/kokonutui/todo.md): What an assistant has planned, with the task it is on.
+- [kokonutui/token_alternatives](https://fabortlabs.github.io/incular-registry/components/kokonutui/token_alternatives.md): An answer whose uncertain words show what else they could have been.
+- [kokonutui/tool_approval](https://fabortlabs.github.io/incular-registry/components/kokonutui/tool_approval.md): Asks whether an assistant may use a tool.
+- [kokonutui/tool_calls](https://fabortlabs.github.io/incular-registry/components/kokonutui/tool_calls.md): The tools that an assistant used for an answer, folded into one line.
+- [kokonutui/topo_background](https://fabortlabs.github.io/incular-registry/components/kokonutui/topo_background.md): The contour lines of a map whose hills move slowly.
+- [kokonutui/undo_button](https://fabortlabs.github.io/incular-registry/components/kokonutui/undo_button.md): A button that leaves a few seconds to take the action back.
+- [kokonutui/uptime_card](https://fabortlabs.github.io/incular-registry/components/kokonutui/uptime_card.md): How services have done lately, one bar for each day.
+- [kokonutui/vision](https://fabortlabs.github.io/incular-registry/components/kokonutui/vision.md): A photo with outlines around what was found in it.
+- [magicui/android](https://fabortlabs.github.io/incular-registry/components/magicui/android.md): The frame of an Android phone around a picture of your app.
+- [magicui/animated_beam](https://fabortlabs.github.io/incular-registry/components/magicui/animated_beam.md): Things joined by lines, with light that travels from one to the other.
+- [magicui/animated_gradient_text](https://fabortlabs.github.io/incular-registry/components/magicui/animated_gradient_text.md): Text whose colours flow from one end to the other.
+- [magicui/animated_list](https://fabortlabs.github.io/incular-registry/components/magicui/animated_list.md): A list that new things drop into from above, one after the other.
+- [magicui/avatar_circles](https://fabortlabs.github.io/incular-registry/components/magicui/avatar_circles.md): Overlapping portraits, with a count of the people not shown.
+- [magicui/backlight](https://fabortlabs.github.io/incular-registry/components/magicui/backlight.md): A glow in the colours of a picture, on the wall behind it.
+- [magicui/bento_grid](https://fabortlabs.github.io/incular-registry/components/magicui/bento_grid.md): Cards of different widths in a grid, each with a scene behind its text.
+- [magicui/blur_fade](https://fabortlabs.github.io/incular-registry/components/magicui/blur_fade.md): Content that comes into focus when it is first shown.
+- [magicui/border_beam](https://fabortlabs.github.io/incular-registry/components/magicui/border_beam.md): A beam of light that travels around the border of its child.
+- [magicui/circular_progress](https://fabortlabs.github.io/incular-registry/components/magicui/circular_progress.md): A ring that fills to a percentage, with the number inside.
+- [magicui/comic_text](https://fabortlabs.github.io/incular-registry/components/magicui/comic_text.md): A shout from a comic: outlined letters filled with dots.
+- [magicui/confetti](https://fabortlabs.github.io/incular-registry/components/magicui/confetti.md): Paper that rains down when there is something to celebrate.
+- [magicui/cool_mode](https://fabortlabs.github.io/incular-registry/components/magicui/cool_mode.md): Things that fly out from under the pointer when it presses.
+- [magicui/dia_text_reveal](https://fabortlabs.github.io/incular-registry/components/magicui/dia_text_reveal.md): Text that a band of colours uncovers.
+- [magicui/dither](https://fabortlabs.github.io/incular-registry/components/magicui/dither.md): Moving patterns drawn in dots, as on a screen with two colours.
+- [magicui/dot_pattern](https://fabortlabs.github.io/incular-registry/components/magicui/dot_pattern.md): A grid of dots for a background, which can glow.
+- [magicui/dotted_map](https://fabortlabs.github.io/incular-registry/components/magicui/dotted_map.md): A map of the world in dots, with places on it.
+- [magicui/flickering_grid](https://fabortlabs.github.io/incular-registry/components/magicui/flickering_grid.md): A grid of small squares that flicker.
+- [magicui/floating_particles](https://fabortlabs.github.io/incular-registry/components/magicui/floating_particles.md): A cloud of specks in space that turns and rises.
+- [magicui/glare_hover](https://fabortlabs.github.io/incular-registry/components/magicui/glare_hover.md): A streak of light that crosses its child when the pointer comes over it.
+- [magicui/globe](https://fabortlabs.github.io/incular-registry/components/magicui/globe.md): A globe in dots that turns by itself, or with the pointer.
+- [magicui/glyph_matrix](https://fabortlabs.github.io/incular-registry/components/magicui/glyph_matrix.md): A field of characters that change, here and there.
+- [magicui/grid_pattern](https://fabortlabs.github.io/incular-registry/components/magicui/grid_pattern.md): A grid for a background, whose cells can light up.
+- [magicui/hero_video](https://fabortlabs.github.io/incular-registry/components/magicui/hero_video.md): A picture of a video that opens the video over the page.
+- [magicui/hexagon_pattern](https://fabortlabs.github.io/incular-registry/components/magicui/hexagon_pattern.md): Hexagons for a background.
+- [magicui/highlighter](https://fabortlabs.github.io/incular-registry/components/magicui/highlighter.md): Marks on text as if drawn by hand: circles, underlines, boxes and more.
+- [magicui/hover_button](https://fabortlabs.github.io/incular-registry/components/magicui/hover_button.md): A button whose dot grows to fill it when the pointer comes.
+- [magicui/icon_cloud](https://fabortlabs.github.io/incular-registry/components/magicui/icon_cloud.md): Icons on a ball that turns by itself, or with the pointer.
+- [magicui/kinetic_text](https://fabortlabs.github.io/incular-registry/components/magicui/kinetic_text.md): Letters that get heavier near the pointer.
+- [magicui/lens](https://fabortlabs.github.io/incular-registry/components/magicui/lens.md): A magnifying glass that follows the pointer over a picture.
+- [magicui/light_rays](https://fabortlabs.github.io/incular-registry/components/magicui/light_rays.md): Rays of light that fall from above.
+- [magicui/line_shadow_text](https://fabortlabs.github.io/incular-registry/components/magicui/line_shadow_text.md): Text with a shadow of slanted lines that keep moving.
+- [magicui/magic_card](https://fabortlabs.github.io/incular-registry/components/magicui/magic_card.md): A card whose border and surface light up around the pointer.
+- [magicui/marquee](https://fabortlabs.github.io/incular-registry/components/magicui/marquee.md): Content that scrolls past in an endless band.
+- [magicui/meteors](https://fabortlabs.github.io/incular-registry/components/magicui/meteors.md): Meteors that streak across a background.
+- [magicui/morphing_text](https://fabortlabs.github.io/incular-registry/components/magicui/morphing_text.md): Words that melt into each other.
+- [magicui/neon_card](https://fabortlabs.github.io/incular-registry/components/magicui/neon_card.md): A card in a tube of neon light.
+- [magicui/noise_texture](https://fabortlabs.github.io/incular-registry/components/magicui/noise_texture.md): Fine grain, like that of film or paper.
+- [magicui/number_ticker](https://fabortlabs.github.io/incular-registry/components/magicui/number_ticker.md): A number that counts to its value.
+- [magicui/orbiting_circles](https://fabortlabs.github.io/incular-registry/components/magicui/orbiting_circles.md): Children that circle a centre, each upright.
+- [magicui/particles](https://fabortlabs.github.io/incular-registry/components/magicui/particles.md): Specks that drift, and lean towards the pointer.
+- [magicui/picture_text](https://fabortlabs.github.io/incular-registry/components/magicui/picture_text.md): Text cut out of a picture, or anything else that moves.
+- [magicui/pixel_image](https://fabortlabs.github.io/incular-registry/components/magicui/pixel_image.md): A picture that comes in square by square.
+- [magicui/pointer](https://fabortlabs.github.io/incular-registry/components/magicui/pointer.md): A pointer of your own over a part of the page.
+- [magicui/progressive_blur](https://fabortlabs.github.io/incular-registry/components/magicui/progressive_blur.md): Content that gets more and more blurred towards an edge.
+- [magicui/pulsating_button](https://fabortlabs.github.io/incular-registry/components/magicui/pulsating_button.md): A button that sends out waves to ask for attention.
+- [magicui/rainbow_button](https://fabortlabs.github.io/incular-registry/components/magicui/rainbow_button.md): A button in a rainbow that glows below it.
+- [magicui/retro_grid](https://fabortlabs.github.io/incular-registry/components/magicui/retro_grid.md): A floor of lines that rolls towards you, as in old video games.
+- [magicui/ripple](https://fabortlabs.github.io/incular-registry/components/magicui/ripple.md): Rings that breathe behind a centrepiece.
+- [magicui/ripple_button](https://fabortlabs.github.io/incular-registry/components/magicui/ripple_button.md): A button with a wave that spreads from where it is pressed.
+- [magicui/safari](https://fabortlabs.github.io/incular-registry/components/magicui/safari.md): A browser window that frames a screenshot or a live widget.
+- [magicui/scroll_progress](https://fabortlabs.github.io/incular-registry/components/magicui/scroll_progress.md): A line that says how far a page is scrolled.
+- [magicui/scroll_velocity](https://fabortlabs.github.io/incular-registry/components/magicui/scroll_velocity.md): Bands of text that move faster while the page is scrolled.
+- [magicui/shimmer_button](https://fabortlabs.github.io/incular-registry/components/magicui/shimmer_button.md): A dark button with a light that runs around its edge.
+- [magicui/shine_border](https://fabortlabs.github.io/incular-registry/components/magicui/shine_border.md): A border with a light of several colours that wanders over it.
+- [magicui/shiny_button](https://fabortlabs.github.io/incular-registry/components/magicui/shiny_button.md): A quiet button with a light that crosses it now and then.
+- [magicui/sparkles_text](https://fabortlabs.github.io/incular-registry/components/magicui/sparkles_text.md): Text with stars that twinkle over it.
+- [magicui/striped_pattern](https://fabortlabs.github.io/incular-registry/components/magicui/striped_pattern.md): Slanted stripes for a background.
+- [magicui/text_flip](https://fabortlabs.github.io/incular-registry/components/magicui/text_flip.md): Letters that turn over one by one when the pointer comes.
+- [magicui/text_reveal](https://fabortlabs.github.io/incular-registry/components/magicui/text_reveal.md): A text whose words light up as you scroll.
+- [magicui/tweet_card](https://fabortlabs.github.io/incular-registry/components/magicui/tweet_card.md): A post from a social network, to show on a page.
+- [magicui/typing_animation](https://fabortlabs.github.io/incular-registry/components/magicui/typing_animation.md): Text that types itself, waits, and makes way for the next.
+- [magicui/warp_background](https://fabortlabs.github.io/incular-registry/components/magicui/warp_background.md): A box seen from its open end, with beams that race into it.
+- [magicui/word_rotate](https://fabortlabs.github.io/incular-registry/components/magicui/word_rotate.md): Words that take turns, each dropping into the place of the last.
+- [motionprimitives/animated_background](https://fabortlabs.github.io/incular-registry/components/motionprimitives/animated_background.md): A row of options with a highlight that glides to the one chosen.
+- [motionprimitives/animated_group](https://fabortlabs.github.io/incular-registry/components/motionprimitives/animated_group.md): Things that come in one after the other when they are first shown.
+- [motionprimitives/dock](https://fabortlabs.github.io/incular-registry/components/motionprimitives/dock.md): A bar of icons that grow under the pointer.
+- [motionprimitives/glow_effect](https://fabortlabs.github.io/incular-registry/components/motionprimitives/glow_effect.md): Light in several colours that moves behind something.
+- [motionprimitives/in_view](https://fabortlabs.github.io/incular-registry/components/motionprimitives/in_view.md): Something that comes in once you scroll to it.
+- [motionprimitives/magnetic](https://fabortlabs.github.io/incular-registry/components/motionprimitives/magnetic.md): Something that is drawn a little towards the pointer.
+- [motionprimitives/morphing_dialog](https://fabortlabs.github.io/incular-registry/components/motionprimitives/morphing_dialog.md): A card that grows out of its place into a dialog.
+- [motionprimitives/sliding_number](https://fabortlabs.github.io/incular-registry/components/motionprimitives/sliding_number.md): A number whose digits roll to their new value like a counter.
+- [motionprimitives/spinning_text](https://fabortlabs.github.io/incular-registry/components/motionprimitives/spinning_text.md): Text along a circle that turns.
+- [motionprimitives/spotlight](https://fabortlabs.github.io/incular-registry/components/motionprimitives/spotlight.md): A soft light over a card that follows the pointer.
+- [motionprimitives/text_effect](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_effect.md): Text that comes in piece by piece when it is first shown.
+- [motionprimitives/text_morph](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_morph.md): Text whose letters move to their places in the next text.
+- [motionprimitives/text_roll](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_roll.md): Text whose letters roll in one by one, like the sides of a drum.
+- [motionprimitives/text_scramble](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_scramble.md): Text that settles out of a jumble of letters when it is first shown.
+- [motionprimitives/text_shimmer](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_shimmer.md): Muted text with a light that passes over it, for work in progress.
+- [motionprimitives/text_shimmer_wave](https://fabortlabs.github.io/incular-registry/components/motionprimitives/text_shimmer_wave.md): Text with a wave that lifts and lights its letters in turn.
+- [motionprimitives/tilt](https://fabortlabs.github.io/incular-registry/components/motionprimitives/tilt.md): A card that tips towards the pointer.
+- [motionprimitives/toolbar_dynamic](https://fabortlabs.github.io/incular-registry/components/motionprimitives/toolbar_dynamic.md): A small toolbar that makes room for a search field.
+- [motionprimitives/toolbar_expandable](https://fabortlabs.github.io/incular-registry/components/motionprimitives/toolbar_expandable.md): A toolbar that unfolds above its buttons to show what one of them is for.
+- [motionprimitives/transition_panel](https://fabortlabs.github.io/incular-registry/components/motionprimitives/transition_panel.md): Panels that slide into each other's place, such as the steps of a setup.
+- [ncdai/bookshelf](https://fabortlabs.github.io/incular-registry/components/ncdai/bookshelf.md): Books on a shelf that turn to show their cover.
+- [ncdai/dot_grid_spotlight](https://fabortlabs.github.io/incular-registry/components/ncdai/dot_grid_spotlight.md): A grid of dots that light up around the pointer.
+- [ncdai/elastic_slider](https://fabortlabs.github.io/incular-registry/components/ncdai/elastic_slider.md): A chunky slider with its name and value inside, that stretches when it is pulled past an end.
+- [ncdai/icon_swap](https://fabortlabs.github.io/incular-registry/components/ncdai/icon_swap.md): Swaps one icon for another: the old shrinks away as the new grows in.
+- [ncdai/line_nav](https://fabortlabs.github.io/incular-registry/components/ncdai/line_nav.md): Links drawn as lines, the current one longer than the rest.
+- [ncdai/logos_flip](https://fabortlabs.github.io/incular-registry/components/ncdai/logos_flip.md): Logos on cards that turn over one after the other, to show the next ones.
+- [ncdai/middle_truncation](https://fabortlabs.github.io/incular-registry/components/ncdai/middle_truncation.md): Text that is cut in the middle when there is no room, so that its end stays in view.
+- [ncdai/mobius_loop](https://fabortlabs.github.io/incular-registry/components/ncdai/mobius_loop.md): A line that turns from a circle into an eight and back, without end.
+- [ncdai/pocket_player](https://fabortlabs.github.io/incular-registry/components/ncdai/pocket_player.md): A small music player with a wheel to turn.
+- [ncdai/pull_quote](https://fabortlabs.github.io/incular-registry/components/ncdai/pull_quote.md): What somebody said, between large quotation marks, with who they are.
+- [ncdai/slide_to_unlock](https://fabortlabs.github.io/incular-registry/components/ncdai/slide_to_unlock.md): A handle that is dragged all the way along to do something.
+- [ncdai/status_button](https://fabortlabs.github.io/incular-registry/components/ncdai/status_button.md): A button that shows that its work goes on, and then that it is done.
+- [ncdai/swap_grid](https://fabortlabs.github.io/incular-registry/components/ncdai/swap_grid.md): A row of places that take turns to show the next of many things.
+- [ncdai/swipe_actions](https://fabortlabs.github.io/incular-registry/components/ncdai/swipe_actions.md): A row that slides aside to show what can be done with it.
+- [ncdai/timescale](https://fabortlabs.github.io/incular-registry/components/ncdai/timescale.md): Events in a row along a dashed line, the latest in view at first.
+- [ncdai/wheel_picker](https://fabortlabs.github.io/incular-registry/components/ncdai/wheel_picker.md): A drum of choices to turn until the right one is in the middle.
+- [neobrutalism/accordion](https://fabortlabs.github.io/incular-registry/components/neobrutalism/accordion.md): Outlined sections that fold open.
+- [neobrutalism/alert](https://fabortlabs.github.io/incular-registry/components/neobrutalism/alert.md): An outlined message with a hard shadow.
+- [neobrutalism/badge](https://fabortlabs.github.io/incular-registry/components/neobrutalism/badge.md): An outlined label.
+- [neobrutalism/button](https://fabortlabs.github.io/incular-registry/components/neobrutalism/button.md): A button that moves onto its own shadow.
+- [neobrutalism/card](https://fabortlabs.github.io/incular-registry/components/neobrutalism/card.md): An outlined card with a hard shadow.
+- [neobrutalism/checkbox](https://fabortlabs.github.io/incular-registry/components/neobrutalism/checkbox.md): An outlined checkbox with its label.
+- [neobrutalism/dialog](https://fabortlabs.github.io/incular-registry/components/neobrutalism/dialog.md): An outlined window over the page.
+- [neobrutalism/image_card](https://fabortlabs.github.io/incular-registry/components/neobrutalism/image_card.md): A picture with its caption, in an outline with a hard shadow.
+- [neobrutalism/input](https://fabortlabs.github.io/incular-registry/components/neobrutalism/input.md): An outlined text field.
+- [neobrutalism/progress](https://fabortlabs.github.io/incular-registry/components/neobrutalism/progress.md): An outlined bar that fills up.
+- [neobrutalism/radio_group](https://fabortlabs.github.io/incular-registry/components/neobrutalism/radio_group.md): Outlined radio buttons.
+- [neobrutalism/select](https://fabortlabs.github.io/incular-registry/components/neobrutalism/select.md): An outlined field that picks one of several options.
+- [neobrutalism/slider](https://fabortlabs.github.io/incular-registry/components/neobrutalism/slider.md): An outlined slider.
+- [neobrutalism/switch](https://fabortlabs.github.io/incular-registry/components/neobrutalism/switch.md): An outlined switch with its label.
+- [neobrutalism/tabs](https://fabortlabs.github.io/incular-registry/components/neobrutalism/tabs.md): Tabs in an outlined strip.
+- [promptkit/chain_of_thought](https://fabortlabs.github.io/incular-registry/components/promptkit/chain_of_thought.md): A chain of an assistant's thoughts, each of which opens to say more.
+- [promptkit/chat_container](https://fabortlabs.github.io/incular-registry/components/promptkit/chat_container.md): Messages that scroll, and stay at the newest until the user looks back.
+- [promptkit/feedback_bar](https://fabortlabs.github.io/incular-registry/components/promptkit/feedback_bar.md): A question under an answer, with a thumb up, a thumb down and a way out.
+- [promptkit/file_upload](https://fabortlabs.github.io/incular-registry/components/promptkit/file_upload.md): An area that takes files, dropped on it or chosen in a dialog.
+- [promptkit/loader](https://fabortlabs.github.io/incular-registry/components/promptkit/loader.md): Ways to show that an answer is on its way, from dots to a blinking text.
+- [promptkit/prompt_input](https://fabortlabs.github.io/incular-registry/components/promptkit/prompt_input.md): A box to write to an assistant in, which grows with the text.
+- [promptkit/prompt_suggestion](https://fabortlabs.github.io/incular-registry/components/promptkit/prompt_suggestion.md): A question to start with, or one that completes what the user types.
+- [promptkit/reasoning](https://fabortlabs.github.io/incular-registry/components/promptkit/reasoning.md): An assistant's reasoning, which shows while it comes in and folds away when it is done.
+- [promptkit/response_stream](https://fabortlabs.github.io/incular-registry/components/promptkit/response_stream.md): An answer that types itself, or fades in word by word, as it comes.
+- [promptkit/source](https://fabortlabs.github.io/incular-registry/components/promptkit/source.md): A link to where an answer comes from, with a card about it.
+- [promptkit/steps](https://fabortlabs.github.io/incular-registry/components/promptkit/steps.md): What an assistant is doing, step by step, behind a title that hides it.
+- [promptkit/system_message](https://fabortlabs.github.io/incular-registry/components/promptkit/system_message.md): A notice between the messages of a chat, with something to do about it.
+- [promptkit/thinking_bar](https://fabortlabs.github.io/incular-registry/components/promptkit/thinking_bar.md): A line that says the assistant is thinking, with a way to cut it short.
+- [promptkit/tool](https://fabortlabs.github.io/incular-registry/components/promptkit/tool.md): A tool an assistant used: how it went, what went in and what came out.
+- [react95/button](https://fabortlabs.github.io/incular-registry/components/react95/button.md): A bevelled button that sinks when pressed.
+- [react95/checkbox](https://fabortlabs.github.io/incular-registry/components/react95/checkbox.md): A sunken checkbox with its label.
+- [react95/group_box](https://fabortlabs.github.io/incular-registry/components/react95/group_box.md): A groove around controls that belong together, with a title in it.
+- [react95/hourglass](https://fabortlabs.github.io/incular-registry/components/react95/hourglass.md): The hourglass that asks for patience.
+- [react95/progress_bar](https://fabortlabs.github.io/incular-registry/components/react95/progress_bar.md): A sunken progress bar, filled smoothly or in tiles.
+- [react95/radio_group](https://fabortlabs.github.io/incular-registry/components/react95/radio_group.md): Round, sunken radio buttons.
+- [react95/tabs](https://fabortlabs.github.io/incular-registry/components/react95/tabs.md): Tabs like those of card files, in front of their panel.
+- [react95/text_input](https://fabortlabs.github.io/incular-registry/components/react95/text_input.md): A sunken text field for one line.
+- [react95/window](https://fabortlabs.github.io/incular-registry/components/react95/window.md): A window with a title bar, for panels, dialogs and whole apps.
+- [reui/cascader](https://fabortlabs.github.io/incular-registry/components/reui/cascader.md): A picker for choices inside choices: each column shows what is in the row chosen before it.
+- [reui/date_selector](https://fabortlabs.github.io/incular-registry/components/reui/date_selector.md): Picks a time to filter by: a day, a month, a quarter, half a year or a year, and before, in, after or between them.
+- [reui/event_calendar](https://fabortlabs.github.io/incular-registry/components/reui/event_calendar.md): A month of events. Days with more events than fit list them all in a popover.
+- [reui/file_type](https://fabortlabs.github.io/incular-registry/components/reui/file_type.md): A page with the kind of a file on it, for lists of files.
+- [reui/filters](https://fabortlabs.github.io/incular-registry/components/reui/filters.md): Conditions that narrow down a list, such as "Status is Open".
+- [reui/frame](https://fabortlabs.github.io/incular-registry/components/reui/frame.md): A quiet box that holds panels, with a title over them and a line under.
+- [reui/icon_stack](https://fabortlabs.github.io/incular-registry/components/reui/icon_stack.md): A stack of leaning cards with an icon on the front one, for empty pages.
+- [reui/icon_tile](https://fabortlabs.github.io/incular-registry/components/reui/icon_tile.md): A small box that gives icons the same surface everywhere.
+- [smoothui/anatomy_deck](https://fabortlabs.github.io/incular-registry/components/smoothui/anatomy_deck.md): The layers of something, which come apart so that each can be seen.
+- [smoothui/barcode_scan](https://fabortlabs.github.io/incular-registry/components/smoothui/barcode_scan.md): A barcode with a light that sweeps over it, and lifts the bars it reads.
+- [smoothui/book](https://fabortlabs.github.io/incular-registry/components/smoothui/book.md): A book that opens a little when it is pointed at.
+- [smoothui/bow_slider](https://fabortlabs.github.io/incular-registry/components/smoothui/bow_slider.md): A slider whose rail is pulled like a string, which throws the marker.
+- [smoothui/caffeine_trace](https://fabortlabs.github.io/incular-registry/components/smoothui/caffeine_trace.md): How much coffee is still at work, over a day of cups that can be moved.
+- [smoothui/certificate](https://fabortlabs.github.io/incular-registry/components/smoothui/certificate.md): A certificate, with its fine lines and its seal.
+- [smoothui/count_badge](https://fabortlabs.github.io/incular-registry/components/smoothui/count_badge.md): A dot or a number at the corner of something, for what is new there.
+- [smoothui/coverflow](https://fabortlabs.github.io/incular-registry/components/smoothui/coverflow.md): Pictures in a row that turn towards you as they come to the front.
+- [smoothui/detent_dial](https://fabortlabs.github.io/incular-registry/components/smoothui/detent_dial.md): A knob that clicks into one of a few modes.
+- [smoothui/duration_picker](https://fabortlabs.github.io/incular-registry/components/smoothui/duration_picker.md): Hours, minutes and seconds, each changed with the arrow keys or digits.
+- [smoothui/exposure_slider](https://fabortlabs.github.io/incular-registry/components/smoothui/exposure_slider.md): A strip of notches that is pulled under a marker, with a ring that shows how far from zero it is, as in photo editors.
+- [smoothui/face_unlock](https://fabortlabs.github.io/incular-registry/components/smoothui/face_unlock.md): Something private, which a look at the camera shows.
+- [smoothui/filament_timer](https://fabortlabs.github.io/incular-registry/components/smoothui/filament_timer.md): The time that has passed, next to small lamps that a light runs over.
+- [smoothui/folder_tabs](https://fabortlabs.github.io/incular-registry/components/smoothui/folder_tabs.md): Tabs of a card index: the chosen one is of one piece with its page.
+- [smoothui/folding_atlas](https://fabortlabs.github.io/incular-registry/components/smoothui/folding_atlas.md): A picture that folds up like a map.
+- [smoothui/gantt_chart](https://fabortlabs.github.io/incular-registry/components/smoothui/gantt_chart.md): A plan as bars on a calendar, with how much of each is done.
+- [smoothui/gravity_letters](https://fabortlabs.github.io/incular-registry/components/smoothui/gravity_letters.md): Letters that fall, bounce and come to rest, and rise into place again.
+- [smoothui/helpful_pulse](https://fabortlabs.github.io/incular-registry/components/smoothui/helpful_pulse.md): Asks whether something helped, and then why.
+- [smoothui/latch_key](https://fabortlabs.github.io/incular-registry/components/smoothui/latch_key.md): A large key that stays down until it is pressed again.
+- [smoothui/lunar_transit](https://fabortlabs.github.io/incular-registry/components/smoothui/lunar_transit.md): A moon in front of the sun, for behind a title.
+- [smoothui/mixing_rail](https://fabortlabs.github.io/incular-registry/components/smoothui/mixing_rail.md): A slider like the fader of a mixing desk.
+- [smoothui/notched_option](https://fabortlabs.github.io/incular-registry/components/smoothui/notched_option.md): A choice whose outline bends around its tick.
+- [smoothui/number_field](https://fabortlabs.github.io/incular-registry/components/smoothui/number_field.md): A field for a number, with buttons to count it up and down.
+- [smoothui/orbit_wheel](https://fabortlabs.github.io/incular-registry/components/smoothui/orbit_wheel.md): Things on a wheel. What is at the top is chosen.
+- [smoothui/paper_fan](https://fabortlabs.github.io/incular-registry/components/smoothui/paper_fan.md): Pictures held like a hand of cards.
+- [smoothui/paper_toss](https://fabortlabs.github.io/incular-registry/components/smoothui/paper_toss.md): Crumples a file up and throws it into the bin.
+- [smoothui/parcel_stack](https://fabortlabs.github.io/incular-registry/components/smoothui/parcel_stack.md): Parcels on a pile. A press pushes the top one off.
+- [smoothui/peelable_sticker](https://fabortlabs.github.io/incular-registry/components/smoothui/peelable_sticker.md): A sticker that is peeled off its ground from a corner.
+- [smoothui/pendulum_badge](https://fabortlabs.github.io/incular-registry/components/smoothui/pendulum_badge.md): A name badge on a ribbon, which swings when it is pushed.
+- [smoothui/pinned_list](https://fabortlabs.github.io/incular-registry/components/smoothui/pinned_list.md): A list whose rows move to the top when they are pinned.
+- [smoothui/pixel_canvas](https://fabortlabs.github.io/incular-registry/components/smoothui/pixel_canvas.md): A grid of pixels to draw in.
+- [smoothui/polar_chart](https://fabortlabs.github.io/incular-registry/components/smoothui/polar_chart.md): Equal slices around a middle; the larger the value, the further one reaches.
+- [smoothui/radar_terrain](https://fabortlabs.github.io/incular-registry/components/smoothui/radar_terrain.md): Lines of equal height over hills that move, with a light that sweeps up.
+- [smoothui/ransom_note](https://fabortlabs.github.io/incular-registry/components/smoothui/ransom_note.md): Words made of letters that were cut out of magazines.
+- [smoothui/reactions](https://fabortlabs.github.io/incular-registry/components/smoothui/reactions.md): Emoji with counts under a message, with a small burst when you add yours.
+- [smoothui/relay_code](https://fabortlabs.github.io/incular-registry/components/smoothui/relay_code.md): An invite code that can be copied, or changed for a new one.
+- [smoothui/rocker_switch](https://fabortlabs.github.io/incular-registry/components/smoothui/rocker_switch.md): A switch like the one on a power strip.
+- [smoothui/route_matrix](https://fabortlabs.github.io/incular-registry/components/smoothui/route_matrix.md): Which part of the work goes to which place, for some ways to share it.
+- [smoothui/scrub_value](https://fabortlabs.github.io/incular-registry/components/smoothui/scrub_value.md): A number you change by dragging across it.
+- [smoothui/series_drop](https://fabortlabs.github.io/incular-registry/components/smoothui/series_drop.md): A line chart that series are dropped into, to compare them.
+- [smoothui/sleep_stages](https://fabortlabs.github.io/incular-registry/components/smoothui/sleep_stages.md): A night on a line of time: awake, light, deep and dreaming.
+- [smoothui/step_layers](https://fabortlabs.github.io/incular-registry/components/smoothui/step_layers.md): Steps as plates that lie over each other, seen from a corner.
+- [smoothui/storage_scan](https://fabortlabs.github.io/incular-registry/components/smoothui/storage_scan.md): What fills a disk, in a bar whose parts can be cleaned up.
+- [smoothui/stretch_stepper](https://fabortlabs.github.io/incular-registry/components/smoothui/stretch_stepper.md): A number whose pill can be pulled to a side: the further, the faster it counts.
+- [smoothui/time_machine](https://fabortlabs.github.io/incular-registry/components/smoothui/time_machine.md): Windows behind each other, back into the past.
+- [smoothui/transfer_dial](https://fabortlabs.github.io/incular-registry/components/smoothui/transfer_dial.md): A download on a dial: how far it is, how fast, and a button to stop it.
+- [smoothui/undo_list](https://fabortlabs.github.io/incular-registry/components/smoothui/undo_list.md): A list whose rows can be deleted, and brought back for a few seconds.
+- [smoothui/wallet](https://fabortlabs.github.io/incular-registry/components/smoothui/wallet.md): Cards that look out of a wallet, and come up when they are chosen.
+- [smoothui/week_rail](https://fabortlabs.github.io/incular-registry/components/smoothui/week_rail.md): What was done on each day of a week, one week after the other.
+- [smoothui/window_light](https://fabortlabs.github.io/incular-registry/components/smoothui/window_light.md): Sunlight on a wall, through the slats of a blind.
+- [smoothui/wipe](https://fabortlabs.github.io/incular-registry/components/smoothui/wipe.md): Shows something new through a growing opening in what was there.
+- [toolui/approval_card](https://fabortlabs.github.io/incular-registry/components/toolui/approval_card.md): Asks before something is done, and remembers the answer.
+- [toolui/audio_player](https://fabortlabs.github.io/incular-registry/components/toolui/audio_player.md): A sound with its picture, which can be played and wound.
+- [toolui/citation](https://fabortlabs.github.io/incular-registry/components/toolui/citation.md): A source that an answer is based on.
+- [toolui/code_diff](https://fabortlabs.github.io/incular-registry/components/toolui/code_diff.md): What changed between two versions of a text, line by line.
+- [toolui/image_gallery](https://fabortlabs.github.io/incular-registry/components/toolui/image_gallery.md): Pictures in columns, which open large and can be gone through.
+- [toolui/item_carousel](https://fabortlabs.github.io/incular-registry/components/toolui/item_carousel.md): Cards in a row to scroll through, each with something to do.
+- [toolui/link_preview](https://fabortlabs.github.io/incular-registry/components/toolui/link_preview.md): A picture, a title and a few words about a page.
+- [toolui/message_draft](https://fabortlabs.github.io/incular-registry/components/toolui/message_draft.md): A message that waits for a yes before it goes out.
+- [toolui/option_list](https://fabortlabs.github.io/incular-registry/components/toolui/option_list.md): A question with answers to choose from and a button to confirm.
+- [toolui/order_summary](https://fabortlabs.github.io/incular-registry/components/toolui/order_summary.md): What is being bought, and what it costs.
+- [toolui/parameter_slider](https://fabortlabs.github.io/incular-registry/components/toolui/parameter_slider.md): Sliders for a few numbers that are applied together.
+- [toolui/plan](https://fabortlabs.github.io/incular-registry/components/toolui/plan.md): What an assistant is going to do, with what is done ticked off.
+- [toolui/preferences_panel](https://fabortlabs.github.io/incular-registry/components/toolui/preferences_panel.md): Settings to look over and save together.
+- [toolui/progress_tracker](https://fabortlabs.github.io/incular-registry/components/toolui/progress_tracker.md): The steps of something that takes a while, and the time it took so far.
+- [toolui/question_flow](https://fabortlabs.github.io/incular-registry/components/toolui/question_flow.md): A few questions, one at a time.
+- [toolui/social_post](https://fabortlabs.github.io/incular-registry/components/toolui/social_post.md): A post as it looks in a feed, such as one that is about to be sent.
+- [uilayouts/flip_countdown](https://fabortlabs.github.io/incular-registry/components/uilayouts/flip_countdown.md): Days, hours, minutes and seconds left, on cards that flip.
+- [uilayouts/genie](https://fabortlabs.github.io/incular-registry/components/uilayouts/genie.md): A window that is sucked into its place in the dock, and comes out again.
+- [uilayouts/glass_panel](https://fabortlabs.github.io/incular-registry/components/uilayouts/glass_panel.md): Frosted glass: what is behind it shows through, blurred.
+- [uilayouts/image_accordion](https://fabortlabs.github.io/incular-registry/components/uilayouts/image_accordion.md): Tall pictures side by side; the chosen one opens wide.
+- [uilayouts/image_reveal](https://fabortlabs.github.io/incular-registry/components/uilayouts/image_reveal.md): A list whose pictures show under the pointer.
+- [uilayouts/image_tabs](https://fabortlabs.github.io/incular-registry/components/uilayouts/image_tabs.md): Questions with their answers and a picture for each beside them.
+- [uilayouts/link_card](https://fabortlabs.github.io/incular-registry/components/uilayouts/link_card.md): A card whose picture makes room for a link when it is pointed at.
+- [uilayouts/masked_picture](https://fabortlabs.github.io/incular-registry/components/uilayouts/masked_picture.md): A picture cut into a shape: a flower, an arch, a ticket and others.
+- [uilayouts/password_strength](https://fabortlabs.github.io/incular-registry/components/uilayouts/password_strength.md): A field for a new password that shows what a good one needs.
+- [uilayouts/photo_card](https://fabortlabs.github.io/incular-registry/components/uilayouts/photo_card.md): A photo with its name on a plaque, and a round button that opens up.
+- [uilayouts/product_card](https://fabortlabs.github.io/incular-registry/components/uilayouts/product_card.md): Something for sale: its picture, price, a heart to keep it and a button to buy it.
+- [uilayouts/progressive_carousel](https://fabortlabs.github.io/incular-registry/components/uilayouts/progressive_carousel.md): Slides that go on by themselves, each with a bar that fills until the next.
+- [uilayouts/special_offer](https://fabortlabs.github.io/incular-registry/components/uilayouts/special_offer.md): A banner for a sale: what it is, the code for it and the time that is left.
+- [uilayouts/thumbnail_carousel](https://fabortlabs.github.io/incular-registry/components/uilayouts/thumbnail_carousel.md): One large picture, and small ones of all under or beside it.
+- [wigggle/agenda](https://fabortlabs.github.io/incular-registry/components/wigggle/agenda.md): What is planned for a day.
+- [wigggle/alarms](https://fabortlabs.github.io/incular-registry/components/wigggle/alarms.md): Alarms to switch on and off.
+- [wigggle/bills](https://fabortlabs.github.io/incular-registry/components/wigggle/bills.md): Bills to pay, which a click ticks off.
+- [wigggle/clock](https://fabortlabs.github.io/incular-registry/components/wigggle/clock.md): A clock with hands.
+- [wigggle/digital_clock](https://fabortlabs.github.io/incular-registry/components/wigggle/digital_clock.md): The time in large digits.
+- [wigggle/fixtures](https://fabortlabs.github.io/incular-registry/components/wigggle/fixtures.md): Games to come.
+- [wigggle/forecast](https://fabortlabs.github.io/incular-registry/components/wigggle/forecast.md): The weather of the next days.
+- [wigggle/goals](https://fabortlabs.github.io/incular-registry/components/wigggle/goals.md): How far some goals of the week are, each with a gauge.
+- [wigggle/month](https://fabortlabs.github.io/incular-registry/components/wigggle/month.md): This month, with today marked or with how busy each day was.
+- [wigggle/net_worth](https://fabortlabs.github.io/incular-registry/components/wigggle/net_worth.md): A value over the months, which the pointer can look up.
+- [wigggle/now_playing](https://fabortlabs.github.io/incular-registry/components/wigggle/now_playing.md): The song that is playing, with buttons to pause and skip.
+- [wigggle/portfolio](https://fabortlabs.github.io/incular-registry/components/wigggle/portfolio.md): How something is divided, as a ring in parts.
+- [wigggle/ring](https://fabortlabs.github.io/incular-registry/components/wigggle/ring.md): A ring that fills up around a number, such as what is left of a budget.
+- [wigggle/score](https://fabortlabs.github.io/incular-registry/components/wigggle/score.md): How a game stands.
+- [wigggle/shipping](https://fabortlabs.github.io/incular-registry/components/wigggle/shipping.md): How much is missing for free shipping.
+- [wigggle/spending](https://fabortlabs.github.io/incular-registry/components/wigggle/spending.md): What the money went to, as one bar in parts.
+- [wigggle/stock](https://fabortlabs.github.io/incular-registry/components/wigggle/stock.md): What a share costs, and its course.
+- [wigggle/streaks](https://fabortlabs.github.io/incular-registry/components/wigggle/streaks.md): For how many days in a row habits were kept.
+- [wigggle/todo](https://fabortlabs.github.io/incular-registry/components/wigggle/todo.md): A few things to do, crossed out once they are done.
+- [wigggle/watchlist](https://fabortlabs.github.io/incular-registry/components/wigggle/watchlist.md): Some shares under each other.
+- [wigggle/weather](https://fabortlabs.github.io/incular-registry/components/wigggle/weather.md): The weather in one place.
+- [wigggle/world_clocks](https://fabortlabs.github.io/incular-registry/components/wigggle/world_clocks.md): The time in a few places.
+
+## Foundations
+
+- [bare_input](https://fabortlabs.github.io/incular-registry/components/bare_input.md): A text field without a look of its own: what the styled groups put their frames around.
+- [bare_slider](https://fabortlabs.github.io/incular-registry/components/bare_slider.md): A slider without a look of its own: what the styled groups draw their tracks and thumbs with.
+- [clipboard](https://fabortlabs.github.io/incular-registry/components/clipboard.md): The clipboard, for widgets that copy.
+- [countdown](https://fabortlabs.github.io/incular-registry/components/countdown.md): Something that takes a set time and then calls back.
+- [date](https://fabortlabs.github.io/incular-registry/components/date.md): A calendar date without a time or time zone, for the date components.
+- [drawing](https://fabortlabs.github.io/incular-registry/components/drawing.md): Painting on a canvas, repainted only when the value it shows changes.
+- [elapsed](https://fabortlabs.github.io/incular-registry/components/elapsed.md): A length of time as a player or a stopwatch shows it.
+- [field_popover](https://fabortlabs.github.io/incular-registry/components/field_popover.md): A field that shows a value and opens a panel to change it: what date pickers, comboboxes and colour pickers share.
+- [figures](https://fabortlabs.github.io/incular-registry/components/figures.md): Numbers as people write them.
+- [focus_panel](https://fabortlabs.github.io/incular-registry/components/focus_panel.md): Floating content that takes the keyboard while it is open: what popovers and dialogs share.
+- [hint](https://fabortlabs.github.io/incular-registry/components/hint.md): Something that floats by a control while it is hovered or focused: what tooltips and hover cards share.
+- [icon](https://fabortlabs.github.io/incular-registry/components/icon.md): The few glyphs the components need, drawn as strokes so they need no icon font and follow any colour and size.
+- [letters](https://fabortlabs.github.io/incular-registry/components/letters.md): Text in pieces that move one after the other: what animated text shares.
+- [list_popup](https://fabortlabs.github.io/incular-registry/components/list_popup.md): A list that drops down from a trigger: the behaviour menus and selects share.
+- [marks](https://fabortlabs.github.io/incular-registry/components/marks.md): More stroked marks: thumbs, arrows, notices and tools.
+- [modal](https://fabortlabs.github.io/incular-registry/components/modal.md): A layer over the page that keeps the keyboard and pointer to itself: what dialogs, sheets and drawers share.
+- [motion](https://fabortlabs.github.io/incular-registry/components/motion.md): Animations that run on and on, and values that glide to a new target.
+- [now](https://fabortlabs.github.io/incular-registry/components/now.md): The current time, for widgets that show it.
+- [option_list](https://fabortlabs.github.io/incular-registry/components/option_list.md): Options filtered by a search text and highlighted by key: what autocompletes, comboboxes and command palettes share.
+- [path_data](https://fabortlabs.github.io/incular-registry/components/path_data.md): Shapes from SVG path data, the text in the `d` of a `<path>`.
+- [pointer](https://fabortlabs.github.io/incular-registry/components/pointer.md): Widgets that follow the pointer.
+- [popup](https://fabortlabs.github.io/incular-registry/components/popup.md): Content that floats next to an anchor: what popovers, menus and selects share.
+- [pressable](https://fabortlabs.github.io/incular-registry/components/pressable.md): The behaviour shared by everything that can be pressed: hover, press and focus tracking, Enter and Space, the pointer cursor, the focus ring and the accessible name, role and state.
+- [roving](https://fabortlabs.github.io/incular-registry/components/roving.md): Arrow-key movement through a list of items, some of them disabled.
+- [roving_group](https://fabortlabs.github.io/incular-registry/components/roving_group.md): A group with one Tab stop whose arrow keys move focus and select: what tabs and radio groups share.
+- [sidebar_items](https://fabortlabs.github.io/incular-registry/components/sidebar_items.md): What is in a sidebar: sections of items, and tall tiles above and below.
+- [theme](https://fabortlabs.github.io/incular-registry/components/theme.md): The colours, type sizes and corner radius every component draws from.
+- [timer](https://fabortlabs.github.io/incular-registry/components/timer.md): Something that happens again and again while a widget is shown.
+- [world](https://fabortlabs.github.io/incular-registry/components/world.md): Where there is land, for maps made of dots.
+- [bklit/caption](https://fabortlabs.github.io/incular-registry/components/bklit/caption.md): A chart whose parts explain themselves in a line below it.
+- [blocks/account_page](https://fabortlabs.github.io/incular-registry/components/blocks/account_page.md): The page around a form to log in or sign up, and the parts of such forms.
+- [cult/shade](https://fabortlabs.github.io/incular-registry/components/cult/shade.md): Rounded boxes inside each other, each shaded from top to bottom.
+- [eightbit/pixel](https://fabortlabs.github.io/incular-registry/components/eightbit/pixel.md): The blocky frame and lettering that the 8-bit components share.
+- [elevenlabs/microphone](https://fabortlabs.github.io/incular-registry/components/elevenlabs/microphone.md): A microphone, for the buttons that listen.
+- [evilcharts/cartesian](https://fabortlabs.github.io/incular-registry/components/evilcharts/cartesian.md): The marks of the bar, line and area charts.
+- [evilcharts/chart](https://fabortlabs.github.io/incular-registry/components/evilcharts/chart.md): The series, colours, scale and legend that the charts share.
+- [evilcharts/frame](https://fabortlabs.github.io/incular-registry/components/evilcharts/frame.md): Axes, names and tooltip for charts with a place for each category.
+- [fancy/hovering](https://fabortlabs.github.io/incular-registry/components/fancy/hovering.md): Counts how often the pointer came and went, which animations follow.
+- [fancy/trail](https://fabortlabs.github.io/incular-registry/components/fancy/trail.md): Remembers where the pointer was over an area, and shows something there for a while.
+- [kibo/qr_matrix](https://fabortlabs.github.io/incular-registry/components/kibo/qr_matrix.md): Turns text into the squares of a QR code.
+- [neobrutalism/brutal](https://fabortlabs.github.io/incular-registry/components/neobrutalism/brutal.md): The colours, outline and hard shadow the neobrutalist components share.
+- [promptkit/disclosure](https://fabortlabs.github.io/incular-registry/components/promptkit/disclosure.md): The quiet button above what an assistant did, which shows and hides it.
+- [react95/classic](https://fabortlabs.github.io/incular-registry/components/react95/classic.md): The palette and bevelled edges the React95 components share.
+- [toolui/choices](https://fabortlabs.github.io/incular-registry/components/toolui/choices.md): Rows to choose one or several from, each with an explanation.
+- [toolui/panel](https://fabortlabs.github.io/incular-registry/components/toolui/panel.md): The card, the rows and the receipt that the Tool UI components share.
+- [toolui/task_state](https://fabortlabs.github.io/incular-registry/components/toolui/task_state.md): How far a task is, as a round mark.
+- [wigggle/hues](https://fabortlabs.github.io/incular-registry/components/wigggle/hues.md): The colours of the parts of a tile, and of what goes up or down.
+- [wigggle/sky](https://fabortlabs.github.io/incular-registry/components/wigggle/sky.md): Pictures of the weather.
+- [wigggle/spark](https://fabortlabs.github.io/incular-registry/components/wigggle/spark.md): A small line of values, such as the course of a share.
+- [wigggle/tile](https://fabortlabs.github.io/incular-registry/components/wigggle/tile.md): The square and the wide box of a tile.
+- [wigggle/time](https://fabortlabs.github.io/incular-registry/components/wigggle/time.md): A time of day. The standard library knows no time zones, so your app says what time it is.
