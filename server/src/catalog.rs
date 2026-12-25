@@ -117,10 +117,11 @@ impl Catalog {
             }
         }
 
+        let names: BTreeSet<&str> = groups.iter().map(|group| group.name.as_str()).collect();
         let mut entries = Vec::new();
         for (name, (path, content)) in &sources {
             let usage = usages.remove(name).map(|(_, content)| content);
-            let item = item(name, path, content, usage, incular, &requirements)?;
+            let item = item(name, path, content, usage, &names, incular, &requirements)?;
             if let Some(missing) = item
                 .requires
                 .iter()
@@ -162,11 +163,12 @@ fn item(
     path: &Path,
     content: &str,
     usage: Option<String>,
+    groups: &BTreeSet<&str>,
     incular: &str,
     requirements: &BTreeMap<String, String>,
 ) -> Result<Item, CatalogError> {
     let (group, base) = split_name(name);
-    let source = Source::parse(content, group).map_err(|source| CatalogError::Source {
+    let source = Source::parse(content, group, groups).map_err(|source| CatalogError::Source {
         path: path.to_owned(),
         source,
     })?;

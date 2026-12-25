@@ -1,7 +1,8 @@
 //! Renders every preview offscreen, and holds each to the accessibility
 //! guidelines a machine can check.
 //!
-//! `UPDATE_PREVIEWS=1` writes the images the registry's site shows.
+//! `UPDATE_PREVIEWS=1` writes the images the registry's site shows, and
+//! `UPDATE_PREVIEWS=kibo/` only those whose name starts with `kibo/`.
 
 use crate::support::{Harness, center};
 use incular::{prelude::*, runtime::Screenshot, semantics::Role};
@@ -12,7 +13,7 @@ use incular_registry_components::{
 use incular_wgpu::WgpuRenderer;
 use std::{
     collections::HashMap,
-    fs::File,
+    fs::{self, File},
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -86,9 +87,11 @@ fn write_png(path: &Path, image: &Screenshot) {
 #[test]
 fn every_preview_draws_something_in_both_themes() {
     let mut renderer = renderer();
-    let update = std::env::var_os("UPDATE_PREVIEWS").is_some();
+    let update = std::env::var("UPDATE_PREVIEWS").ok();
+    let prefix = update.as_deref().filter(|update| *update != "1");
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
-    for preview in previews() {
+    let chosen = |preview: &&Preview| prefix.is_none_or(|prefix| preview.name.starts_with(prefix));
+    for preview in previews().filter(chosen) {
         for (name, theme) in THEMES {
             let mut app = show(preview, theme);
             let image = capture(&mut app, &mut renderer, 2.0);
@@ -106,7 +109,9 @@ fn every_preview_draws_something_in_both_themes() {
                 preview.name
             );
             let path = directory.join(format!("{}-{name}.png", preview.name));
-            if update {
+            if update.is_some() {
+                let group = path.parent().expect("a directory of images");
+                fs::create_dir_all(group).expect("a directory for the group");
                 write_png(&path, &image);
             } else {
                 assert!(path.is_file(), "run with UPDATE_PREVIEWS=1: {path:?}");

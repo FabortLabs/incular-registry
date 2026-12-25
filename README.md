@@ -81,8 +81,10 @@ original, which has to stay there.
 3. Test it in `components/tests/suite`, then draw its images:
 
    ```sh
-   UPDATE_PREVIEWS=1 cargo test -p incular-registry-components
+   UPDATE_PREVIEWS=<name> cargo test -p incular-registry-components
    ```
+
+   This draws the components whose name starts with `<name>`; with `1`, all.
 
 For a component of a group, use `ui/<group>/<name>.rs` and
 `previews/<group>/<name>.rs`. The documentation of the group's `mod.rs` is its

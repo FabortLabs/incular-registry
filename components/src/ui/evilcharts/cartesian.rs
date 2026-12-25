@@ -1,4 +1,4 @@
-//! Axes, grid and tooltip for the bar, line and area charts.
+//! The marks of the bar, line and area charts.
 
 use super::{
     super::{
@@ -6,13 +6,12 @@ use super::{
         motion::glide,
         theme::Theme,
     },
-    chart::{Scale, Series, color, description, legend, number, swatch},
+    chart::{Scale, Series, color, description, legend, number},
+    frame::{BAR, Detail, Frame, GAP, bar, grid},
 };
 use incular::{
-    config::{Clip, StackFit},
-    painting::{CornerRadii, GradientStop, GradientStops, LinearGradient},
+    painting::{GradientStop, GradientStops, LinearGradient},
     prelude::*,
-    widgets::ExcludeSemantics,
 };
 use std::{rc::Rc, sync::Arc, time::Duration};
 
@@ -36,9 +35,6 @@ pub struct Cartesian {
     mark: Mark,
     smooth: bool,
 }
-
-const AXIS_WIDTH: f32 = 44.0;
-const LABEL_HEIGHT: f32 = 16.0;
 
 impl Cartesian {
     #[must_use]
@@ -81,73 +77,30 @@ impl Cartesian {
         }
     }
 
-    fn build(&self, theme: Theme, hovered: &Signal<Option<usize>>) -> Widget {
+    fn build(&self, theme: Theme) -> Frame {
         let scale = self.scale();
-        let mut sections: Vec<Widget> = Vec::new();
         // One series is named by the title of the chart.
-        if self.series.len() > 1 {
+        let legend = (self.series.len() > 1).then(|| {
             let names = self.series.iter().map(|series| (series.name.clone(), None));
-            sections.push(legend(&theme, names));
+            legend(&theme, names)
+        });
+        let (chart, series) = (self.clone(), self.series.clone());
+        Frame {
+            label: self.label.clone(),
+            spoken: description(&self.categories, &self.series),
+            categories: self.categories.clone(),
+            scale,
+            legend,
+            marks: Rc::new(move |hovered| chart.marks(theme, scale, hovered)),
+            details: Rc::new(move |index| {
+                let details = series.iter().enumerate().map(|(place, series)| Detail {
+                    color: Some(color(&theme, place)),
+                    name: series.name.clone(),
+                    value: number(series.at(index)),
+                });
+                details.collect()
+            }),
         }
-        let plot = Row::new([
-            SizedBox::new()
-                .width(AXIS_WIDTH)
-                .child(ticks(&theme, scale))
-                .into(),
-            Widget::from(Expanded::new(self.plot(theme, scale, hovered))),
-        ])
-        .cross_axis_alignment(CrossAxisAlignment::Stretch);
-        sections.push(Expanded::new(plot).into());
-        sections.push(self.names(&theme));
-        let chart = Column::new(sections)
-            .cross_axis_alignment(CrossAxisAlignment::Stretch)
-            .spacing(12.0);
-        Semantics::new(ExcludeSemantics::new(chart))
-            .role(SemanticRole::Image)
-            .label(self.label.clone())
-            .value(description(&self.categories, &self.series))
-            .into()
-    }
-
-    fn plot(&self, theme: Theme, scale: Scale, hovered: &Signal<Option<usize>>) -> Widget {
-        let (value, hovered) = (self.clone(), hovered.clone());
-        LayoutBuilder::new(move |_, constraints| {
-            let count = u16::try_from(value.categories.len()).unwrap_or(u16::MAX);
-            let band = constraints.max_width() / f32::from(count.max(1));
-            let at = hovered.get();
-            let mut layers = vec![value.marks(theme, scale, at)];
-            if let Some(index) = at {
-                let place = f32::from(u16::try_from(index).unwrap_or(u16::MAX));
-                let middle = (place + 0.5) * band;
-                let tooltip = Positioned::new(value.tooltip(&theme, index)).top(0.0);
-                // On whichever side has the room.
-                let width = constraints.max_width();
-                layers.push(
-                    if middle < width / 2.0 {
-                        tooltip.left(middle + 12.0)
-                    } else {
-                        tooltip.right(width - middle + 12.0)
-                    }
-                    .into(),
-                );
-            }
-            let (enter, leave) = (hovered.clone(), hovered.clone());
-            MouseRegion::new(
-                Stack::new(layers)
-                    .fit(StackFit::Expand)
-                    .clip_behavior(Clip::None),
-            )
-            .on_hover(move |event| {
-                let index =
-                    (0..count).rfind(|index| f32::from(*index) * band <= event.local_position.x);
-                enter.set(index.map(usize::from));
-            })
-            .on_exit(move |_| {
-                leave.set(None);
-            })
-            .into()
-        })
-        .into()
     }
 
     fn marks(&self, theme: Theme, scale: Scale, hovered: Option<usize>) -> Widget {
@@ -174,108 +127,6 @@ impl Cartesian {
             filling(scene, draw)
         })
     }
-
-    fn tooltip(&self, theme: &Theme, index: usize) -> Widget {
-        let mut lines: Vec<Widget> = vec![
-            Text::new(self.categories.get(index).cloned().unwrap_or_default())
-                .style(Theme::small(theme.popover_foreground).font_weight(FontWeight::MEDIUM))
-                .into(),
-        ];
-        lines.extend(self.series.iter().enumerate().map(|(place, series)| {
-            Row::new([
-                swatch(color(theme, place)),
-                Text::new(series.name.clone())
-                    .style(Theme::small(theme.muted_foreground))
-                    .into(),
-                Text::new(number(series.at(index)))
-                    .style(Theme::small(theme.popover_foreground).font_weight(FontWeight::MEDIUM))
-                    .into(),
-            ])
-            .main_axis_size(MainAxisSize::Min)
-            .spacing(6.0)
-            .into()
-        }));
-        Container::new()
-            .padding(EdgeInsets::symmetric(10.0, 8.0))
-            .decoration(theme.popover_decoration())
-            .child(
-                Column::new(lines)
-                    .main_axis_size(MainAxisSize::Min)
-                    .cross_axis_alignment(CrossAxisAlignment::Start)
-                    .spacing(4.0),
-            )
-            .into()
-    }
-
-    /// The categories, or as many of them as fit side by side.
-    fn names(&self, theme: &Theme) -> Widget {
-        let (categories, style) = (
-            self.categories.clone(),
-            Theme::small(theme.muted_foreground),
-        );
-        let names = LayoutBuilder::new(move |_, constraints| {
-            let count = u16::try_from(categories.len()).unwrap_or(u16::MAX).max(1);
-            let band = constraints.max_width() / f32::from(count);
-            let longest = categories
-                .iter()
-                .map(|name| name.chars().count())
-                .max()
-                .unwrap_or_default();
-            // Seven units a letter is a little more than the font needs.
-            let needed = f32::from(u16::try_from(longest).unwrap_or(u16::MAX)).mul_add(7.0, 8.0);
-            let every = (1..=count)
-                .find(|every| f32::from(*every) * band >= needed)
-                .unwrap_or(count);
-            let width = needed.max(band);
-            let names =
-                categories
-                    .iter()
-                    .zip(0..count)
-                    .step_by(every.into())
-                    .map(|(name, index)| {
-                        let middle = (f32::from(index) + 0.5) * band;
-                        let name = Text::new(name.clone())
-                            .style(style.clone())
-                            .align(TextAlign::Center)
-                            .max_lines(Some(1));
-                        Positioned::new(name)
-                            .left(middle - width / 2.0)
-                            .width(width)
-                            .top(0.0)
-                    });
-            Stack::new(names).clip_behavior(Clip::None).into()
-        });
-        Padding::new(
-            EdgeInsets::only(AXIS_WIDTH, 0.0, 0.0, 0.0),
-            SizedBox::new().height(LABEL_HEIGHT).child(names),
-        )
-        .into()
-    }
-}
-
-/// The numbers beside the grid lines.
-fn ticks(theme: &Theme, scale: Scale) -> Widget {
-    let style = Theme::small(theme.muted_foreground);
-    LayoutBuilder::new(move |_, constraints| {
-        let height = constraints.max_height();
-        let ticks = scale.ticks().map(|tick| {
-            let middle = (1.0 - scale.share(tick)) * height;
-            Positioned::new(
-                Text::new(number(tick))
-                    .style(style.clone())
-                    .align(TextAlign::Right)
-                    .max_lines(Some(1)),
-            )
-            .left(0.0)
-            .right(8.0)
-            .top(middle - LABEL_HEIGHT / 2.0)
-        });
-        Stack::new(ticks)
-            .fit(StackFit::Expand)
-            .clip_behavior(Clip::None)
-            .into()
-    })
-    .into()
 }
 
 #[derive(PartialEq)]
@@ -317,11 +168,7 @@ fn draw(scene: &Scene, canvas: &mut Canvas, size: Size) {
         let wash = Rect::from_origin_size(Offset::new(x, 0.0), Size::new(band, size.height));
         canvas.draw_rect(wash, &Paint::new().color(scene.accent));
     }
-    for tick in scene.scale.ticks() {
-        let y = (1.0 - scene.scale.share(tick)) * size.height;
-        let line = stroke(scene.grid, 1.0);
-        canvas.draw_line(Offset::new(0.0, y), Offset::new(size.width, y), &line);
-    }
+    grid(canvas, size, scene.scale, scene.grid);
     if let Some(x) = hovered
         && !bars
     {
@@ -334,46 +181,6 @@ fn draw(scene: &Scene, canvas: &mut Canvas, size: Size) {
         Mark::StackedBar => stacked(scene, canvas, size),
         Mark::Line | Mark::Area => lines(scene, canvas, size),
     }
-}
-
-/// The thickest a bar gets; the rest of the band stays empty.
-const BAR: f32 = 24.0;
-/// The space between bars that touch.
-const GAP: f32 = 2.0;
-/// The corner radius at the end of a bar away from the baseline.
-const CORNER: f32 = 4.0;
-
-/// A bar from the baseline to `end`, rounded at the end.
-fn bar(
-    canvas: &mut Canvas,
-    x: f32,
-    width: f32,
-    [base, end]: [f32; 2],
-    rounded: bool,
-    color: Color,
-) {
-    let (top, bottom) = (base.min(end), base.max(end));
-    let corner = if rounded {
-        CORNER.min(bottom - top).min(width / 2.0)
-    } else {
-        0.0
-    };
-    let upwards = end <= base;
-    let (above, below) = if upwards {
-        (corner, 0.0)
-    } else {
-        (0.0, corner)
-    };
-    let shape = RRect::new(
-        Rect::from_origin_size(Offset::new(x, top), Size::new(width, bottom - top)),
-        CornerRadii {
-            top_left: above,
-            top_right: above,
-            bottom_left: below,
-            bottom_right: below,
-        },
-    );
-    canvas.draw_rrect(shape, &Paint::new().color(color));
 }
 
 fn side_by_side(scene: &Scene, canvas: &mut Canvas, size: Size) {
@@ -495,10 +302,7 @@ fn trace(points: &[Offset], smooth: bool) -> incular::painting::PathBuilder {
 
 impl From<Cartesian> for Widget {
     fn from(value: Cartesian) -> Self {
-        Self::with_mounted_value(
-            || Signal::new(None),
-            move |hovered, context| value.build(Theme::of(context), hovered),
-        )
+        Builder::new(move |context| value.build(Theme::of(context)).into()).into()
     }
 }
 

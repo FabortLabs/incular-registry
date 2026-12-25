@@ -34,8 +34,13 @@ pub enum SourceError {
 const BUILT_IN: [&str; 3] = ["alloc", "core", "std"];
 
 impl Source {
-    /// Reads the source of an item in `group`, if it is in one.
-    pub fn parse(text: &str, group: Option<&str>) -> Result<Self, SourceError> {
+    /// Reads the source of an item in `group`, if it is in one. `groups` has
+    /// the names of all of them.
+    pub fn parse(
+        text: &str,
+        group: Option<&str>,
+        groups: &BTreeSet<&str>,
+    ) -> Result<Self, SourceError> {
         let file = syn::parse_file(text)?;
         let summary = summary(&file.attrs);
         if summary.is_empty() {
@@ -55,7 +60,10 @@ impl Source {
                     return Err(SourceError::AbsolutePath(path[1..].join("::")));
                 }
                 (1, None, Some(name)) | (2, Some(_), Some(name)) => {
-                    source.items.insert(name.clone());
+                    let other = path.get(up + 1).filter(|_| groups.contains(name.as_str()));
+                    source.items.insert(
+                        other.map_or_else(|| name.clone(), |item| format!("{name}/{item}")),
+                    );
                 }
                 (1, Some(group), Some(name)) => {
                     source.items.insert(format!("{group}/{name}"));

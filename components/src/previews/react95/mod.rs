@@ -1,0 +1,11 @@
+previews!["react95/";
+    button,
+    checkbox,
+    group_box,
+    hourglass,
+    progress_bar,
+    radio_group,
+    tabs,
+    text_input,
+    window,
+];

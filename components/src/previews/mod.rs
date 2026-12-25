@@ -58,6 +58,7 @@ pub struct Preview {
     pub build: fn() -> Widget,
 }
 
+mod bklit;
 mod diceui;
 mod eightbit;
 mod elevenlabs;
@@ -65,11 +66,14 @@ mod evilcharts;
 mod kibo;
 mod magicui;
 mod neobrutalism;
+mod react95;
+mod toolui;
 
 /// Every preview: the plain components, then those of each group.
 pub fn previews() -> impl Iterator<Item = &'static Preview> {
     [
         PREVIEWS,
+        bklit::PREVIEWS,
         diceui::PREVIEWS,
         eightbit::PREVIEWS,
         elevenlabs::PREVIEWS,
@@ -77,6 +81,8 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         kibo::PREVIEWS,
         magicui::PREVIEWS,
         neobrutalism::PREVIEWS,
+        react95::PREVIEWS,
+        toolui::PREVIEWS,
     ]
     .into_iter()
     .flatten()

@@ -69,12 +69,20 @@ impl Scale {
     /// The smallest round scale that holds 0 and every value.
     #[must_use]
     pub fn around(values: impl IntoIterator<Item = f32>) -> Self {
+        Self::fitting(values.into_iter().chain([0.0]))
+    }
+
+    /// The smallest round scale that holds every value. Not for bars, whose
+    /// length means nothing without a 0.
+    #[must_use]
+    pub fn fitting(values: impl IntoIterator<Item = f32>) -> Self {
         let (low, high) = values
             .into_iter()
             .filter(|value| value.is_finite())
-            .fold((0.0_f32, 0.0_f32), |(low, high), value| {
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(low, high), value| {
                 (low.min(value), high.max(value))
             });
+        let low = if low.is_finite() { low } else { 0.0 };
         let span = if high > low { high - low } else { 1.0 };
         let rough = span / 4.0;
         let power = 10.0_f32.powf(rough.log10().floor());
@@ -99,10 +107,18 @@ impl Scale {
     /// The round numbers, from the low end to the high one.
     pub fn ticks(self) -> impl DoubleEndedIterator<Item = f32> {
         let count = (0_u8..=20)
-            .rfind(|count| f32::from(*count).mul_add(self.step, self.low) <= self.high * 1.0001)
+            .rfind(|count| {
+                f32::from(*count).mul_add(self.step, self.low) <= self.step.mul_add(0.01, self.high)
+            })
             .unwrap_or_default();
         (0..=count).map(move |index| f32::from(index).mul_add(self.step, self.low))
     }
+}
+
+/// A count or an index as a number to draw with.
+#[must_use]
+pub fn float(count: usize) -> f32 {
+    f32::from(u16::try_from(count).unwrap_or(u16::MAX))
 }
 
 /// A number as an axis or tooltip shows it: `1,250`, `12.5K`, `3M`.

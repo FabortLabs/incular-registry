@@ -182,6 +182,28 @@ fn a_directory_is_a_group() {
 }
 
 #[test]
+fn items_use_other_groups() {
+    let catalog = grouped()
+        .write(
+            "src/ui/more/mod.rs",
+            "//! More\n//!\n//! Ported.\n\npub mod pill;\n",
+        )
+        .write(
+            "src/ui/more/pill.rs",
+            "//! A pill.\n\nuse super::super::{kit::{base::Base, chip}, theme::Theme};\n",
+        )
+        .catalog();
+    let pill = catalog
+        .entries
+        .iter()
+        .find(|entry| entry.item.summary.name == "more/pill");
+    assert_eq!(
+        pill.map(|pill| pill.item.requires.clone()),
+        Some(["kit/base", "kit/chip", "theme"].map(String::from).into())
+    );
+}
+
+#[test]
 fn a_group_says_what_it_is_and_stays_inside() {
     let undocumented = grouped().write("src/ui/kit/mod.rs", "pub mod base;\npub mod chip;\n");
     assert!(matches!(undocumented.error(), CatalogError::Group(name) if name == "kit"));
