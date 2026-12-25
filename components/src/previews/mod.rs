@@ -64,6 +64,7 @@ mod elevenlabs;
 mod evilcharts;
 mod kibo;
 mod magicui;
+mod motionprimitives;
 mod neobrutalism;
 
 /// Every preview: the plain components, then those of each group.
@@ -76,6 +77,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         evilcharts::PREVIEWS,
         kibo::PREVIEWS,
         magicui::PREVIEWS,
+        motionprimitives::PREVIEWS,
         neobrutalism::PREVIEWS,
     ]
     .into_iter()
