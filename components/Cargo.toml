@@ -14,10 +14,16 @@ workspace = true
 [[bin]]
 name = "gallery"
 path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+default = ["desktop"]
+# Runs in windows. The site's live examples run in a browser instead.
+desktop = ["incular/desktop"]
 
 [dependencies]
 # What `cargo incular new` gives an app: the published release.
-incular = { version = "0.1.6", default-features = false, features = ["controls", "desktop"] }
+incular = { version = "0.1.6", default-features = false, features = ["controls"] }
 
 [dev-dependencies]
 incular-wgpu = "0.1.6"

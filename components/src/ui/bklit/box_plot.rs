@@ -54,7 +54,8 @@ fn quantile(sorted: &[f32], share: f32) -> Option<f32> {
     Some((high - low).mul_add(place - float(below), low))
 }
 
-/// Its parent must bound it. Hover a box to see its numbers.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise. Hover a box to see its numbers.
 #[derive(Clone, Debug)]
 pub struct BoxPlot {
     label: String,

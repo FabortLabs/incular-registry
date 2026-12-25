@@ -1,6 +1,6 @@
 //! A chart whose parts explain themselves in a line below it.
 
-use super::super::theme::Theme;
+use super::super::{evilcharts::chart::HEIGHT, theme::Theme};
 use incular::{
     prelude::*,
     widgets::{ExcludeSemantics, MouseRegion},
@@ -38,7 +38,7 @@ impl Hovered {
     }
 }
 
-/// Its parent must bound it.
+/// As large as its parent allows, and [`HEIGHT`] high where that sets no limit.
 #[derive(Clone)]
 pub struct Captioned {
     /// What the chart shows, for assistive technology.
@@ -76,10 +76,11 @@ impl Captioned {
 
 impl From<Captioned> for Widget {
     fn from(value: Captioned) -> Self {
-        Self::with_mounted_value(
+        let chart = Self::with_mounted_value(
             || Hovered(Signal::new(None)),
             move |hovered, context| value.build(&Theme::of(context), hovered),
-        )
+        );
+        LimitedBox::new(chart).max_height(HEIGHT).into()
     }
 }
 

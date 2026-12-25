@@ -219,3 +219,18 @@ fn theme_colors_have_enough_contrast() {
         }
     }
 }
+
+#[test]
+fn every_preview_can_be_in_a_page_that_scrolls() {
+    let failed: Vec<&str> = previews()
+        .filter(|preview| {
+            std::panic::catch_unwind(|| {
+                let page = SingleChildScrollView::new((preview.build)());
+                Harness::sized(Theme::light(), [480, 400], page);
+            })
+            .is_err()
+        })
+        .map(|preview| preview.name)
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join(" "));
+}

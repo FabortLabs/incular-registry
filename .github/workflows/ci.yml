@@ -74,10 +74,54 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  demo:
+    name: Build the live examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --package incular-registry-demo --target wasm32-unknown-unknown --locked
+      - run: demo/build.sh dist
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: demo
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+
+  browser:
+    name: Test the site in a browser
+    needs: [icons, demo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: icons
+          path: dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: demo
+          path: dist
+      - run: cargo build --release --package incular-registry --locked
+      - run: npm ci
+        working-directory: browser
+      - name: Test
+        working-directory: browser
+        run: |
+          ../target/release/incular-registry serve \
+            --components ../components --extras ../dist --listen 127.0.0.1:8080 &
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 \
+            http://127.0.0.1:8080/healthz
+          npm test
+
   image:
     name: Container image
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --tag incular-registry .
@@ -88,12 +132,13 @@ jobs:
             http://127.0.0.1:8080/v1/items/button.json | jq --exit-status '.name == "button"'
           curl --fail --silent --compressed \
             http://127.0.0.1:8080/v1/icons/lucide/index.json | jq --exit-status '.name == "lucide"'
+          curl --fail --silent --output /dev/null http://127.0.0.1:8080/demo/demo_bg.wasm
           docker stop registry
           test "$(docker inspect --format '{{.State.ExitCode}}' registry)" = 0
 
   publish:
     name: Publish to the dist branch
-    needs: [test, policy, icons, image]
+    needs: [test, policy, browser, image]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -111,7 +156,14 @@ jobs:
         with:
           name: icons
           path: dist
-      - run: cargo run --package incular-registry --locked -- build --out dist
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: demo
+          path: dist
+      - name: Build the site
+        run: >
+          cargo run --package incular-registry --locked -- build --out dist
+          --url "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
       # Git sends only the files that the branch does not have yet.
       - name: Fetch what is published
         run: |

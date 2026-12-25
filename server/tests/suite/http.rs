@@ -8,15 +8,19 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use incular_registry::{
-    Icons, IconsError, Site, http,
+    Extras, IconsError, Site, http,
     schema::{Index, Item},
 };
 use std::{fs, path::Path};
 use tempfile::TempDir;
 use tower::ServiceExt;
 
+fn site(extras: &Extras) -> Site {
+    Site::render(&Package::new().catalog(), extras, "").expect("the site renders")
+}
+
 fn app() -> Router {
-    http::router(Site::render(&Package::new().catalog(), None).expect("the site renders"))
+    http::router(site(&Extras::default()))
 }
 
 async fn send(request: Request<Body>) -> Response<Body> {
@@ -89,7 +93,7 @@ async fn text_is_compressed_when_the_client_accepts_it() {
 
 #[tokio::test]
 async fn pages_show_sources_escaped() {
-    let page = get("/items/card_list.html").await;
+    let page = get("/components/card_list.html").await;
     assert_eq!(page.status(), StatusCode::OK);
     assert!(header(&page, header::CONTENT_SECURITY_POLICY).contains("default-src 'none'"));
     let page = String::from_utf8(body(page).await).expect("text");
@@ -160,8 +164,7 @@ fn icons() -> TempDir {
 }
 
 async fn get_with_icons(root: &Path, path: &str) -> Response<Body> {
-    let icons = Icons::load(root).expect("the icons");
-    let site = Site::render(&Package::new().catalog(), Some(&icons)).expect("the site renders");
+    let site = site(&Extras::find(root).expect("the icons"));
     let request = Request::get(path).body(Body::empty()).expect("a request");
     http::router(site)
         .oneshot(request)
@@ -177,13 +180,13 @@ async fn icons_are_listed_by_maker_and_library() {
         assert_eq!(page.status(), StatusCode::OK, "{path}");
         String::from_utf8(body(page).await).expect("text")
     };
-    assert!(text("/").await.contains("2,468 icons from 2 libraries"));
+    assert!(text("/").await.contains("<strong>2,468</strong> icons"));
     let page = text("/icons/index.html").await;
     assert_eq!(page.matches("Ada &amp; Co").count(), 1);
-    assert!(page.contains("<a href=\"two.html\">&lt;two&gt;</a>"));
+    assert!(page.contains("<strong>&lt;two&gt;</strong>"));
     let page = text("/icons/two.html").await;
     assert!(page.contains("data-library=\"two\"") && page.contains("Be kind."));
-    assert!(text("/icons.js").await.contains("v1/icons/"));
+    assert!(text("/drawing.js").await.contains("v1/icons/"));
     assert_eq!(
         get("/icons/index.html").await.status(),
         StatusCode::NOT_FOUND
@@ -211,12 +214,48 @@ async fn icons_are_served_from_their_directory() {
 }
 
 #[test]
-fn icons_must_be_where_they_are_said_to_be() {
+fn damaged_icons_are_an_error_and_none_are_not() {
     let directory = tempfile::tempdir().expect("a directory");
-    let missing = Icons::load(directory.path()).expect_err("no icons");
+    let none = Extras::find(directory.path()).expect("nothing is fine");
+    assert!(none.icons.is_none() && !none.live);
+    fs::create_dir_all(directory.path().join("v1/icons")).expect("a directory");
+    let missing = Extras::find(directory.path()).expect_err("no icons");
     assert!(matches!(missing, IconsError::Read { .. }), "{missing}");
     let icons = icons();
     fs::write(icons.path().join("v1/icons/index.json"), "[]").expect("the file is written");
-    let damaged = Icons::load(icons.path()).expect_err("no index");
+    let damaged = Extras::find(icons.path()).expect_err("no index");
     assert!(matches!(damaged, IconsError::Parse { .. }), "{damaged}");
+}
+
+#[tokio::test]
+async fn examples_run_where_there_is_the_module_for_it() {
+    assert!(
+        !String::from_utf8(body(get("/components/card_list.html").await).await)
+            .expect("text")
+            .contains("data-live")
+    );
+    let directory = tempfile::tempdir().expect("a directory");
+    fs::create_dir(directory.path().join("demo")).expect("a directory");
+    fs::write(directory.path().join("demo/demo.js"), "export {}").expect("the file is written");
+    fs::write(directory.path().join("demo/demo_bg.wasm"), "wasm").expect("the file is written");
+    let page = get_with_icons(directory.path(), "/components/card_list.html").await;
+    let page = String::from_utf8(body(page).await).expect("text");
+    assert!(page.contains("data-live=\"../live.html?show=card_list\""));
+    let module = get_with_icons(directory.path(), "/demo/demo_bg.wasm").await;
+    assert_eq!(header(&module, header::CONTENT_TYPE), "application/wasm");
+}
+
+#[tokio::test]
+async fn pages_can_be_read_as_markdown() {
+    let page = get("/components/card_list.md").await;
+    assert_eq!(
+        header(&page, header::CONTENT_TYPE),
+        "text/markdown; charset=utf-8"
+    );
+    let page = String::from_utf8(body(page).await).expect("text");
+    assert!(page.starts_with("# Card list\n\nA list of cards, one per row.\n"));
+    assert!(page.contains("```sh\ncargo incular add card_list\n```"));
+    assert!(page.contains("<example> & more"));
+    let list = String::from_utf8(body(get("/llms.txt").await).await).expect("text");
+    assert!(list.contains("- [card_list](components/card_list.md): A list of cards, one per row."));
 }

@@ -1,4 +1,5 @@
-//! The icon libraries that `import-icons` wrote, for the pages about them.
+//! What other programs add to the site: the icon libraries that
+//! `import-icons` wrote, and the examples that `wasm-bindgen` did.
 
 use serde::Deserialize;
 use std::{
@@ -8,7 +9,9 @@ use std::{
 use thiserror::Error;
 
 /// Where the icons are in a registry. `import-icons` writes them there.
-pub const DIRECTORY: &str = "v1/icons";
+pub const ICONS: &str = "v1/icons";
+/// Where the module with the live examples is.
+pub const DEMO: &str = "demo";
 
 #[derive(Debug, Error)]
 pub enum IconsError {
@@ -21,11 +24,38 @@ pub enum IconsError {
     },
 }
 
-/// The icon libraries under the directory `root`, which stays the only place
-/// that has the icons: there are too many to keep in memory.
+/// What the directory `root` has besides the components. It stays there: it is
+/// too much to keep in memory.
+#[derive(Clone, Debug, Default)]
+pub struct Extras {
+    pub root: PathBuf,
+    pub icons: Option<Icons>,
+    /// Whether the components' examples can run in the browser.
+    pub live: bool,
+}
+
+impl Extras {
+    /// Finds what there is in `root`.
+    ///
+    /// # Errors
+    ///
+    /// Fails when there are icons, but not as `import-icons` writes them.
+    pub fn find(root: &Path) -> Result<Self, IconsError> {
+        Ok(Self {
+            icons: root
+                .join(ICONS)
+                .is_dir()
+                .then(|| Icons::load(root))
+                .transpose()?,
+            live: root.join(DEMO).join("demo.js").is_file(),
+            root: root.to_owned(),
+        })
+    }
+}
+
+/// The icon libraries.
 #[derive(Clone, Debug)]
 pub struct Icons {
-    pub root: PathBuf,
     pub libraries: Vec<Library>,
 }
 
@@ -54,13 +84,8 @@ struct Index {
 }
 
 impl Icons {
-    /// Reads the list of libraries under `root`.
-    ///
-    /// # Errors
-    ///
-    /// Fails when `import-icons` did not write any there.
-    pub fn load(root: &Path) -> Result<Self, IconsError> {
-        let path = root.join(DIRECTORY).join("index.json");
+    fn load(root: &Path) -> Result<Self, IconsError> {
+        let path = root.join(ICONS).join("index.json");
         let text = fs::read(&path).map_err(|source| IconsError::Read {
             path: path.clone(),
             source,
@@ -68,7 +93,6 @@ impl Icons {
         let index: Index =
             serde_json::from_slice(&text).map_err(|source| IconsError::Parse { path, source })?;
         Ok(Self {
-            root: root.to_owned(),
             libraries: index.sets,
         })
     }

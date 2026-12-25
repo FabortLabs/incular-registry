@@ -9,14 +9,15 @@ COPY . .
 ADD --checksum=sha256:47472a367bb522e2c187255ec15ec1f81d1b3904b96dd169bf9597c1579a0f2a \
     https://registry.npmjs.org/@iconify/json/-/json-2.2.573.tgz /iconify.tgz
 RUN cargo build --release --locked --package incular-registry --package incular-registry-icons \
-    && target/release/import-icons /iconify.tgz --out /icons
+    && target/release/import-icons /iconify.tgz --out /extras \
+    && demo/build.sh /extras
 
 FROM debian:trixie-slim
 COPY --from=build /registry/target/release/incular-registry /usr/local/bin/
 COPY components /srv/components
-COPY --from=build /icons /srv/icons
+COPY --from=build /extras /srv/extras
 ENV INCULAR_REGISTRY_COMPONENTS=/srv/components \
-    INCULAR_REGISTRY_ICONS=/srv/icons \
+    INCULAR_REGISTRY_EXTRAS=/srv/extras \
     INCULAR_REGISTRY_LISTEN=0.0.0.0:8080
 USER nobody
 EXPOSE 8080

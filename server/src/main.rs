@@ -1,7 +1,7 @@
 //! `incular-registry`: checks, builds and serves the component registry.
 
 use clap::{Parser, Subcommand};
-use incular_registry::{Catalog, CatalogError, Icons, IconsError, Site, SiteError, http, icons};
+use incular_registry::{Catalog, CatalogError, Extras, IconsError, Site, SiteError, http};
 use std::{error::Error, io, net::SocketAddr, path::PathBuf, process::ExitCode};
 use thiserror::Error;
 use tokio::{net::TcpListener, runtime::Runtime, signal};
@@ -28,10 +28,14 @@ enum Command {
     /// Check that every component can be published.
     Check,
     /// Write the registry as static files, for any web host. Icons that
-    /// `import-icons` wrote to the same place get their pages.
+    /// `import-icons` wrote to the same place get their pages, and the module
+    /// in its `demo` runs the examples.
     Build {
         #[arg(long, default_value = "dist")]
         out: PathBuf,
+        /// The address the site will have, for what cannot be relative.
+        #[arg(long, default_value = "")]
+        url: String,
     },
     /// Serve the registry over HTTP.
     Serve {
@@ -41,9 +45,9 @@ enum Command {
             default_value = "127.0.0.1:8080"
         )]
         listen: SocketAddr,
-        /// The directory `import-icons` wrote to, to serve its icons too.
-        #[arg(long, env = "INCULAR_REGISTRY_ICONS")]
-        icons: Option<PathBuf>,
+        /// A directory with `v1/icons` and `demo`, to serve those too.
+        #[arg(long, env = "INCULAR_REGISTRY_EXTRAS")]
+        extras: Option<PathBuf>,
     },
 }
 
@@ -51,6 +55,8 @@ enum Command {
 enum AppError {
     #[error("the components cannot be published")]
     Catalog(#[from] CatalogError),
+    #[error("there is neither `v1/icons` nor `demo` in {}", .0.display())]
+    NoExtras(PathBuf),
     #[error("the icons cannot be published")]
     Icons(#[from] IconsError),
     #[error("the registry cannot be built")]
@@ -85,22 +91,30 @@ fn run(cli: Cli) -> Result<(), AppError> {
     let catalog = Catalog::load(&cli.components)?;
     match cli.command {
         Command::Check => {
-            Site::render(&catalog, None)?;
+            Site::render(&catalog, &Extras::default(), "")?;
             println!("{} components are ready to publish", catalog.entries.len());
         }
-        Command::Build { out } => {
-            let icons = out
-                .join(icons::DIRECTORY)
-                .is_dir()
-                .then(|| Icons::load(&out))
-                .transpose()?;
-            let site = Site::render(&catalog, icons.as_ref())?;
+        Command::Build { out, url } => {
+            let base = match url.trim_end_matches('/') {
+                "" => String::new(),
+                url => format!("{url}/"),
+            };
+            let site = Site::render(&catalog, &Extras::find(&out)?, &base)?;
             site.write(&out)?;
             println!("Wrote {} files to {}", site.paths().count(), out.display());
         }
-        Command::Serve { listen, icons } => {
-            let icons = icons.as_deref().map(Icons::load).transpose()?;
-            let site = Site::render(&catalog, icons.as_ref())?;
+        Command::Serve { listen, extras } => {
+            let extras = match extras {
+                Some(root) => {
+                    let extras = Extras::find(&root)?;
+                    if extras.icons.is_none() && !extras.live {
+                        return Err(AppError::NoExtras(root));
+                    }
+                    extras
+                }
+                None => Extras::default(),
+            };
+            let site = Site::render(&catalog, &extras, "")?;
             tracing_subscriber::fmt()
                 .with_max_level(LevelFilter::INFO)
                 .init();

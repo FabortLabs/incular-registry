@@ -36,6 +36,30 @@ pub struct Entry {
     pub previews: Vec<Vec<u8>>,
 }
 
+impl Entry {
+    /// How high the example is at the width of its images, 480 pixels.
+    #[must_use]
+    pub fn height(&self) -> u32 {
+        const WIDTH: u32 = 480;
+        const USUAL: u32 = 300;
+        self.previews
+            .first()
+            .and_then(|image| png_size(image))
+            .and_then(|(width, height)| (height * WIDTH).checked_div(width))
+            .unwrap_or(USUAL)
+    }
+}
+
+/// The width and height that the start of a PNG file gives.
+fn png_size(image: &[u8]) -> Option<(u32, u32)> {
+    let sizes = image.strip_prefix(b"\x89PNG\r\n\x1a\n")?.get(8..16)?;
+    let (width, height) = sizes.split_first_chunk::<4>()?;
+    Some((
+        u32::from_be_bytes(*width),
+        u32::from_be_bytes(*height.first_chunk()?),
+    ))
+}
+
 #[derive(Debug, Error)]
 pub enum CatalogError {
     #[error("cannot read {}", path.display())]

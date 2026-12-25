@@ -26,7 +26,8 @@ pub enum Mark {
     Area,
 }
 
-/// What the bar, line and area charts show. Its parent must bound it.
+/// What the bar, line and area charts show. As large as its parent allows. In
+/// a page that scrolls it is 240 high unless you say otherwise.
 #[derive(Clone, Debug)]
 pub struct Cartesian {
     label: String,

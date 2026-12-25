@@ -19,7 +19,8 @@ pub enum Step {
     Total,
 }
 
-/// Its parent must bound it. Hover a bar to see its numbers.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise. Hover a bar to see its numbers.
 #[derive(Clone, Debug)]
 pub struct WaterfallChart {
     label: String,

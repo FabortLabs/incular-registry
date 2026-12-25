@@ -75,6 +75,13 @@ pub struct Names {
     pub sets: BTreeMap<String, Vec<String>>,
 }
 
+/// `v1/icons/samples.json`: a few icons of each library, to list them with.
+#[derive(Debug, Serialize)]
+pub struct Samples {
+    pub schema: u32,
+    pub sets: BTreeMap<String, BTreeMap<String, Icon>>,
+}
+
 /// A library, ready to write.
 #[derive(Debug)]
 pub struct Published {
@@ -255,6 +262,45 @@ fn conditions(license: &License) -> Option<&'static str> {
     }
 }
 
+/// Names that many libraries have, so that those can be compared.
+const FAMILIAR: [&str; 8] = [
+    "house", "home", "heart", "bell", "user", "search", "star", "settings",
+];
+/// How many icons to show of a library.
+const SAMPLES: usize = 6;
+/// How large a sample may be, in bytes of path data.
+const SMALL: usize = 4096;
+
+impl Published {
+    /// A few icons that show what the library is like: familiar ones, and
+    /// else some from all over it.
+    #[must_use]
+    pub fn samples(&self) -> BTreeMap<String, Icon> {
+        let icons = &self.set.icons;
+        let familiar = FAMILIAR.iter().filter_map(|name| {
+            // Streamline and others call it `home-1` or `interface-home`.
+            icons.iter().find(|icon| icon == name).or_else(|| {
+                icons
+                    .iter()
+                    .find(|icon| icon.split('-').any(|word| word == *name))
+            })
+        });
+        let step = (icons.len() / (SAMPLES * 4)).max(1);
+        let spread = icons.iter().skip(step / 2).step_by(step);
+        let mut samples = BTreeMap::new();
+        for name in familiar.chain(spread).chain(icons) {
+            if samples.len() == SAMPLES {
+                break;
+            }
+            let icon = self.pieces.iter().find_map(|piece| piece.get(name));
+            if let Some(icon) = icon.filter(|icon| icon.weight() <= SMALL) {
+                samples.insert(name.clone(), icon.clone());
+            }
+        }
+        samples
+    }
+}
+
 /// Writes a library's files under `out`.
 ///
 /// # Errors
@@ -274,7 +320,16 @@ pub fn write(published: &Published, out: &Path) -> Result<(), PublishError> {
 /// # Errors
 ///
 /// Names the file that could not be written.
-pub fn write_index(sets: Vec<Set>, out: &Path) -> Result<(), PublishError> {
+pub fn write_index(
+    sets: Vec<Set>,
+    samples: BTreeMap<String, BTreeMap<String, Icon>>,
+    out: &Path,
+) -> Result<(), PublishError> {
+    let samples = Samples {
+        schema: SCHEMA,
+        sets: samples,
+    };
+    write_json(&out.join("v1/icons/samples.json"), &samples)?;
     let index = Index {
         schema: SCHEMA,
         sets: sets.iter().map(|set| set.summary.clone()).collect(),

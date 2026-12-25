@@ -6,7 +6,8 @@ use super::{
 };
 use incular::prelude::*;
 
-/// Its parent must bound it.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise.
 #[derive(Clone, Debug)]
 pub struct BarChart(Cartesian);
 

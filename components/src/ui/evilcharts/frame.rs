@@ -2,7 +2,7 @@
 
 use super::{
     super::{drawing::stroke, theme::Theme},
-    chart::{Scale, float, number, swatch},
+    chart::{HEIGHT, Scale, float, number, swatch},
 };
 use incular::{
     config::{Clip, StackFit},
@@ -25,7 +25,7 @@ pub struct Detail {
     pub value: String,
 }
 
-/// Its parent must bound it.
+/// As large as its parent allows, and [`HEIGHT`] high where that sets no limit.
 #[derive(Clone)]
 pub struct Frame {
     /// What the chart shows and its values, for assistive technology.
@@ -105,10 +105,11 @@ impl Frame {
 
 impl From<Frame> for Widget {
     fn from(value: Frame) -> Self {
-        Self::with_mounted_value(
+        let chart = Self::with_mounted_value(
             || Signal::new(None),
             move |hovered, context| value.build(Theme::of(context), hovered),
-        )
+        );
+        LimitedBox::new(chart).max_height(HEIGHT).into()
     }
 }
 

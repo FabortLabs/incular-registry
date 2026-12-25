@@ -2,16 +2,19 @@
 //!
 //! [`Catalog::load`] reads and checks the sources, [`Site::render`] makes
 //! every file the registry publishes, and [`Site::write`] or [`http::router`]
-//! publishes them. [`Icons`] are the icon libraries that `import-icons` adds.
+//! publishes them. [`Extras`] are the icons and live examples that
+//! other programs make.
 
 pub mod catalog;
+pub mod extras;
+pub mod highlight;
 pub mod http;
-pub mod icons;
 mod pages;
 pub mod schema;
 pub mod site;
 mod source;
+pub mod theme;
 
 pub use catalog::{Catalog, CatalogError};
-pub use icons::{Icons, IconsError};
+pub use extras::{Extras, Icons, IconsError};
 pub use site::{Site, SiteError};

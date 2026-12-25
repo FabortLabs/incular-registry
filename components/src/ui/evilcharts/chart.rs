@@ -4,6 +4,10 @@ use super::super::theme::{Theme, hex};
 use incular::prelude::*;
 use std::rc::Rc;
 
+/// How high a chart is where its parent sets no limit, as in a page that
+/// scrolls.
+pub const HEIGHT: f32 = 240.0;
+
 /// One named row of numbers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Series {

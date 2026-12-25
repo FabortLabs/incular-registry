@@ -33,7 +33,7 @@ fn build_writes_every_file() {
         "index.html",
         "v1/index.json",
         "v1/items/theme.json",
-        "items/card_list.html",
+        "components/card_list.html",
         "previews/card_list-dark.png",
     ] {
         assert!(out.join(file).is_file(), "{file}");

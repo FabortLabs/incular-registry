@@ -21,7 +21,8 @@ struct Link {
     value: f32,
 }
 
-/// Its parent must bound it. Hover a node to see its flows.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise. Hover a node to see its flows.
 #[derive(Clone, Debug)]
 pub struct Sankey {
     label: String,
@@ -163,7 +164,7 @@ impl Sankey {
                 hovered: hovered.get(),
             };
             let layers = once(filling(flows, draw)).chain(nodes.map(Widget::from));
-            Stack::new(layers.collect::<Vec<_>>())
+            Stack::new(layers)
                 .fit(StackFit::Expand)
                 .clip_behavior(Clip::None)
                 .into()

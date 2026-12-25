@@ -6,7 +6,7 @@ use incular_registry_icons::{
     publish::{self, PublishError},
     source::{self, SourceError, Sources},
 };
-use std::{error::Error, fs, io, path::PathBuf, process::ExitCode};
+use std::{collections::BTreeMap, error::Error, fs, io, path::PathBuf, process::ExitCode};
 use thiserror::Error;
 
 /// Turns SVG icon libraries into drawings for the component registry.
@@ -73,6 +73,7 @@ fn run(cli: &Cli) -> Result<(), AppError> {
     let libraries = source::libraries(&cli.package, &sources.package, &names)?;
 
     let mut sets = Vec::new();
+    let mut samples = BTreeMap::new();
     for (name, reason) in &sources.left_out {
         println!("Left out {name}: {reason}");
     }
@@ -91,6 +92,7 @@ fn run(cli: &Cli) -> Result<(), AppError> {
             println!("Left out {}/{name}: nothing is on it.", chosen.name);
         }
         publish::write(&published, &cli.out)?;
+        samples.insert(chosen.name.clone(), published.samples());
         sets.push(published.set);
     }
     let count: usize = sets.iter().map(|set| set.icons.len()).sum();
@@ -99,6 +101,6 @@ fn run(cli: &Cli) -> Result<(), AppError> {
         sets.len(),
         cli.out.display()
     );
-    publish::write_index(sets, &cli.out)?;
+    publish::write_index(sets, samples, &cli.out)?;
     Ok(())
 }

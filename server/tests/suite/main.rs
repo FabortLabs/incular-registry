@@ -5,3 +5,4 @@ mod command;
 mod http;
 mod package;
 mod published;
+mod reading;

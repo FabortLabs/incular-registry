@@ -127,3 +127,17 @@ fn the_list_of_libraries_is_in_order() {
     let missing = Sources::load(&root.join("none.toml")).expect_err("no file");
     assert!(matches!(missing, SourceError::Read { .. }));
 }
+
+#[test]
+fn samples_are_familiar_and_small() {
+    let large = format!("<path d='M2 2h4v12H2z{}'/>", "M2 2h4v12H2z".repeat(500));
+    let mut icons = vec![
+        format!("\"user\": {{\"body\": \"{large}\"}}"),
+        format!("\"zz-home\": {{\"body\": \"{SQUARE}\"}}"),
+    ];
+    icons.extend((10..40).map(|index| format!("\"i{index}\": {{\"body\": \"{SQUARE}\"}}")));
+    let published = published(&library(&icons.join(","), "")).expect("it can be published");
+    let samples = published.samples();
+    assert_eq!(samples.len(), 6);
+    assert!(samples.contains_key("zz-home") && !samples.contains_key("user"));
+}

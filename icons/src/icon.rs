@@ -11,6 +11,29 @@ pub struct Icon {
     pub parts: Vec<Part>,
 }
 
+impl Icon {
+    /// How long its path data is, in bytes.
+    #[must_use]
+    pub fn weight(&self) -> usize {
+        weight(&self.parts)
+    }
+}
+
+fn weight(parts: &[Part]) -> usize {
+    parts
+        .iter()
+        .map(|part| match part {
+            Part::Fill(fill) => fill.path.len(),
+            Part::Stroke(stroke) => stroke.path.len(),
+            Part::Layer(layer) => {
+                let clip = layer.clip.as_ref().map_or(0, |clip| clip.path.len());
+                let mask = layer.mask.as_ref().map_or(0, |mask| weight(&mask.parts));
+                weight(&layer.parts) + clip + mask
+            }
+        })
+        .sum()
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Part {

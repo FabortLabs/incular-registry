@@ -1,10 +1,11 @@
 //! Every file the registry publishes, ready to serve or write to disk.
 
 use crate::{
-    catalog::{Catalog, Entry, THEMES, sha256},
-    icons::Icons,
-    pages,
+    catalog::{Catalog, THEMES, sha256},
+    extras::Extras,
+    pages::{self, Parts},
     schema::{self, Index},
+    theme::Themes,
 };
 use serde::Serialize;
 use std::{
@@ -18,8 +19,9 @@ use thiserror::Error;
 #[derive(Clone, Debug)]
 pub struct Site {
     files: BTreeMap<String, Asset>,
-    /// The directory with the icons, which are served from there.
-    pub(crate) icons: Option<PathBuf>,
+    /// The directory with the icons and live examples, which are served from
+    /// there.
+    pub(crate) extras: PathBuf,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -43,17 +45,60 @@ pub enum SiteError {
 
 const HTML: &str = "text/html; charset=utf-8";
 const JSON: &str = "application/json";
+const CSS: &str = "text/css; charset=utf-8";
+const JAVASCRIPT: &str = "text/javascript; charset=utf-8";
+const MARKDOWN: &str = "text/markdown; charset=utf-8";
+const SVG: &str = "image/svg+xml";
+const TEXT: &str = "text/plain; charset=utf-8";
+
+/// The files that are the same for every registry.
+const ASSETS: [(&str, &str, &[u8]); 12] = [
+    ("style.css", CSS, include_bytes!("assets/style.css")),
+    ("icon.svg", SVG, include_bytes!("assets/icon.svg")),
+    ("theme.js", JAVASCRIPT, include_bytes!("assets/theme.js")),
+    ("site.js", JAVASCRIPT, include_bytes!("assets/site.js")),
+    (
+        "palette.js",
+        JAVASCRIPT,
+        include_bytes!("assets/palette.js"),
+    ),
+    (
+        "drawing.js",
+        JAVASCRIPT,
+        include_bytes!("assets/drawing.js"),
+    ),
+    ("icons.js", JAVASCRIPT, include_bytes!("assets/icons.js")),
+    ("themes.js", JAVASCRIPT, include_bytes!("assets/themes.js")),
+    ("live.js", JAVASCRIPT, include_bytes!("assets/live.js")),
+    ("live.css", CSS, include_bytes!("assets/live.css")),
+    ("live.html", HTML, include_bytes!("assets/live.html")),
+    // Keeps GitHub Pages from looking for a Jekyll site.
+    (".nojekyll", TEXT, b""),
+];
+
+/// One entry of `search.json`.
+#[derive(Serialize)]
+struct Found<'a> {
+    title: &'a str,
+    /// What to add it with, for a component.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<&'a str>,
+    description: String,
+    url: String,
+}
 
 impl Site {
-    /// Makes every file from the catalog, and the pages about `icons`.
+    /// Makes every file from the catalog, and the pages about the `extras`.
+    /// `base` is the address the site will have, ending with a slash; without
+    /// one it is at the top of its host.
     ///
     /// # Errors
     ///
     /// Fails when an item cannot be written as JSON.
-    pub fn render(catalog: &Catalog, icons: Option<&Icons>) -> Result<Self, SiteError> {
+    pub fn render(catalog: &Catalog, extras: &Extras, base: &str) -> Result<Self, SiteError> {
         let mut site = Self {
             files: BTreeMap::new(),
-            icons: icons.map(|icons| icons.root.clone()),
+            extras: extras.root.clone(),
         };
         let index = Index {
             schema: schema::VERSION,
@@ -65,26 +110,45 @@ impl Site {
                 .collect(),
         };
         site.add_json("v1/index.json".into(), &index)?;
+        for (path, content_type, body) in ASSETS {
+            site.add(path.into(), content_type, body.to_vec());
+        }
+        let themes = catalog
+            .entries
+            .iter()
+            .find(|entry| entry.item.summary.name == "theme")
+            .and_then(|entry| Themes::read(&entry.item.files.first()?.content));
+        let parts = Parts {
+            icons: extras.icons.is_some(),
+            themes: themes.is_some(),
+        };
+        if let Some(themes) = themes {
+            site.add_json("theme.json".into(), &themes)?;
+            site.add_page("themes.html", pages::themes(extras.live, parts));
+        }
+        site.add_page("index.html", pages::home(catalog, extras, parts));
+        site.add_page("docs.html", pages::docs(base, parts));
+        site.add_page("404.html", pages::not_found(path_of(base), parts));
+        site.add_page("components/index.html", pages::components(catalog, parts));
         site.add(
-            "index.html".into(),
-            HTML,
-            pages::index(catalog, icons).into_bytes(),
+            "llms.txt".into(),
+            TEXT,
+            pages::llms(catalog, base).into_bytes(),
         );
-        site.add("404.html".into(), HTML, pages::not_found().into_bytes());
-        site.add(
-            "style.css".into(),
-            "text/css; charset=utf-8",
-            include_bytes!("style.css").to_vec(),
-        );
-        for Entry { item, previews } in &catalog.entries {
+        for entry in &catalog.entries {
+            let item = &entry.item;
             let name = &item.summary.name;
             site.add_json(format!("v1/items/{name}.json"), item)?;
-            site.add(
-                format!("items/{name}.html"),
-                HTML,
-                pages::item(item).into_bytes(),
+            site.add_page(
+                &format!("components/{name}.html"),
+                pages::component(catalog, entry, extras.live, parts),
             );
-            for (theme, image) in THEMES.iter().zip(previews) {
+            site.add(
+                format!("components/{name}.md"),
+                MARKDOWN,
+                pages::markdown(item).into_bytes(),
+            );
+            for (theme, image) in THEMES.iter().zip(&entry.previews) {
                 site.add(
                     format!("previews/{name}-{theme}.png"),
                     "image/png",
@@ -92,30 +156,21 @@ impl Site {
                 );
             }
         }
-        if let Some(icons) = icons {
-            site.add_icon_pages(icons);
+        if let Some(icons) = &extras.icons {
+            site.add_page("icons/index.html", pages::icons(icons, parts));
+            for library in &icons.libraries {
+                site.add_page(
+                    &format!("icons/{}.html", library.name),
+                    pages::library(library, parts),
+                );
+            }
         }
+        site.add_json("search.json".into(), &found(catalog, extras))?;
         Ok(site)
     }
 
-    fn add_icon_pages(&mut self, icons: &Icons) {
-        self.add(
-            "icons.js".into(),
-            "text/javascript; charset=utf-8",
-            include_bytes!("icons.js").to_vec(),
-        );
-        self.add(
-            "icons/index.html".into(),
-            HTML,
-            pages::icons(icons).into_bytes(),
-        );
-        for library in &icons.libraries {
-            self.add(
-                format!("icons/{}.html", library.name),
-                HTML,
-                pages::library(library).into_bytes(),
-            );
-        }
+    fn add_page(&mut self, path: &str, page: String) {
+        self.add(path.to_owned(), HTML, page.into_bytes());
     }
 
     fn add_json(&mut self, path: String, value: &impl Serialize) -> Result<(), SiteError> {
@@ -166,4 +221,32 @@ impl Site {
         }
         Ok(())
     }
+}
+
+/// What the site's search finds, besides icons.
+fn found<'a>(catalog: &'a Catalog, extras: &'a Extras) -> Vec<Found<'a>> {
+    let components = catalog.entries.iter().map(|entry| {
+        let summary = &entry.item.summary;
+        Found {
+            title: &summary.title,
+            name: Some(&summary.name),
+            description: summary.description.clone(),
+            url: format!("components/{}.html", summary.name),
+        }
+    });
+    let libraries = extras.icons.iter().flat_map(|icons| {
+        icons.libraries.iter().map(|library| Found {
+            title: &library.title,
+            name: None,
+            description: format!("{} icons by {}", library.count, library.maker),
+            url: format!("icons/{}.html", library.name),
+        })
+    });
+    components.chain(libraries).collect()
+}
+
+/// The path in an address, such as `/registry/`.
+fn path_of(base: &str) -> &str {
+    let host = base.split_once("://").map_or(base, |(_, host)| host);
+    host.find('/').map_or("/", |at| &host[at..])
 }

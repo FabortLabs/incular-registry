@@ -38,7 +38,8 @@ impl Candle {
     }
 }
 
-/// Its parent must bound it. Hover a candle to see its numbers.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise. Hover a candle to see its numbers.
 #[derive(Clone, Debug)]
 pub struct CandlestickChart {
     label: String,

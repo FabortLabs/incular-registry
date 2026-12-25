@@ -11,7 +11,8 @@ use super::{
 use incular::prelude::*;
 use std::rc::Rc;
 
-/// Its parent must bound it. Parts without room for their name are named in
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise. Parts without room for their name are named in
 /// the line below on hover.
 #[derive(Clone, Debug)]
 pub struct Treemap {

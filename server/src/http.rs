@@ -1,7 +1,7 @@
 //! Serves a [`Site`] over HTTP.
 
 use crate::{
-    icons,
+    extras,
     site::{Asset, Site},
 };
 use axum::{
@@ -20,14 +20,18 @@ use tower_http::{
 
 /// How long a client may use a file before asking whether it changed.
 const CACHE_CONTROL: &str = "public, max-age=300";
-/// The pages need only their own files.
-const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; \
-     base-uri 'none'; frame-ancestors 'none'";
+/// The pages need only their own files. The live examples also size their
+/// canvas with a style attribute, and load fonts for scripts that the one they
+/// have lacks.
+const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; \
+     connect-src 'self' https://cdn.jsdelivr.net; style-src 'self'; \
+     style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; \
+     frame-src 'self'; base-uri 'none'; frame-ancestors 'self'";
 
 /// A service with every file of `site`, and `/healthz` for load balancers.
 pub fn router(site: Site) -> Router {
     let mut router = Router::new().route("/healthz", get(|| async { "ok" }));
-    if let Some(root) = &site.icons {
+    for directory in [extras::ICONS, extras::DEMO] {
         let files = ServiceBuilder::new()
             .layer(SetResponseHeaderLayer::overriding(
                 header::CACHE_CONTROL,
@@ -41,8 +45,8 @@ pub fn router(site: Site) -> Router {
                 header::X_CONTENT_TYPE_OPTIONS,
                 HeaderValue::from_static("nosniff"),
             ))
-            .service(ServeDir::new(root.join(icons::DIRECTORY)));
-        router = router.nest_service(&format!("/{}", icons::DIRECTORY), files);
+            .service(ServeDir::new(site.extras.join(directory)));
+        router = router.nest_service(&format!("/{directory}"), files);
     }
     router
         .fallback(file)

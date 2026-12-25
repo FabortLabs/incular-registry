@@ -3,7 +3,7 @@
 use super::super::{
     drawing::{fade, filling, stroke},
     evilcharts::{
-        chart::{Scale, color, legend, number},
+        chart::{HEIGHT, Scale, color, legend, number},
         frame::{AXIS_WIDTH, Detail, LABEL_HEIGHT, grid, ticks, tooltip},
     },
     theme::Theme,
@@ -261,10 +261,11 @@ fn draw(scene: &Scene, canvas: &mut Canvas, size: Size) {
 
 impl From<ScatterChart> for Widget {
     fn from(value: ScatterChart) -> Self {
-        Self::with_mounted_value(
+        let chart = Self::with_mounted_value(
             || Signal::new(None),
             move |hovered, context| value.build(Theme::of(context), hovered),
-        )
+        );
+        LimitedBox::new(chart).max_height(HEIGHT).into()
     }
 }
 

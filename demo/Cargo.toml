@@ -1,0 +1,20 @@
+[package]
+name = "incular-registry-demo"
+description = "The components' examples as a browser module, for the registry's site"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+incular = { version = "0.1.6", default-features = false, features = ["controls", "web"] }
+incular-registry-components = { version = "0.1.0", path = "../components", default-features = false }
+wasm-bindgen = "0.2"

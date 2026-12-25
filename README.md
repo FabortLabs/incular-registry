@@ -38,8 +38,12 @@ there and every component follows.
 
 ## Components
 
-Buttons, fields, pickers, menus, dialogs, tables, boards and more: the site
-that `serve` runs shows them all with their code, and so does one window:
+Buttons, fields, pickers, menus, dialogs, tables, boards and more. The site at
+<https://fabortlabs.github.io/incular-registry/> shows them all: each example
+runs in the page, beside its code and the command to add it. It also finds
+icons in every library, and edits the theme.
+
+One window has all examples, too:
 
 ```sh
 cargo run --bin gallery
@@ -95,7 +99,9 @@ original, which has to stay there.
 | `components/src/previews` | One example per component, shown as its usage. |
 | `components/previews` | Those examples as images, drawn by the tests. |
 | `icons` | The importer of icon libraries, and the list of them in `sets.toml`. |
-| `server` | Checks the components, builds the registry and serves it. |
+| `server` | Checks the components, builds the registry and its site, and serves both. |
+| `demo` | The examples as WebAssembly, for the site. |
+| `browser` | Tests of the site in Chrome. |
 
 ### Add a component
 
@@ -134,6 +140,23 @@ The importer draws every icon twice, from its SVG and from what it made of it,
 and stops if they differ. `icons/licences` has the notices that must stay with
 the icons of a library.
 
+### Work on the site
+
+The pages are in `server/src/pages`, their scripts and style sheet in
+`server/src/assets`. With the live examples and, if you like, the icons:
+
+```sh
+demo/build.sh dist
+cargo run -p incular-registry -- serve --extras dist
+```
+
+Then test it. `CHROME` is the path of another Chrome or Chromium than the one
+that is installed:
+
+```sh
+cd browser && npm ci && npm test
+```
+
 ## Host a registry
 
 A registry is a set of static files, so any web host will do:
@@ -142,14 +165,16 @@ A registry is a set of static files, so any web host will do:
 cargo run -p incular-registry -- build --out dist
 ```
 
-Import the icons to the same directory first, and they get their pages.
+Import the icons and build the live examples to the same directory first, and
+the site has them. `--url` is the address it will have.
 
 CI does this on every push to `master` and puts the result on the `dist`
-branch. To run it as a service instead, with revalidation, compression and
+branch, which GitHub Pages can publish: in the repository's settings, under
+Pages, deploy from the branch `dist` and the directory `/ (root)`. To run it as a service instead, with revalidation, compression and
 `/healthz`:
 
 ```sh
-cargo run -p incular-registry -- serve --listen 127.0.0.1:8080 --icons dist
+cargo run -p incular-registry -- serve --listen 127.0.0.1:8080 --extras dist
 docker build -t incular-registry . && docker run -p 8080:8080 incular-registry
 ```
 
@@ -175,6 +200,10 @@ url = "https://registry.example.com"
 `server/src/schema.rs` defines the first two, `icons/src/publish.rs` and
 `icons/src/icon.rs` the others. Clients ignore fields they do not know;
 anything that would break them gets a new version in the path.
+
+The site has some files of its own: `llms.txt` lists the components for
+programs that read, with a Markdown page for each, and `search.json` is what
+its search looks through.
 
 ## License
 

@@ -11,7 +11,8 @@ use super::{
 use incular::{config::StackFit, prelude::*};
 use std::rc::Rc;
 
-/// Its parent must bound it.
+/// As large as its parent allows. In a page that scrolls it is 240 high unless
+/// you say otherwise.
 #[derive(Clone, Debug)]
 pub struct FunnelChart {
     label: String,

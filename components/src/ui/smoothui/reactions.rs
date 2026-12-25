@@ -99,7 +99,7 @@ impl Reaction {
 }
 
 /// A ring and dots that fly outwards and fade.
-#[expect(
+#[allow(
     clippy::trivially_copy_pass_by_ref,
     reason = "every drawing takes this"
 )]
