@@ -1,13 +1,14 @@
 //! The controls of a video, over a picture that your app draws.
 
 use super::{
+    elapsed::elapsed,
     icon::{Glyph, icon},
     pressable::Pressable,
     slider::Slider,
     theme::Theme,
 };
 use incular::{config::StackFit, gestures::KeyEventResult, prelude::*, widgets::HitTestBehavior};
-use std::rc::Rc;
+use std::{rc::Rc, time::Duration};
 
 /// What the controls show and change. You own the signals: keep `position`
 /// up to date while the video plays, and seek when the user moves it.
@@ -191,15 +192,7 @@ fn button(label: &str, glyph: Glyph) -> Pressable {
 /// `seconds` as `m:ss`, or `h:mm:ss` from an hour up.
 #[must_use]
 pub fn clock(seconds: f64) -> String {
-    let whole = std::time::Duration::try_from_secs_f64(seconds)
-        .unwrap_or_default()
-        .as_secs();
-    let (hours, minutes, seconds) = (whole / 3600, whole / 60 % 60, whole % 60);
-    if hours > 0 {
-        format!("{hours}:{minutes:02}:{seconds:02}")
-    } else {
-        format!("{minutes}:{seconds:02}")
-    }
+    elapsed(Duration::try_from_secs_f64(seconds).unwrap_or_default())
 }
 
 impl From<VideoPlayer> for Widget {

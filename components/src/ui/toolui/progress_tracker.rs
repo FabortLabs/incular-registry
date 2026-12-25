@@ -1,7 +1,7 @@
 //! The steps of something that takes a while, and the time it took so far.
 
 use super::{
-    super::{code_block::code_style, theme::Theme},
+    super::{code_block::code_style, elapsed::elapsed, theme::Theme},
     panel::{panel, stack},
     task_state::TaskState,
 };
@@ -61,8 +61,8 @@ impl ProgressTracker {
             Expanded::new(Text::new(self.title.clone()).style(Theme::title(theme.card_foreground)))
                 .into(),
         ];
-        bar.extend(self.elapsed.map(|elapsed| {
-            Text::new(clock(elapsed))
+        bar.extend(self.elapsed.map(|time| {
+            Text::new(elapsed(time))
                 .style(code_style(theme.muted_foreground))
                 .into()
         }));
@@ -99,17 +99,6 @@ fn connected(theme: &Theme, row: Widget) -> Widget {
         Padding::new(EdgeInsets::only(0.0, 0.0, 0.0, GAP), row).into(),
     ])
     .into()
-}
-
-/// Minutes and seconds, and hours when there are any.
-fn clock(elapsed: Duration) -> String {
-    let seconds = elapsed.as_secs();
-    let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
-    if hours > 0 {
-        format!("{hours}:{minutes:02}:{seconds:02}")
-    } else {
-        format!("{minutes}:{seconds:02}")
-    }
 }
 
 impl From<ProgressTracker> for Widget {
