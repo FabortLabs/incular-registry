@@ -5,9 +5,10 @@ use super::{
     motion::{Looping, step},
 };
 use incular::{
+    painting::{BlendMode, LinearGradient},
     prelude::*,
     text::{RichText, TextSpan},
-    widgets::{ExcludeSemantics, TweenAnimationBuilder},
+    widgets::{ExcludeSemantics, ShaderMask, TweenAnimationBuilder},
 };
 use std::time::Duration;
 
@@ -189,4 +190,16 @@ pub fn scrambled(text: &str, jumble: &str, settled: f32, turn: usize) -> String 
         jumble[picked].as_str()
     });
     shown.collect()
+}
+
+/// `child`, usually text, in the colours of a gradient. `shader` is given the
+/// size of the child.
+#[must_use]
+pub fn tinted(
+    child: impl Into<Widget>,
+    shader: impl Fn(Size) -> LinearGradient + 'static,
+) -> Widget {
+    ShaderMask::new(move |bounds: Rect| shader(bounds.size).into(), child)
+        .blend_mode(BlendMode::SrcIn)
+        .into()
 }

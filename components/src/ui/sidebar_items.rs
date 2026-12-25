@@ -167,7 +167,7 @@ impl SidebarItem {
                     .color(fill)
                     .border_radius(BorderRadius::circular(theme.radius - 2.0)),
             )
-            .child(Row::new(parts).spacing(8.0))
+            .child(Row::new(parts).spacing(if folded { 0.0 } else { 8.0 }))
             .into()
     }
 
@@ -522,7 +522,7 @@ impl SidebarTile {
         };
         Container::new()
             .height(48.0)
-            .padding(EdgeInsets::symmetric(0.0, 8.0))
+            .padding(EdgeInsets::symmetric(0.0, 6.0))
             .decoration(
                 BoxDecoration::new()
                     .color(fill)

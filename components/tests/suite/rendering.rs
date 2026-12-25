@@ -15,18 +15,26 @@ use std::{
     collections::HashMap,
     fs::{self, File},
     path::{Path, PathBuf},
+    sync::{LazyLock, Mutex, MutexGuard, PoisonError},
     time::Duration,
 };
 
 const THEMES: [(&str, Theme); 2] = [("light", Theme::light()), ("dark", Theme::dark())];
 
-pub fn renderer() -> WgpuRenderer {
-    pollster::block_on(WgpuRenderer::new_headless()).expect("a GPU or software renderer")
+/// The one renderer of all tests: Mesa's software driver can crash when several
+/// devices draw at once. Hold it only while it draws.
+pub fn renderer() -> MutexGuard<'static, WgpuRenderer> {
+    static RENDERER: LazyLock<Mutex<WgpuRenderer>> = LazyLock::new(|| {
+        let renderer = pollster::block_on(WgpuRenderer::new_headless());
+        Mutex::new(renderer.expect("a GPU or software renderer"))
+    });
+    // A failed assertion of another test says nothing about the renderer.
+    RENDERER.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Every example with its name: `button` for the main one of a component and
 /// `button.sizes` for another.
-fn examples() -> impl Iterator<Item = (String, &'static Example)> {
+pub fn examples() -> impl Iterator<Item = (String, &'static Example)> {
     previews().flat_map(|preview| {
         preview
             .examples
@@ -44,20 +52,28 @@ const fn frame(example: &Example) -> [u16; 2] {
     if example.wide { [960, 0] } else { [480, 24] }
 }
 
+/// Whether nothing drawn in `app` is larger than its place.
+fn fits(app: &mut Harness) -> bool {
+    let _ = capture(app, &mut renderer(), 1.0);
+    let overflows = app.runtime.tree_mut().take_flex_overflow_diagnostics();
+    overflows.is_empty()
+}
+
 const MIN_HEIGHT: u16 = 140;
 /// Higher than any example.
 const ROOM: u16 = 1200;
 
 /// The height for an image of the example: how far down it draws when it is at
 /// the top of a high window, unless it says.
-fn image_height(example: &Example, renderer: &mut WgpuRenderer) -> u16 {
+fn image_height(example: &Example) -> u16 {
     if let Some(height) = example.height {
         return height;
     }
     let [width, margin] = frame(example);
     let theme = Theme::light();
     let mut app = window(example, theme, ROOM, true);
-    let image = capture(&mut app, renderer, 1.0);
+    let image = capture(&mut app, &mut renderer(), 1.0);
+    assert!(fits(&mut app), "{} is too large for a place", example.name);
     let page = [
         theme.background.red,
         theme.background.green,
@@ -74,7 +90,12 @@ fn image_height(example: &Example, renderer: &mut WgpuRenderer) -> u16 {
         "{} fills its window: give it a height",
         example.name
     );
-    (last + margin).max(MIN_HEIGHT)
+    // What ends with something that is not seen needs more than that.
+    let mut height = (last + margin).max(MIN_HEIGHT);
+    while !fits(&mut window(example, theme, height, true)) {
+        height += 2;
+    }
+    height
 }
 
 /// Nine minutes past ten on 12 June 2026, an hour ahead of UTC: in an image,
@@ -150,7 +171,6 @@ fn write_png(path: &Path, image: &Screenshot) {
 
 #[test]
 fn every_preview_draws_something_in_both_themes() {
-    let mut renderer = renderer();
     let update = std::env::var("UPDATE_PREVIEWS").ok();
     let prefix = update.as_deref().filter(|update| *update != "1");
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
@@ -168,10 +188,11 @@ fn every_preview_draws_something_in_both_themes() {
             images.push((format!("{label}.{}", example.name), closed));
         }
         for (label, example) in images {
-            let height = image_height(&example, &mut renderer);
+            let height = image_height(&example);
             for (name, theme) in THEMES {
                 let mut app = window(&example, theme, height, example.below);
-                let image = capture(&mut app, &mut renderer, 2.0);
+                let image = capture(&mut app, &mut renderer(), 2.0);
+                assert!(fits(&mut app), "{label} is too large for its window");
                 let background = theme.background;
                 let page = [background.red, background.green, background.blue];
                 let (pixels, _) = image.pixels().as_chunks::<4>();
@@ -195,7 +216,6 @@ fn every_preview_draws_something_in_both_themes() {
 
 #[test]
 fn every_preview_meets_the_accessibility_guidelines() {
-    let mut renderer = renderer();
     let rule = |entries: &[(&str, &str)]| -> HashMap<String, String> {
         entries
             .iter()
@@ -217,7 +237,7 @@ fn every_preview_meets_the_accessibility_guidelines() {
             for rule in &rules {
                 let result = incular::testing::flutter_accessibility_evaluations(
                     &mut app.runtime,
-                    &mut renderer,
+                    &mut renderer(),
                     rule,
                 )
                 .expect("the guideline runs");
