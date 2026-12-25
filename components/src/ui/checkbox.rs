@@ -15,6 +15,7 @@ const SIZE: f32 = 16.0;
 pub struct Checkbox {
     label: String,
     checked: Signal<bool>,
+    label_hidden: bool,
     indeterminate: bool,
     enabled: bool,
     on_change: Option<Rc<dyn Fn(bool)>>,
@@ -26,10 +27,18 @@ impl Checkbox {
         Self {
             label: label.into(),
             checked,
+            label_hidden: false,
             indeterminate: false,
             enabled: true,
             on_change: None,
         }
+    }
+
+    /// Leaves the label to assistive technology, for boxes in a table.
+    #[must_use]
+    pub fn label_hidden(mut self, hidden: bool) -> Self {
+        self.label_hidden = hidden;
+        self
     }
 
     /// Shows a dash: some, not all, of what this box stands for is checked.
@@ -54,7 +63,7 @@ impl Checkbox {
     }
 }
 
-fn draw(theme: &Theme, label: &str, mark: Option<Glyph>, state: Interaction) -> Widget {
+fn draw(theme: &Theme, label: Option<&str>, mark: Option<Glyph>, state: Interaction) -> Widget {
     let (fill, border) = match mark {
         Some(_) => (theme.primary, theme.primary),
         None if state.hovered => (theme.accent, theme.input),
@@ -75,6 +84,12 @@ fn draw(theme: &Theme, label: &str, mark: Option<Glyph>, state: Interaction) -> 
                 .border_radius(BorderRadius::circular(4.0)),
         )
         .child(mark);
+    let Some(label) = label else {
+        // Large enough to hit.
+        let area = Container::new().width(24.0).height(24.0);
+        let area = area.alignment(Alignment::CENTER).child(square);
+        return Opacity::new(if state.enabled { 1.0 } else { 0.5 }, area).into();
+    };
     labelled(theme, square, label, state.enabled)
 }
 
@@ -103,9 +118,9 @@ impl From<Checkbox> for Widget {
             };
             let signal = value.checked.clone();
             let on_change = value.on_change.clone();
-            let label = value.label.clone();
+            let label = (!value.label_hidden).then(|| value.label.clone());
             Pressable::new(value.label.clone(), move |theme, state| {
-                draw(theme, &label, mark, state)
+                draw(theme, label.as_deref(), mark, state)
             })
             .enabled(value.enabled)
             .radius(4.0)

@@ -7,7 +7,9 @@ use incular::prelude::*;
 #[derive(Clone, Debug)]
 pub struct TableColumn {
     title: String,
+    header: Option<Widget>,
     flex: u32,
+    width: Option<f32>,
     end: bool,
 }
 
@@ -16,15 +18,31 @@ impl TableColumn {
     pub fn new(title: impl Into<String>) -> Self {
         Self {
             title: title.into(),
+            header: None,
             flex: 1,
+            width: None,
             end: false,
         }
+    }
+
+    /// Shows a widget instead of the title, such as a button that sorts.
+    #[must_use]
+    pub fn header(mut self, header: impl Into<Widget>) -> Self {
+        self.header = Some(header.into());
+        self
     }
 
     /// The column's share of the width. Defaults to 1.
     #[must_use]
     pub fn flex(mut self, flex: u32) -> Self {
         self.flex = flex;
+        self
+    }
+
+    /// Gives the column a width of its own instead of a share.
+    #[must_use]
+    pub fn fixed(mut self, width: f32) -> Self {
+        self.width = Some(width);
         self
     }
 
@@ -108,7 +126,11 @@ impl Table {
             let cell = Container::new()
                 .padding(EdgeInsets::symmetric(8.0, 10.0))
                 .child(Align::new(alignment, cell(index)).height_factor(1.0));
-            Expanded::new(Semantics::new(cell).role(role).container(true)).flex(column.flex)
+            let cell = Semantics::new(cell).role(role).container(true);
+            column.width.map_or_else(
+                || Expanded::new(cell.clone()).flex(column.flex).into(),
+                |width| Widget::from(SizedBox::new().width(width).child(cell.clone())),
+            )
         });
         Semantics::new(Row::new(cells))
             .role(SemanticRole::Row)
@@ -119,9 +141,12 @@ impl Table {
 
     fn build(&self, theme: &Theme) -> Widget {
         let mut lines = vec![self.line(SemanticRole::ColumnHeader, |index| {
-            Text::new(self.columns[index].title.clone())
-                .style(Theme::label(theme.muted_foreground))
-                .into()
+            let column = &self.columns[index];
+            column.header.clone().unwrap_or_else(|| {
+                Text::new(column.title.clone())
+                    .style(Theme::label(theme.muted_foreground))
+                    .into()
+            })
         })];
         for row in &self.rows {
             lines.push(Separator::horizontal().into());

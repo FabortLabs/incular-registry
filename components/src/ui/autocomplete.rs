@@ -3,7 +3,7 @@
 use super::{
     input::Input,
     option_list::{ListOption, OptionList, OptionListState},
-    popup::Popup,
+    popup::{Popup, PopupWidth},
     theme::Theme,
 };
 use incular::{prelude::*, widgets::BuildContext};
@@ -127,12 +127,11 @@ impl Autocomplete {
         Popup::new(local.popup.clone(), field, move |context| {
             let theme = Theme::of(context);
             Container::new()
-                .constraints(Constraints::new(0.0, 280.0, 0.0, f32::INFINITY))
                 .decoration(theme.popover_decoration())
                 .child(shown.list(&shown_local).view(&shown.label, &theme))
                 .into()
         })
-        .match_width(true)
+        .width(PopupWidth::Anchor)
         .build(context)
     }
 }

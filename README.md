@@ -38,9 +38,8 @@ there and every component follows.
 
 ## Components
 
-Alert, badge, button, card, checkbox, dialog, input, kbd, menu, popover,
-progress, radio group, select, separator, switch, tabs and tooltip. See them
-all in one window:
+Buttons, fields, pickers, menus, dialogs, tables, boards and more: the site
+that `serve` runs shows them all with their code, and so does one window:
 
 ```sh
 cargo run --bin gallery
@@ -48,6 +47,18 @@ cargo run --bin gallery
 
 They work with the keyboard and screen readers, in light and dark, and are
 tested for it: see `components/tests`.
+
+### Groups
+
+Components ported from another library are in a group named after it:
+
+```sh
+cargo incular add magicui/marquee evilcharts/bar_chart
+```
+
+They end up in `ui/magicui/marquee.rs` and so on. `components/src/ui/<group>/mod.rs`
+says where a group comes from. Each ported file ends with the licence of the
+original, which has to stay there.
 
 ## What is in here
 
@@ -67,11 +78,16 @@ tested for it: see `components/tests`.
 2. Write an example in `components/src/previews/<name>.rs` and list it in
    `previews/mod.rs`. A file without an example is a foundation: shared code
    that others bring in.
-3. Test it in `components/tests/suite/behavior.rs`, then draw its images:
+3. Test it in `components/tests/suite`, then draw its images:
 
    ```sh
    UPDATE_PREVIEWS=1 cargo test -p incular-registry-components
    ```
+
+For a component of a group, use `ui/<group>/<name>.rs` and
+`previews/<group>/<name>.rs`. The documentation of the group's `mod.rs` is its
+title and, after an empty line, its description. Only port code whose licence
+allows it, and keep its notice at the end of the file.
 
 ## Host a registry
 
@@ -102,7 +118,7 @@ url = "https://registry.example.com"
 
 | File | |
 | --- | --- |
-| `v1/index.json` | The name, title, description and kind of every item. |
+| `v1/index.json` | The groups, and the name, title, description and kind of every item. |
 | `v1/items/<name>.json` | One item: its files with SHA-256 digests, the items and crates it needs, and the Incular version it works with. |
 
 `server/src/schema.rs` defines both. Clients ignore fields they do not know;
@@ -111,4 +127,4 @@ anything that would break them gets a new version in the path.
 ## License
 
 Apache-2.0. Code that you add to your app is yours to change under the same
-terms.
+terms. Files in a group are under the licence at their end.

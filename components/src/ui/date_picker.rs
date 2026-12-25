@@ -77,6 +77,7 @@ impl From<DatePicker> for Widget {
             })
             .placeholder(value.placeholder.clone())
             .enabled(value.enabled)
+            .scrolled(Calendar::WIDTH)
             .into()
         })
         .into()

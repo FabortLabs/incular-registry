@@ -70,7 +70,7 @@ struct Placement {
     anchor: Rect,
     overlay: Size,
     align: PopupAlign,
-    match_width: bool,
+    width: PopupWidth,
 }
 
 impl SingleChildLayoutDelegate for Placement {
@@ -80,12 +80,13 @@ impl SingleChildLayoutDelegate for Placement {
 
     fn get_constraints_for_child(&self, _: Constraints) -> Constraints {
         let most = available(self.anchor, self.overlay);
-        let least = if self.match_width {
-            self.anchor.size.width.min(most.width)
-        } else {
-            0.0
+        let anchor = self.anchor.size.width.min(most.width);
+        let (least, widest) = match self.width {
+            PopupWidth::Content => (0.0, most.width),
+            PopupWidth::AtLeastAnchor => (anchor, most.width),
+            PopupWidth::Anchor => (anchor, anchor),
         };
-        Constraints::new(least, most.width, 0.0, most.height)
+        Constraints::new(least, widest, 0.0, most.height)
     }
 
     fn get_position_for_child(&self, _: Size, content: Size) -> Offset {
@@ -96,8 +97,19 @@ impl SingleChildLayoutDelegate for Placement {
         self.anchor != old.anchor
             || self.overlay != old.overlay
             || self.align != old.align
-            || self.match_width != old.match_width
+            || self.width != old.width
     }
+}
+
+/// How wide floating content is.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum PopupWidth {
+    #[default]
+    Content,
+    /// As wide as its content, but no narrower than the anchor.
+    AtLeastAnchor,
+    /// As wide as the anchor.
+    Anchor,
 }
 
 /// An anchor with floating content that `controller` opens and closes. A
@@ -107,7 +119,7 @@ pub struct Popup {
     anchor: Widget,
     content: Rc<dyn Fn(&BuildContext<'_>) -> Widget>,
     align: PopupAlign,
-    match_width: bool,
+    width: PopupWidth,
     on_close: Option<Rc<dyn Fn()>>,
     on_open: Option<Rc<dyn Fn()>>,
 }
@@ -124,7 +136,7 @@ impl Popup {
             anchor: anchor.into(),
             content: Rc::new(content),
             align: PopupAlign::default(),
-            match_width: false,
+            width: PopupWidth::default(),
             on_close: None,
             on_open: None,
         }
@@ -136,10 +148,9 @@ impl Popup {
         self
     }
 
-    /// Makes the content at least as wide as the anchor.
     #[must_use]
-    pub fn match_width(mut self, match_width: bool) -> Self {
-        self.match_width = match_width;
+    pub fn width(mut self, width: PopupWidth) -> Self {
+        self.width = width;
         self
     }
 
@@ -165,7 +176,7 @@ impl Popup {
             anchor,
             content,
             align,
-            match_width,
+            width,
             on_close,
             on_open,
         } = self;
@@ -193,7 +204,7 @@ impl Popup {
                         anchor,
                         overlay: info.overlay_size,
                         align,
-                        match_width,
+                        width,
                     },
                     Listener::new(Builder::new(move |context| content(context)))
                         .behavior(HitTestBehavior::Opaque),

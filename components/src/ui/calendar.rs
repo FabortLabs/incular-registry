@@ -78,6 +78,9 @@ struct Local {
 }
 
 impl Calendar {
+    /// How wide it is.
+    pub const WIDTH: f32 = CELL * 7.0;
+
     /// Picks one date. `today` is marked, and its month is shown when
     /// nothing is selected.
     #[must_use]
@@ -313,7 +316,7 @@ impl Calendar {
             rows.push(Row::new(cells).main_axis_size(MainAxisSize::Min).into());
         }
         SizedBox::new()
-            .width(CELL * 7.0)
+            .width(Self::WIDTH)
             .child(
                 Column::new(rows)
                     .main_axis_size(MainAxisSize::Min)

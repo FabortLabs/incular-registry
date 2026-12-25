@@ -6,7 +6,7 @@
 //! and Tab close.
 
 use super::{
-    popup::{Popup, PopupAlign},
+    popup::{Popup, PopupAlign, PopupWidth},
     pressable::Pressable,
     roving::{Direction, step},
     theme::Theme,
@@ -279,7 +279,11 @@ impl List {
             list.list(&list_local, &Theme::of(context))
         })
         .align(self.align)
-        .match_width(self.match_width)
+        .width(if self.match_width {
+            PopupWidth::AtLeastAnchor
+        } else {
+            PopupWidth::Content
+        })
         .on_open(move || {
             opened.set(true);
         })

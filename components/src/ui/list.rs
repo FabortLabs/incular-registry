@@ -60,7 +60,8 @@ impl List {
                 Widget::from(marker),
                 Expanded::new(Text::new(text.clone()).style(Theme::text(theme.foreground))).into(),
             ])
-            .cross_axis_alignment(CrossAxisAlignment::Start);
+            .cross_axis_alignment(CrossAxisAlignment::Start)
+            .spacing(4.0);
             let label = if self.spoken {
                 format!("{}. {text}", index + 1)
             } else {

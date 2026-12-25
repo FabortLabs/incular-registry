@@ -4,7 +4,7 @@
 use super::{
     focus_panel::focus_panel,
     icon::{Glyph, icon},
-    popup::Popup,
+    popup::{Popup, PopupWidth},
     pressable::{Interaction, Pressable},
     theme::Theme,
 };
@@ -37,9 +37,9 @@ pub struct FieldPopover {
     placeholder: String,
     enabled: bool,
     leading: Option<Widget>,
-    match_width: bool,
+    width: PopupWidth,
     padding: f32,
-    scrolls: bool,
+    scrolled: Option<f32>,
     content: Content,
 }
 
@@ -64,9 +64,9 @@ impl FieldPopover {
             placeholder: String::new(),
             enabled: true,
             leading: None,
-            match_width: false,
+            width: PopupWidth::default(),
             padding: 12.0,
-            scrolls: true,
+            scrolled: None,
             content: Rc::new(content),
         }
     }
@@ -91,10 +91,10 @@ impl FieldPopover {
         self
     }
 
-    /// Makes the panel at least as wide as the field.
+    /// How wide the panel is.
     #[must_use]
-    pub fn match_width(mut self, match_width: bool) -> Self {
-        self.match_width = match_width;
+    pub fn width(mut self, width: PopupWidth) -> Self {
+        self.width = width;
         self
     }
 
@@ -105,11 +105,11 @@ impl FieldPopover {
         self
     }
 
-    /// Whether the panel scrolls when the window has no room for all of it,
-    /// which is the default. Turn it off for content that scrolls itself.
+    /// Makes content that is `width` wide scroll when the window is too low
+    /// for it.
     #[must_use]
-    pub fn scrolls(mut self, scrolls: bool) -> Self {
-        self.scrolls = scrolls;
+    pub fn scrolled(mut self, width: f32) -> Self {
+        self.scrolled = Some(width);
         self
     }
 
@@ -170,14 +170,20 @@ impl FieldPopover {
             }
         });
         let (content, handle) = (self.content.clone(), local.handle.clone());
-        let (padding, scrolls) = (self.padding, self.scrolls);
+        let (padding, scrolled) = (self.padding, self.scrolled);
         let (opened, closed) = (local.open.clone(), local.open.clone());
         Popup::new(local.handle.controller.clone(), trigger, move |context| {
-            let content = Padding::new(EdgeInsets::all(padding), content(context, &handle));
-            let content: Widget = if scrolls {
-                SingleChildScrollView::new(content).into()
-            } else {
-                content.into()
+            let content = content(context, &handle);
+            let content = match scrolled {
+                Some(width) => SizedBox::new()
+                    .width(2.0f32.mul_add(padding, width))
+                    .child(
+                        ListView::new([content])
+                            .padding(EdgeInsets::all(padding))
+                            .shrink_wrap(true),
+                    )
+                    .into(),
+                None => Widget::from(Padding::new(EdgeInsets::all(padding), content)),
             };
             let panel = Container::new()
                 .decoration(Theme::of(context).popover_decoration())
@@ -188,7 +194,7 @@ impl FieldPopover {
                 true
             })
         })
-        .match_width(self.match_width)
+        .width(self.width)
         .on_open(move || {
             opened.set(true);
         })

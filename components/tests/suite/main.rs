@@ -1,6 +1,7 @@
 //! Behaviour, accessibility and rendering tests of every component.
 
 mod behavior;
+mod collections;
 mod display;
 mod groups;
 mod inputs;

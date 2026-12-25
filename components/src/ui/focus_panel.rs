@@ -1,10 +1,14 @@
 //! Floating content that takes the keyboard while it is open: what popovers
 //! and dialogs share.
 
-use incular::{gestures::KeyEventResult, prelude::*};
+use super::pressable::Pressable;
+use incular::{
+    gestures::{KeyEventResult, reading_order_by},
+    prelude::*,
+};
 use std::rc::Rc;
 
-/// Focuses the first control in `child` when it opens, or the panel itself
+/// Focuses the first control in `child`, in reading order, when it opens, or the panel itself
 /// when there is none, and calls `on_escape` for Escape.
 ///
 /// A text field counts only when it has a focus node of its own, as `Input` does.
@@ -26,6 +30,22 @@ pub fn focus_panel(
         |()| {},
     )
 }
+
+/// Lets [`focus_panel`] focus `button` only when there is nothing else, for
+/// close buttons that come before the content.
+#[must_use]
+pub fn focused_last(button: Pressable) -> Widget {
+    Widget::with_mounted_value(
+        || {
+            let node = FocusNode::new();
+            node.set_debug_label(Some(LAST.into()));
+            node
+        },
+        move |node, _| button.clone().focus_node(node.clone()).into(),
+    )
+}
+
+const LAST: &str = "focused last";
 
 fn panel(scope: &FocusScopeNode, child: Widget, on_escape: Rc<dyn Fn() -> bool>) -> Widget {
     let entered = scope.clone();
@@ -52,14 +72,17 @@ fn panel(scope: &FocusScopeNode, child: Widget, on_escape: Rc<dyn Fn() -> bool>)
 }
 
 fn focus_first(scope: &FocusScopeNode) {
-    let first = scope
+    let controls = scope
         .scope_focus_node()
         .descendants()
         .into_iter()
-        .find(|node| {
+        .filter(|node| {
             node.can_request_focus() && !node.skip_traversal() && node.scope_owner().is_none()
-        });
-    if let Some(first) = first {
+        })
+        .collect();
+    let mut controls = reading_order_by(controls, FocusNode::bounds);
+    controls.sort_by_key(|node| node.debug_label().as_deref() == Some(LAST));
+    if let Some(first) = controls.first() {
         first.request_focus();
     }
 }

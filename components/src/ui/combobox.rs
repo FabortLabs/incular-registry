@@ -4,6 +4,7 @@ use super::{
     field_popover::{FieldPopover, PanelHandle},
     input::Input,
     option_list::{ListOption, OptionList, OptionListState},
+    popup::PopupWidth,
     theme::Theme,
 };
 use incular::prelude::*;
@@ -90,17 +91,13 @@ impl<T: Clone + PartialEq + 'static> Combobox<T> {
                     // The best match is ready for Enter.
                     .on_change(move |_| state.highlight(Some(0)))
                     .on_key(move |event| keys.on_search_key(event));
-                Container::new()
-                    .constraints(Constraints::new(0.0, 280.0, 0.0, f32::INFINITY))
-                    .child(
-                        Column::new([
-                            Widget::from(Padding::new(EdgeInsets::all(PADDING), search)),
-                            Flexible::new(list.view(&combobox.label, &Theme::of(context))).into(),
-                        ])
-                        .main_axis_size(MainAxisSize::Min)
-                        .cross_axis_alignment(CrossAxisAlignment::Stretch),
-                    )
-                    .into()
+                Column::new([
+                    Widget::from(Padding::new(EdgeInsets::all(PADDING), search)),
+                    Flexible::new(list.view(&combobox.label, &Theme::of(context))).into(),
+                ])
+                .main_axis_size(MainAxisSize::Min)
+                .cross_axis_alignment(CrossAxisAlignment::Stretch)
+                .into()
             },
             |_| {},
         )
@@ -124,9 +121,8 @@ impl<T: Clone + PartialEq + 'static> From<Combobox<T>> for Widget {
             })
             .placeholder(value.placeholder.clone())
             .enabled(value.enabled)
-            .match_width(true)
+            .width(PopupWidth::Anchor)
             .padding(0.0)
-            .scrolls(false)
             .into()
         })
         .into()

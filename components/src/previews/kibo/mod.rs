@@ -3,6 +3,7 @@ previews!["kibo/";
     banner,
     choicebox [320],
     comparison,
+    contribution_graph,
     credit_card,
     pill,
     snippet,

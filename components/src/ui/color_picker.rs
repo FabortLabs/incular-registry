@@ -337,6 +337,7 @@ impl ColorPicker {
             )
         })
         .leading(sample)
+        .scrolled(WIDTH)
         .enabled(self.enabled)
         .into()
     }

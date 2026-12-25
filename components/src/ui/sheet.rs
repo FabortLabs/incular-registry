@@ -3,6 +3,7 @@
 
 use super::{
     button::{Button, ButtonVariant},
+    focus_panel::focused_last,
     icon::{Glyph, icon},
     modal::{Modal, footer, heading, stacked},
     theme::Theme,
@@ -123,7 +124,10 @@ impl Sheet {
             });
         Stack::new([
             Widget::from(body),
-            Positioned::new(close).top(12.0).right(12.0).into(),
+            Positioned::new(focused_last(close.into_pressable()))
+                .top(12.0)
+                .right(12.0)
+                .into(),
         ])
         .into()
     }

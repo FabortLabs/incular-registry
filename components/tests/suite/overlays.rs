@@ -11,6 +11,7 @@ use incular_registry_components::ui::{
     file_tree::{FileTree, TreeNode},
     hover_card::HoverCard,
     image_zoom::ImageZoom,
+    input::Input,
     menu::MenuItem,
     menubar::{Menubar, MenubarMenu},
     navigation_menu::{NavigationItem, NavigationLink, NavigationMenu},
@@ -455,4 +456,16 @@ fn a_file_tree_moves_opens_and_selects_by_keyboard() {
     app.click(Role::ListItem, "src");
     assert!(app.find(Role::ListItem, "main.rs").is_some());
     assert_eq!(*selected.borrow(), ["src/main.rs", "src"]);
+}
+
+#[test]
+fn a_sheet_starts_in_its_first_field() {
+    let open = Signal::new(false);
+    let sheet = Sheet::new("Profile", open.clone(), |_| {
+        Input::new("Name", TextEditingController::new()).into()
+    })
+    .actions(|| vec![Button::new("Save").into()]);
+    let mut app = show(opener(&open, sheet));
+    app.click(Role::Button, "Open");
+    assert_eq!(app.focused(), Some("Name"), "not the footer or Close");
 }

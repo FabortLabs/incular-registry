@@ -2,8 +2,20 @@ use crate::ui::{
     button::{Button, ButtonVariant},
     drawer::Drawer,
     switch::Switch,
+    theme::Theme,
 };
-use incular::prelude::*;
+use incular::{prelude::*, widgets::ExcludeSemantics};
+
+fn choice(label: &'static str, on: Signal<bool>) -> Widget {
+    let text = Builder::new(move |context| {
+        let color = Theme::of(context).foreground;
+        ExcludeSemantics::new(Text::new(label).style(Theme::text(color))).into()
+    });
+    Row::new([
+        Widget::from(Expanded::new(text)),
+        Switch::new(label, on).into(),
+    ]).into()
+}
 
 pub fn preview() -> Widget {
     let open = Signal::new(false);
@@ -11,10 +23,9 @@ pub fn preview() -> Widget {
     let (mail, push) = (Signal::new(true), Signal::new(false));
     let drawer = Drawer::new("Notifications", open, move |_| {
         Column::new([
-            Widget::from(Switch::new("Email", mail.clone())),
-            Switch::new("Push", push.clone()).into(),
+            choice("Email", mail.clone()),
+            choice("On this device", push.clone()),
         ])
-        .cross_axis_alignment(CrossAxisAlignment::Start)
         .spacing(12.0)
         .into()
     })

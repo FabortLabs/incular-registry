@@ -2,6 +2,7 @@
 
 use super::{
     button::{Button, ButtonVariant},
+    focus_panel::focused_last,
     icon::{Glyph, icon},
     modal::{Modal, footer, heading, stacked},
     theme::Theme,
@@ -117,7 +118,12 @@ impl Dialog {
                 .on_press(move || {
                     open.set(false);
                 });
-            layers.push(Positioned::new(close).top(12.0).right(12.0).into());
+            layers.push(
+                Positioned::new(focused_last(close.into_pressable()))
+                    .top(12.0)
+                    .right(12.0)
+                    .into(),
+            );
         }
         Stack::new(layers).into()
     }
