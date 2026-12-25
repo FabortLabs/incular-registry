@@ -18,6 +18,7 @@ use incular_registry_components::ui::{
     rating::Rating,
     stepper::{Step, Stepper},
     table::{Table, TableColumn},
+    tags::{Tags, with},
     theme::Theme,
     theme_switcher::{ThemeChoice, ThemeSwitcher},
     toggle::Toggle,
@@ -379,4 +380,36 @@ fn a_theme_switcher_is_picked_by_pointer_and_arrow_keys() {
     assert_eq!(choice.get(), ThemeChoice::Light);
     app.key(Code::ArrowRight);
     assert_eq!(choice.get(), ThemeChoice::Dark);
+}
+
+fn words(words: &[&str]) -> Vec<String> {
+    words.iter().map(ToString::to_string).collect()
+}
+
+#[test]
+fn a_new_tag_is_trimmed_and_unique() {
+    let tags = words(&["rust"]);
+    assert_eq!(with(&tags, " gui "), Some(words(&["rust", "gui"])));
+    assert_eq!(with(&tags, "rust"), None);
+    assert_eq!(with(&tags, "  "), None);
+}
+
+#[test]
+fn tags_are_added_and_removed() {
+    let tags = Signal::new(words(&["a", "b", "c"]));
+    let draft = TextEditingController::new();
+    let mut app = show(Tags::new("Topics", tags.clone()).field(draft.clone(), "Add"));
+    app.click(Role::Button, "Remove b");
+    assert_eq!(tags.get(), words(&["a", "c"]));
+    assert_eq!(app.focused(), Some("Remove c"), "focus stays in the tags");
+    app.key(Code::Enter);
+    assert_eq!(app.focused(), Some("Remove a"));
+    app.activate(Role::Button, "Remove a");
+    assert!(tags.get().is_empty());
+
+    app.click(Role::TextField, "Topics");
+    app.text("new");
+    app.key(Code::Enter);
+    assert_eq!(tags.get(), words(&["new"]));
+    assert_eq!(draft.text(), "");
 }

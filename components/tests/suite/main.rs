@@ -3,6 +3,7 @@
 mod behavior;
 mod display;
 mod groups;
+mod inputs;
 mod overlays;
 mod rendering;
 mod support;
