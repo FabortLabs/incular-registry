@@ -37,7 +37,7 @@ const fn height(given: &[u16]) -> u16 {
 pub enum Opening {
     /// Clicks a button.
     Press(&'static str),
-    /// Rests the pointer on a button.
+    /// Rests the pointer on a button or link.
     Hover(&'static str),
     /// Clicks a text field and types a letter `a`.
     Type(&'static str),
@@ -62,14 +62,17 @@ mod bklit;
 mod cult;
 mod diceui;
 mod eightbit;
+mod eldoraui;
 mod elevenlabs;
 mod evilcharts;
+mod fluid;
 mod kibo;
 mod magicui;
 mod neobrutalism;
 mod react95;
 mod smoothui;
 mod toolui;
+mod uilayouts;
 mod wigggle;
 
 /// Every preview: the plain components, then those of each group.
@@ -87,6 +90,9 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         cult::PREVIEWS,
         react95::PREVIEWS,
         smoothui::PREVIEWS,
+        eldoraui::PREVIEWS,
+        fluid::PREVIEWS,
+        uilayouts::PREVIEWS,
         toolui::PREVIEWS,
         wigggle::PREVIEWS,
     ]

@@ -4,6 +4,7 @@ mod behavior;
 mod cards;
 mod collections;
 mod display;
+mod frames;
 mod groups;
 mod inputs;
 mod numbers;

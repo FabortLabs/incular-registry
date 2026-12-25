@@ -42,7 +42,12 @@ fn show(preview: &Preview, theme: Theme) -> Harness {
         None => {}
         Some(Opening::Press(label)) => app.click(Role::Button, label),
         Some(Opening::Hover(label)) => {
-            let center = center(app.node(Role::Button, label).bounds);
+            let role = if app.find(Role::Link, label).is_some() {
+                Role::Link
+            } else {
+                Role::Button
+            };
+            let center = center(app.node(role, label).bounds);
             app.hover_at(center);
         }
         Some(Opening::Type(label)) => {
