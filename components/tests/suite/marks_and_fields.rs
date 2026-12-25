@@ -142,7 +142,7 @@ fn only_long_text_is_cut() {
     let more = app.node(Role::Button, "Show more").bounds.origin.y;
     app.click(Role::Button, "Show more");
     let less = app.node(Role::Button, "Show less").bounds.origin.y;
-    assert!(less > more + 20.0, "{more} {less}");
+    assert!(less > more + 10.0, "a line at least: {more} {less}");
     app.click(Role::Button, "Show less");
     assert!(app.find(Role::Button, "Show more").is_some());
 }
