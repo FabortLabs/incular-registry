@@ -15,6 +15,7 @@ mod handling;
 mod inputs;
 mod kibo;
 mod magic;
+mod moving;
 mod navigation;
 mod numbers;
 mod overlays;

@@ -33,6 +33,8 @@ pub enum Mark {
     Retry,
     /// A window with a panel at its side.
     Panel,
+    /// A magnifying glass.
+    Search,
 }
 
 type Line = &'static [(f32, f32)];
@@ -106,6 +108,29 @@ const PANEL: &[Line] = &[
     &[(9.0, 3.5), (9.0, 20.5)],
 ];
 
+const SEARCH: &[Line] = &[
+    &[
+        (18.0, 11.0),
+        (17.5, 13.7),
+        (15.9, 15.9),
+        (13.7, 17.5),
+        (11.0, 18.0),
+        (8.3, 17.5),
+        (6.1, 15.9),
+        (4.5, 13.7),
+        (4.0, 11.0),
+        (4.5, 8.3),
+        (6.1, 6.1),
+        (8.3, 4.5),
+        (11.0, 4.0),
+        (13.7, 4.5),
+        (15.9, 6.1),
+        (17.5, 8.3),
+        (18.0, 11.0),
+    ],
+    &[(16.0, 16.0), (20.5, 20.5)],
+];
+
 impl Mark {
     const fn shape(self) -> Shape {
         match self {
@@ -120,6 +145,7 @@ impl Mark {
             Self::ArrowLeft => (LEFT, None),
             Self::Retry => (RETRY, None),
             Self::Panel => (PANEL, None),
+            Self::Search => (SEARCH, None),
             Self::ArrowRight => (
                 &[
                     &[(5.0, 12.0), (19.0, 12.0)],

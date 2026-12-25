@@ -2,7 +2,11 @@
 //!
 //! Both hold still for people who ask their system for less motion.
 
-use incular::{core::Lerp, prelude::*, widgets::TweenAnimationBuilder};
+use incular::{
+    core::{Lerp, Matrix4},
+    prelude::*,
+    widgets::TweenAnimationBuilder,
+};
 use std::{cell::Cell, rc::Rc, time::Duration};
 
 /// Rebuilds a widget over and over with a phase that runs from 0 to 1.
@@ -94,4 +98,21 @@ pub fn step(phase: f32, count: usize) -> (usize, f32) {
         index += 1;
     }
     (index, rest)
+}
+
+/// `child` turned around its upright and its level axis, in radians, as an
+/// eye in front of it would see it.
+#[must_use]
+pub fn turned(child: Widget, upright: f32, level: f32) -> Widget {
+    /// How near the eye is: things further back are smaller.
+    const NEAR: f64 = 1.0 / 900.0;
+    let mut eye = [0.0; 16];
+    for place in [0, 5, 10, 15] {
+        eye[place] = 1.0;
+    }
+    eye[11] = -NEAR;
+    let seen = Matrix4::from_columns(eye)
+        .multiply(Matrix4::rotation_x(level.into()))
+        .multiply(Matrix4::rotation_y(upright.into()));
+    Transform::from_matrix4(seen, child.clone()).map_or(child, Into::into)
 }

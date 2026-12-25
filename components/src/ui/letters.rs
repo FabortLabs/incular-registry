@@ -7,7 +7,7 @@ use super::{
 use incular::{
     painting::{BlendMode, LinearGradient},
     prelude::*,
-    text::{RichText, TextSpan},
+    text::{RichText, TextAffinity, TextPainter, TextSpan},
     widgets::{ExcludeSemantics, ShaderMask, TweenAnimationBuilder},
 };
 use std::time::Duration;
@@ -202,4 +202,28 @@ pub fn tinted(
     ShaderMask::new(move |bounds: Rect| shader(bounds.size).into(), child)
         .blend_mode(BlendMode::SrcIn)
         .into()
+}
+
+/// Where each of the letters of a line of text starts, and where the last
+/// one ends.
+#[must_use]
+pub fn places(letters: &[String], size: f32, style: &TextStyle) -> Vec<f32> {
+    let text = TextSpan::new(letters.concat()).style(style.clone().font_size(size));
+    let mut line = TextPainter::with_span(text, TextDirection::Ltr);
+    let ready = line.layout(0.0, f32::INFINITY).is_ok();
+    let mut end = 0;
+    let ends = letters.iter().map(|letter| {
+        end += letter.len();
+        end
+    });
+    std::iter::once(0)
+        .chain(ends)
+        .enumerate()
+        .map(|(index, byte)| {
+            let caret = ready.then(|| line.caret_offset(byte, TextAffinity::Downstream, 0.0).ok());
+            // Nearly right, should the text not be measured.
+            let guess = position(index) * size * 0.55;
+            caret.flatten().map_or(guess, |caret| caret.x)
+        })
+        .collect()
 }

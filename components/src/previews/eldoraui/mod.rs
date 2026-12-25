@@ -1,7 +1,17 @@
 previews!["eldoraui/";
+    animated_badge [160] { color },
     flip_card,
+    hacker_background { color [300] },
+    holographic_card Hover "Moonfish" [380],
     laptop [330],
     live_button,
+    logo_timeline [240] { on_hover [240] },
     phone [460],
+    photon_beam { colors [300] },
     review_thread [420],
+    scale_letter_text Hover "Touch me" [160],
+    separate_away_text [200],
+    tablet [360] { upright [380] },
+    testimonial_slider [300],
+    wavy_text [160] { rough },
 ];

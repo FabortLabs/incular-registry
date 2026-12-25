@@ -124,13 +124,11 @@ fn window(example: &Example, theme: Theme, height: u16, at_top: bool) -> Harness
         None => {}
         Some(Opening::Press(label)) => app.click(Role::Button, label),
         Some(Opening::Hover(label)) => {
-            let role = if app.find(Role::Link, label).is_some() {
-                Role::Link
-            } else {
-                Role::Button
-            };
-            let center = center(app.node(role, label).bounds);
-            app.hover_at(center);
+            let pointed = app
+                .nodes()
+                .find(|node| node.label.as_deref() == Some(label));
+            let bounds = pointed.expect("nothing to point at").bounds;
+            app.hover_at(center(bounds));
         }
         Some(Opening::Type(label)) => {
             app.click(Role::TextField, label);
