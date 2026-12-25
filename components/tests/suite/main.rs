@@ -9,6 +9,7 @@ mod groups;
 mod inputs;
 mod numbers;
 mod overlays;
+mod records;
 mod rendering;
 mod support;
 mod tiles;

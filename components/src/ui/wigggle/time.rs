@@ -38,6 +38,12 @@ impl Time {
         }
     }
 
+    /// How many seconds after midnight it is.
+    #[must_use]
+    pub const fn seconds(self) -> i64 {
+        self.hour as i64 * 3600 + self.minute as i64 * 60 + self.second as i64
+    }
+
     /// `14:05`.
     #[must_use]
     pub fn hours_24(self) -> String {

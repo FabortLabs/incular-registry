@@ -58,6 +58,7 @@ pub struct Preview {
     pub build: fn() -> Widget,
 }
 
+mod astryx;
 mod bklit;
 mod cult;
 mod diceui;
@@ -70,6 +71,7 @@ mod kibo;
 mod magicui;
 mod neobrutalism;
 mod react95;
+mod reui;
 mod smoothui;
 mod toolui;
 mod uilayouts;
@@ -79,6 +81,7 @@ mod wigggle;
 pub fn previews() -> impl Iterator<Item = &'static Preview> {
     [
         PREVIEWS,
+        astryx::PREVIEWS,
         bklit::PREVIEWS,
         diceui::PREVIEWS,
         eightbit::PREVIEWS,
@@ -89,6 +92,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         neobrutalism::PREVIEWS,
         cult::PREVIEWS,
         react95::PREVIEWS,
+        reui::PREVIEWS,
         smoothui::PREVIEWS,
         eldoraui::PREVIEWS,
         fluid::PREVIEWS,

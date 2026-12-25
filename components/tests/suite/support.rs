@@ -141,6 +141,15 @@ impl Harness {
         self.release_at(to);
     }
 
+    /// Turns the mouse wheel at `position`; up when `amount` is negative.
+    pub fn wheel(&mut self, position: Offset, amount: f32) {
+        self.input(InputEvent::ScrollAt {
+            position,
+            delta: Offset::new(0.0, amount),
+        });
+        self.settle();
+    }
+
     /// Rests the pointer at `position` until hints show.
     pub fn hover_at(&mut self, position: Offset) {
         self.move_to(position);
@@ -164,8 +173,13 @@ impl Harness {
 
     /// Selects all the text of the focused field.
     pub fn select_all(&mut self) {
+        let modifier = if cfg!(target_os = "macos") {
+            Modifiers::META
+        } else {
+            Modifiers::CONTROL
+        };
         let key = KeyboardKey::Character("a".into());
-        self.key_as(Code::KeyA, &key, Modifiers::CONTROL);
+        self.key_as(Code::KeyA, &key, modifier);
     }
 
     /// Presses the key that types `character`.

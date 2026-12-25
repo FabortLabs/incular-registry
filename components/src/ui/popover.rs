@@ -34,6 +34,7 @@ pub struct Popover {
     trigger: Button,
     content: Content,
     align: PopupAlign,
+    on_open: Option<Rc<dyn Fn()>>,
 }
 
 /// The state one mounted popover keeps between builds.
@@ -53,12 +54,20 @@ impl Popover {
             trigger,
             content: Rc::new(content),
             align: PopupAlign::default(),
+            on_open: None,
         }
     }
 
     #[must_use]
     pub fn align(mut self, align: PopupAlign) -> Self {
         self.align = align;
+        self
+    }
+
+    /// Called just before the panel is first drawn.
+    #[must_use]
+    pub fn on_open(mut self, callback: impl Fn() + 'static) -> Self {
+        self.on_open = Some(Rc::new(callback));
         self
     }
 
@@ -80,11 +89,15 @@ impl Popover {
             });
         let (content, handle) = (self.content.clone(), local.handle.clone());
         let (opened, closed) = (local.open.clone(), local.open.clone());
+        let on_open = self.on_open.clone();
         Popup::new(local.handle.controller.clone(), trigger, move |context| {
             panel(&content, &handle, context)
         })
         .align(self.align)
         .on_open(move || {
+            if let Some(on_open) = &on_open {
+                on_open();
+            }
             opened.set(true);
         })
         .on_close(move || {
