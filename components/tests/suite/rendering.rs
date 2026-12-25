@@ -323,7 +323,8 @@ fn every_preview_can_be_in_a_page_that_scrolls() {
     let failed: Vec<String> = examples()
         .filter(|(_, example)| {
             std::panic::catch_unwind(|| {
-                let page = SingleChildScrollView::new((example.build)());
+                let example = Center::new((example.build)()).height_factor(1.0);
+                let page = SingleChildScrollView::new(SizedBox::new().width(400.0).child(example));
                 Harness::sized(Theme::light(), [480, 400], page);
             })
             .is_err()

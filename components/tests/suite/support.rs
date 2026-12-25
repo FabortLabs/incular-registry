@@ -3,13 +3,18 @@
 
 use incular::{
     core::KeyboardKey,
+    foundation::FlutterError,
     platform::{PhysicalSize, WindowMetrics},
     prelude::*,
     runtime::{BuildContext, Runtime},
     semantics::{Role, SemanticAction, SemanticActionKind, SemanticNode},
 };
 use incular_registry_components::ui::theme::Theme;
-use std::time::{Duration, Instant};
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 pub fn center(bounds: Rect) -> Offset {
     Offset::new(
@@ -20,6 +25,20 @@ pub fn center(bounds: Rect) -> Offset {
 
 /// The width and height of a window.
 pub type Window = [u16; 2];
+
+/// Runs `operation`, and fails for what the framework would only write to the
+/// console, such as a panic in a builder, which it draws an error instead of.
+fn noticing<T>(operation: impl FnOnce() -> T) -> T {
+    let errors = Rc::new(RefCell::new(Vec::new()));
+    let noticed = errors.clone();
+    let result = FlutterError::with_error_handler(
+        move |details| noticed.borrow_mut().push(details.to_string()),
+        operation,
+    );
+    let errors = errors.take();
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+    result
+}
 
 pub struct Harness {
     pub runtime: Runtime,
@@ -79,8 +98,8 @@ impl Harness {
     /// Moves the clock on and draws one frame.
     pub fn advance(&mut self, duration: Duration) {
         self.now += duration;
-        self.runtime
-            .run_frame_at(Constraints::tight(self.size), self.now)
+        let (runtime, size, now) = (&mut self.runtime, self.size, self.now);
+        noticing(|| runtime.run_frame_at(Constraints::tight(size), now))
             .expect("the frame lays out");
     }
 
@@ -92,7 +111,8 @@ impl Harness {
     }
 
     fn input(&mut self, event: InputEvent) {
-        let _ = self.runtime.handle_input_at(event, self.now);
+        let (runtime, now) = (&mut self.runtime, self.now);
+        let _ = noticing(|| runtime.handle_input_at(event, now));
         self.advance(Duration::from_millis(16));
     }
 

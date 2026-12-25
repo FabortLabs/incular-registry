@@ -35,6 +35,7 @@ pub enum Mark {
     Panel,
     /// A magnifying glass.
     Search,
+    Pencil,
 }
 
 type Line = &'static [(f32, f32)];
@@ -108,6 +109,18 @@ const PANEL: &[Line] = &[
     &[(9.0, 3.5), (9.0, 20.5)],
 ];
 
+const PENCIL: &[Line] = &[
+    &[
+        (4.0, 20.0),
+        (5.0, 15.5),
+        (16.5, 4.0),
+        (20.0, 7.5),
+        (8.5, 19.0),
+        (4.0, 20.0),
+    ],
+    &[(14.0, 6.5), (17.5, 10.0)],
+];
+
 const SEARCH: &[Line] = &[
     &[
         (18.0, 11.0),
@@ -146,6 +159,7 @@ impl Mark {
             Self::Retry => (RETRY, None),
             Self::Panel => (PANEL, None),
             Self::Search => (SEARCH, None),
+            Self::Pencil => (PENCIL, None),
             Self::ArrowRight => (
                 &[
                     &[(5.0, 12.0), (19.0, 12.0)],

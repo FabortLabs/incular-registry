@@ -70,6 +70,12 @@ pub fn cents(text: &str) -> Option<u64> {
     whole.checked_mul(100)?.checked_add(part)
 }
 
+/// `cents` as a price: "12.50" or "12.00".
+#[must_use]
+pub fn priced(cents: u64) -> String {
+    format!("{}.{:02}", cents / 100, cents % 100)
+}
+
 /// `cents` as it would be typed: "12.50", or "12" without a part.
 #[must_use]
 pub fn written(cents: u64) -> String {

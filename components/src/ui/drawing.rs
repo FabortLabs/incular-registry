@@ -68,6 +68,12 @@ pub fn bounds(size: Size, inset: f32) -> Rect {
     )
 }
 
+/// The middles of the pieces of `length` that are `gap` long.
+pub fn middles(length: f32, gap: f32) -> impl Iterator<Item = f32> {
+    let middles = (0_u16..=u16::MAX).map(move |at| (f32::from(at) + 0.5) * gap);
+    middles.take_while(move |at| *at < length)
+}
+
 /// The box around a circle.
 #[must_use]
 pub fn square(center: Offset, radius: f32) -> Rect {
