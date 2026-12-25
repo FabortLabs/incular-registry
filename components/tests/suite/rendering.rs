@@ -5,7 +5,9 @@
 //! `UPDATE_PREVIEWS=kibo/` only those whose name starts with `kibo/`.
 
 use crate::support::{Harness, center};
-use incular::{prelude::*, runtime::Screenshot, semantics::Role};
+use incular::{
+    core::Transform, painting::LayerTree, prelude::*, runtime::Screenshot, semantics::Role,
+};
 use incular_registry_components::{
     previews::{Example, Opening, previews},
     ui::{now::TimeZone, theme::Theme},
@@ -146,10 +148,16 @@ fn window(example: &Example, theme: Theme, height: u16, at_top: bool) -> Harness
 }
 
 pub fn capture(app: &mut Harness, renderer: &mut WgpuRenderer, scale: f64) -> Screenshot {
-    let scene = app
-        .runtime
-        .tree_mut()
-        .record_painted_view_for_image(scale)
+    // As the window shows it: the framework's own image of a view leaves what
+    // is open under what comes after it.
+    let painted = app.runtime.tree_mut().paint();
+    let bounds = Rect::from_origin_size(Offset::ZERO, app.size);
+    let mut layers = LayerTree::new();
+    let picture = layers.create_picture(painted, bounds);
+    let whole = layers.create_transform(Transform::IDENTITY);
+    layers.set_children(whole, vec![picture]);
+    let scene = layers
+        .record_offset_layer_for_image(whole, bounds, scale)
         .expect("the view was painted");
     let frame = renderer
         .capture_layer_image(&scene)
@@ -174,6 +182,7 @@ fn every_preview_draws_something_in_both_themes() {
     let update = std::env::var("UPDATE_PREVIEWS").ok();
     let prefix = update.as_deref().filter(|update| *update != "1");
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("previews");
+    let mut problems = Vec::new();
     for (label, example) in examples() {
         if prefix.is_some_and(|prefix| !label.starts_with(prefix)) {
             continue;
@@ -192,26 +201,28 @@ fn every_preview_draws_something_in_both_themes() {
             for (name, theme) in THEMES {
                 let mut app = window(&example, theme, height, example.below);
                 let image = capture(&mut app, &mut renderer(), 2.0);
-                assert!(fits(&mut app), "{label} is too large for its window");
+                if !fits(&mut app) {
+                    problems.push(format!("{label} is too large for its window"));
+                }
                 let background = theme.background;
                 let page = [background.red, background.green, background.blue];
                 let (pixels, _) = image.pixels().as_chunks::<4>();
                 let drawn = pixels.iter().filter(|pixel| pixel[..3] != page).count();
-                assert!(
-                    drawn > 200,
-                    "{label} in the {name} theme drew {drawn} pixels"
-                );
+                if drawn <= 200 {
+                    problems.push(format!("{label} in the {name} theme drew {drawn} pixels"));
+                }
                 let path = directory.join(format!("{label}-{name}.png"));
                 if update.is_some() {
                     let group = path.parent().expect("a directory of images");
                     fs::create_dir_all(group).expect("a directory for the group");
                     write_png(&path, &image);
-                } else {
-                    assert!(path.is_file(), "run with UPDATE_PREVIEWS=1: {path:?}");
+                } else if !path.is_file() {
+                    problems.push(format!("run with UPDATE_PREVIEWS=1: {path:?}"));
                 }
             }
         }
     }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
 #[test]

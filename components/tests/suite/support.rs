@@ -23,7 +23,7 @@ pub type Window = [u16; 2];
 
 pub struct Harness {
     pub runtime: Runtime,
-    size: Size,
+    pub size: Size,
     now: Instant,
 }
 
