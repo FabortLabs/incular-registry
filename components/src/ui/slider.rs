@@ -15,7 +15,7 @@ const TRACK: f32 = 6.0;
 /// Page Up and Page Down move this many steps.
 const PAGE: f64 = 10.0;
 
-/// The numbers a slider can take.
+/// The numbers a slider or number field can take.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Scale {
     min: f64,
@@ -24,6 +24,42 @@ pub struct Scale {
 }
 
 impl Scale {
+    /// The ends of the scale and the distance between its values. A step of
+    /// zero or less counts as 1.
+    #[must_use]
+    pub const fn new(min: f64, max: f64, step: f64) -> Self {
+        Self {
+            min,
+            max: max.max(min),
+            step: if step > 0.0 { step } else { 1.0 },
+        }
+    }
+
+    #[must_use]
+    pub const fn min(&self) -> f64 {
+        self.min
+    }
+
+    #[must_use]
+    pub const fn max(&self) -> f64 {
+        self.max
+    }
+
+    #[must_use]
+    pub const fn step(&self) -> f64 {
+        self.step
+    }
+
+    /// `value` with as many decimals as the step has.
+    #[must_use]
+    pub fn text(&self, value: f64) -> String {
+        let step = self.step.to_string();
+        let decimals = step
+            .split_once('.')
+            .map_or(0, |(_, decimals)| decimals.len());
+        format!("{value:.decimals$}")
+    }
+
     /// The multiple of the step from the minimum nearest to `value`, or an
     /// end of the scale.
     #[must_use]
@@ -39,7 +75,8 @@ impl Scale {
     }
 
     /// Where `value` is, from 0 to 1.
-    fn fraction(&self, value: f64) -> f32 {
+    #[must_use]
+    pub fn fraction(&self, value: f64) -> f32 {
         let length = self.max - self.min;
         if length <= 0.0 {
             return 0.0;
@@ -49,8 +86,9 @@ impl Scale {
         fraction.clamp(0.0, 1.0)
     }
 
-    /// The value `key` moves to from `value`.
-    fn key(&self, key: Code, value: f64, text: TextDirection) -> Option<f64> {
+    /// The value `key` moves to from `value`, before it is snapped.
+    #[must_use]
+    pub fn key(&self, key: Code, value: f64, text: TextDirection) -> Option<f64> {
         let forward = if text == TextDirection::Rtl {
             -1.0
         } else {
@@ -127,11 +165,7 @@ impl Slider {
         Self {
             labels,
             values,
-            scale: Scale {
-                min: 0.0,
-                max: 100.0,
-                step: 1.0,
-            },
+            scale: Scale::new(0.0, 100.0, 1.0),
             enabled: true,
             say: Rc::new(|value| value.to_string()),
             track: None,
@@ -142,11 +176,7 @@ impl Slider {
     /// zero or less counts as 1.
     #[must_use]
     pub fn scale(mut self, min: f64, max: f64, step: f64) -> Self {
-        self.scale = Scale {
-            min,
-            max: max.max(min),
-            step: if step > 0.0 { step } else { 1.0 },
-        };
+        self.scale = Scale::new(min, max, step);
         self
     }
 

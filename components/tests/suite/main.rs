@@ -6,6 +6,7 @@ mod collections;
 mod display;
 mod groups;
 mod inputs;
+mod numbers;
 mod overlays;
 mod rendering;
 mod support;

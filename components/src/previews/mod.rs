@@ -68,6 +68,7 @@ mod kibo;
 mod magicui;
 mod neobrutalism;
 mod react95;
+mod smoothui;
 mod toolui;
 mod wigggle;
 
@@ -85,6 +86,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         neobrutalism::PREVIEWS,
         cult::PREVIEWS,
         react95::PREVIEWS,
+        smoothui::PREVIEWS,
         toolui::PREVIEWS,
         wigggle::PREVIEWS,
     ]

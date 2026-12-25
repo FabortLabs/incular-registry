@@ -79,6 +79,7 @@ pub mod separator;
 pub mod sheet;
 pub mod skeleton;
 pub mod slider;
+pub mod smoothui;
 pub mod sonner;
 pub mod sortable;
 pub mod spinner;

@@ -162,6 +162,12 @@ impl Harness {
         self.key_as(Code::Tab, &KeyboardKey::default(), Modifiers::SHIFT);
     }
 
+    /// Selects all the text of the focused field.
+    pub fn select_all(&mut self) {
+        let key = KeyboardKey::Character("a".into());
+        self.key_as(Code::KeyA, &key, Modifiers::CONTROL);
+    }
+
     /// Presses the key that types `character`.
     pub fn character(&mut self, code: Code, character: &str) {
         self.key_as(

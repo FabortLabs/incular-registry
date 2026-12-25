@@ -174,6 +174,12 @@ impl Date {
             - 1
     }
 
+    /// How many days later `other` is, negative when it is earlier.
+    #[must_use]
+    pub const fn days_until(self, other: Self) -> i32 {
+        other.number() - self.number()
+    }
+
     #[must_use]
     pub const fn weekday(self) -> Weekday {
         // 1 January of the year 1 was a Monday.
