@@ -3,7 +3,10 @@
 use crate::support::{Harness, center};
 use incular::{prelude::*, semantics::Role};
 use incular_registry_components::ui::{
+    ncdai::wheel_picker::WheelPicker,
+    scroll_area::ScrollArea,
     smoothui::{
+        bow_slider::BowSlider,
         caffeine_trace::{CaffeineTrace, Cup, left_at},
         count_badge::CountBadge,
         exposure_slider::ExposureSlider,
@@ -11,13 +14,19 @@ use incular_registry_components::ui::{
         helpful_pulse::{Answer, HelpfulPulse},
         latch_key::LatchKey,
         mixing_rail::MixingRail,
+        notched_option::NotchedOption,
         paper_fan::PaperFan,
+        pinned_list::{PinItem, PinnedList},
         relay_code::RelayCode,
         route_matrix::{RouteMatrix, Strategy},
+        series_drop::{Series, SeriesDrop},
+        step_layers::{Layer, StepLayers},
+        undo_list::{Entry, UndoList},
+        wipe::Wipe,
     },
     theme::Theme,
 };
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, time::Duration};
 
 fn show(content: impl Into<Widget>) -> Harness {
     Harness::sized(
@@ -180,4 +189,118 @@ fn cups_wear_off_and_move() {
     assert_eq!(hour(), Some(13.75));
     let value = app.node(Role::Slider, "Tea").value.clone();
     assert_eq!(value.as_deref(), Some("13:45"));
+}
+
+fn entries() -> Signal<Vec<Entry>> {
+    Signal::new(vec![Entry::new(1, "A", ""), Entry::new(2, "B", "")])
+}
+
+#[test]
+fn an_entry_comes_back_or_goes_for_good() {
+    let (list, gone) = (entries(), Rc::new(RefCell::new(Vec::new())));
+    let own = gone.clone();
+    let mut app = show(UndoList::new("Files", list.clone(), move |entry| {
+        own.borrow_mut().push(entry.id);
+    }));
+    app.click(Role::Button, "Delete A");
+    app.click(Role::Button, "Bring back A");
+    app.advance(Duration::from_secs(5));
+    assert_eq!(list.get().len(), 2);
+    app.click(Role::Button, "Delete B");
+    app.advance(Duration::from_secs(5));
+    app.advance(Duration::from_secs(1));
+    assert_eq!(*gone.borrow(), [2]);
+    assert_eq!(list.get().len(), 1);
+}
+
+#[test]
+fn rows_are_pinned_up_to_a_number() {
+    let pinned = Signal::new(vec![1]);
+    let items = ["A", "B", "C"].map(|name| PinItem::new(name, "Text"));
+    let mut app = show(PinnedList::new(items, pinned.clone()).most(2));
+    let top = |app: &Harness, name: &str| app.node(Role::Button, name).bounds.origin.y;
+    assert!(top(&app, "B") < top(&app, "A"));
+    app.click(Role::Button, "C");
+    assert_eq!(pinned.get(), [1, 2]);
+    app.advance(Duration::from_secs(1));
+    assert!(top(&app, "C") < top(&app, "A"));
+    app.click(Role::Button, "A");
+    assert_eq!(pinned.get(), [1, 2], "there is no more room");
+    app.click(Role::Button, "B");
+    assert_eq!(pinned.get(), [2]);
+}
+
+#[test]
+fn steps_and_options_are_chosen() {
+    let active = Signal::new(0);
+    let layers = ["One", "Two"].map(|name| Layer::new(name, Text::new("On it")));
+    let mut app = show(StepLayers::new("Step", layers, active.clone()));
+    app.click(Role::Radio, "Two");
+    assert_eq!(active.get(), 1);
+    app.key(Code::ArrowUp);
+    assert_eq!(active.get(), 0);
+    let chosen = Signal::new(false);
+    let mut app = show(NotchedOption::new("Paint", "Two coats", chosen.clone()));
+    app.click(Role::Checkbox, "Paint");
+    assert!(chosen.get());
+}
+
+#[test]
+fn a_bent_rail_throws_its_marker_further() {
+    let value = Signal::new(0.0);
+    let mut app = show(BowSlider::new("Far", value.clone()));
+    let bounds = app.node(Role::Slider, "Far").bounds;
+    let start = Offset::new(bounds.origin.x + 14.0, bounds.origin.y + 80.0);
+    app.drag(start, start + Offset::new(186.0, 0.0));
+    assert!((value.get() - 50.0).abs() < 0.01, "{}", value.get());
+    app.advance(Duration::from_secs(2));
+    app.drag(start, start + Offset::new(186.0, 47.0));
+    assert!(value.get() > 54.0, "{}", value.get());
+    app.key(Code::Home);
+    assert!(value.get().abs() < 0.01);
+}
+
+#[test]
+fn a_series_is_dropped_into_the_chart() {
+    let shown = Signal::new(vec![0]);
+    let series = ["Oak", "Pine"].map(|name| Series::new(name, Color::BLACK, [1.0, 2.0, 3.0]));
+    let mut app = show(SeriesDrop::new("Wood", series, shown.clone()));
+    let chip = center(app.node(Role::Button, "Pine").bounds);
+    app.drag(chip, chip - Offset::new(-60.0, 100.0));
+    assert_eq!(shown.get(), [0, 1]);
+    app.click(Role::Button, "Oak");
+    assert_eq!(shown.get(), [1]);
+    app.hover_at(chip - Offset::new(60.0, 100.0));
+    assert!(app.find(Role::Text, "1.0").is_some());
+}
+
+#[test]
+fn a_wipe_leaves_the_new_one() {
+    let key = Signal::new(0);
+    let own = key.clone();
+    let mut app = show(SizedBox::new().height(200.0).child(Builder::new(move |_| {
+        let key = own.get();
+        Wipe::new(key, Text::new(format!("Scene {key}"))).into()
+    })));
+    assert!(app.find(Role::Text, "Scene 0").is_some());
+    key.set(1);
+    app.advance(Duration::from_secs(1));
+    assert!(app.find(Role::Text, "Scene 1").is_some());
+    assert!(app.find(Role::Text, "Scene 0").is_none());
+}
+
+#[test]
+fn a_wheel_picker_keeps_the_page_still() {
+    let chosen = Signal::new(3);
+    let options = (0..10).map(|index| index.to_string());
+    let picker = WheelPicker::new("Hour", options, chosen.clone());
+    let picker = SizedBox::new().width(100.0).height(180.0).child(picker);
+    let page = Column::new([Widget::from(picker), SizedBox::new().height(900.0).into()]);
+    let mut app = Harness::sized(Theme::light(), [300, 300], ScrollArea::new(page));
+    let place = |app: &Harness| center(app.node(Role::Slider, "Hour").bounds);
+    let before = place(&app);
+    app.wheel(before, -50.0);
+    app.settle();
+    assert_ne!(chosen.get_untracked(), 3);
+    assert_eq!(place(&app), before);
 }

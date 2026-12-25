@@ -36,6 +36,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 `Theme` in `ui/theme.rs` holds every color, radius and text style. Change it
 there and every component follows.
 
+Code and other fixed-width text use the font that the app registers as `Mono`,
+or else the system's. Browsers have none to offer, so bring one for the web:
+
+```rust
+incular::text::register_application_font_as("Mono", include_bytes!("../fonts/JetBrainsMono-Regular.ttf"));
+```
+
 ## Components
 
 Buttons, fields, pickers, menus, dialogs, tables, boards and more. The site at

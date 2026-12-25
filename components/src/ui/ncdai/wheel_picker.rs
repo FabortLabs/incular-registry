@@ -4,7 +4,9 @@ use super::super::{letters::position, pressable::Pressable, theme::Theme};
 use incular::{
     config::Clip,
     prelude::*,
-    widgets::{BuildContext, HitTestBehavior, Listener, TweenAnimationBuilder},
+    widgets::{
+        BuildContext, HitTestBehavior, Listener, PointerSignalResolver, TweenAnimationBuilder,
+    },
 };
 use std::{cell::Cell, rc::Rc, time::Duration};
 
@@ -162,21 +164,25 @@ impl WheelPicker {
         let (start, slide, end) = (self.clone(), held.clone(), self.clone());
         let (begin, finish, cancel) = (held.clone(), held.clone(), held.clone());
         let last = position(self.last());
-        let (wheel, rolled) = (self.clone(), Cell::new(0.0_f32));
+        let (wheel, rolled) = (self.clone(), Rc::new(Cell::new(0.0_f32)));
         let control = Listener::new(control)
             .on_pointer_down(move |event| down.set(Some(event.local_position.y)))
             .on_pointer_signal(move |event| {
-                let mut rest = rolled.get() + event.local_scroll_delta.y;
-                let mut index = wheel.chosen.get_untracked().min(wheel.last());
-                if rest >= ROW {
-                    index = (index + 1).min(wheel.last());
-                    rest = 0.0;
-                } else if rest <= -ROW {
-                    index = index.saturating_sub(1);
-                    rest = 0.0;
-                }
-                rolled.set(rest);
-                wheel.chosen.set(index);
+                let (wheel, rolled) = (wheel.clone(), rolled.clone());
+                // The page does not scroll too.
+                PointerSignalResolver::register(&event, move |event| {
+                    let mut rest = rolled.get() + event.local_scroll_delta.y;
+                    let mut index = wheel.chosen.get_untracked().min(wheel.last());
+                    if rest >= ROW {
+                        index = (index + 1).min(wheel.last());
+                        rest = 0.0;
+                    } else if rest <= -ROW {
+                        index = index.saturating_sub(1);
+                        rest = 0.0;
+                    }
+                    rolled.set(rest);
+                    wheel.chosen.set(index);
+                });
             });
         GestureDetector::new(control)
             .behavior(HitTestBehavior::Opaque)

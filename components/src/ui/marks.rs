@@ -36,6 +36,10 @@ pub enum Mark {
     /// A magnifying glass.
     Search,
     Pencil,
+    /// A bin.
+    Trash,
+    /// A drawing pin.
+    Pin,
 }
 
 type Line = &'static [(f32, f32)];
@@ -109,6 +113,27 @@ const PANEL: &[Line] = &[
     &[(9.0, 3.5), (9.0, 20.5)],
 ];
 
+const TRASH: &[Line] = &[
+    &[(4.0, 7.0), (20.0, 7.0)],
+    &[(6.0, 7.0), (7.0, 20.0), (17.0, 20.0), (18.0, 7.0)],
+    &[(9.0, 7.0), (9.0, 4.0), (15.0, 4.0), (15.0, 7.0)],
+    &[(10.0, 11.0), (10.0, 16.0)],
+    &[(14.0, 11.0), (14.0, 16.0)],
+];
+
+const PIN: &[Line] = &[
+    &[(12.0, 16.0), (12.0, 22.0)],
+    &[(8.0, 3.0), (16.0, 3.0)],
+    &[
+        (9.0, 3.0),
+        (9.0, 10.0),
+        (5.0, 16.0),
+        (19.0, 16.0),
+        (15.0, 10.0),
+        (15.0, 3.0),
+    ],
+];
+
 const PENCIL: &[Line] = &[
     &[
         (4.0, 20.0),
@@ -160,6 +185,8 @@ impl Mark {
             Self::Panel => (PANEL, None),
             Self::Search => (SEARCH, None),
             Self::Pencil => (PENCIL, None),
+            Self::Trash => (TRASH, None),
+            Self::Pin => (PIN, None),
             Self::ArrowRight => (
                 &[
                     &[(5.0, 12.0), (19.0, 12.0)],
