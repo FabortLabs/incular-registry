@@ -4,7 +4,9 @@ use crate::support::{Harness, center};
 use incular::{prelude::*, semantics::Role};
 use incular_registry_components::ui::{
     ncdai::wheel_picker::WheelPicker,
+    pricing::{Period, Plan, Pricing},
     scroll_area::ScrollArea,
+    shopping_cart::{CartLine, ShoppingCart, sum},
     smoothui::{
         bow_slider::BowSlider,
         caffeine_trace::{CaffeineTrace, Cup, left_at},
@@ -303,4 +305,44 @@ fn a_wheel_picker_keeps_the_page_still() {
     app.settle();
     assert_ne!(chosen.get_untracked(), 3);
     assert_eq!(place(&app), before);
+}
+
+#[test]
+fn a_plan_is_priced_by_period_and_chosen() {
+    let (period, chosen) = (Signal::new(Period::Month), Rc::new(RefCell::new(None)));
+    let own = chosen.clone();
+    let plans = [
+        Plan::new("One", "$2", "$1"),
+        Plan::new("Two", "$4", "$3").action("Take two"),
+    ];
+    let mut app = show(Pricing::new(plans, period, move |index| {
+        *own.borrow_mut() = Some(index);
+    }));
+    assert!(app.find(Role::Text, "$4").is_some());
+    app.click(Role::Radio, "Yearly");
+    assert!(app.find(Role::Text, "$3").is_some());
+    app.click(Role::Button, "Take two");
+    assert_eq!(*chosen.borrow(), Some(1));
+}
+
+#[test]
+fn a_cart_sums_up_what_is_in_it() {
+    let lines = Signal::new(vec![
+        CartLine::new(1, "Rope", 1_500),
+        CartLine::new(2, "Hook", 250),
+    ]);
+    let cart = ShoppingCart::new(lines.clone(), || {}).delivery(500, Some(3_000));
+    let mut app = show(cart);
+    assert!(app.find(Role::Text, "$22.50").is_some());
+    assert!(
+        app.find(Role::Text, "Free delivery for $12.50 more")
+            .is_some()
+    );
+    app.click(Role::Button, "One Rope more");
+    assert_eq!(sum(&lines.get()), 3_250);
+    assert!(app.find(Role::Text, "Free").is_some());
+    app.click(Role::Button, "Remove Rope");
+    assert_eq!(lines.get().len(), 1);
+    app.click(Role::Button, "Remove Hook");
+    assert!(app.find(Role::Text, "Nothing in here yet").is_some());
 }
