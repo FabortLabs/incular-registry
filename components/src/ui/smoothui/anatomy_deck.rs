@@ -83,7 +83,7 @@ impl AnatomyDeck {
                 let words = Positioned::new(words).left(0.0).top(middle);
                 [Widget::from(words), layer.into()]
             });
-        let layers = Stack::new(layers.collect::<Vec<_>>()).clip_behavior(Clip::None);
+        let layers = Stack::new(layers).clip_behavior(Clip::None);
         SizedBox::new()
             .width(NAMES.mul_add(2.0, self.size.width))
             .height(self.size.height + rise)

@@ -131,7 +131,7 @@ impl From<Book> for Widget {
                     });
                     let cover = swung(cover.clone(), open * -0.6);
                     let layers = pages.chain(std::iter::once(Positioned::fill(cover).into()));
-                    Stack::new(layers.collect::<Vec<_>>()).into()
+                    Stack::new(layers).into()
                 });
                 let book = SizedBox::new().width(width).height(height).child(book);
                 MouseRegion::new(book)

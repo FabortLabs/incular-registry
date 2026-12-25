@@ -9,6 +9,8 @@ pub mod attachment;
 pub mod autocomplete;
 pub mod avatar;
 pub mod badge;
+pub mod bare_input;
+pub mod bare_slider;
 pub mod bklit;
 pub mod blocks;
 pub mod breadcrumb;

@@ -1,6 +1,9 @@
 //! The blocky frame and lettering that the 8-bit components share.
 
-use super::super::drawing::behind;
+use super::super::{
+    drawing::{behind, drawing},
+    letters::position,
+};
 use incular::{prelude::*, text::FontFamily};
 
 /// The side of one "pixel".
@@ -82,6 +85,52 @@ fn draw(frame: &Frame, canvas: &mut Canvas, size: Size) {
     block(PIXEL, height - PIXEL, inner_width, PIXEL, frame.line);
     block(0.0, PIXEL, PIXEL, inner_height, frame.line);
     block(width - PIXEL, PIXEL, PIXEL, inner_height, frame.line);
+}
+
+/// A line of [`lettering`].
+#[must_use]
+pub fn words(text: impl Into<String>, color: Color, size: f32) -> Text {
+    Text::new(text).style(lettering(color, size).line_height_multiplier(1.5))
+}
+
+/// A picture made of squares.
+///
+/// Each letter of a row is the number of a colour, and anything else is
+/// clear.
+#[must_use]
+pub fn sprite(rows: &'static [&'static str], colors: &[Color], size: Size) -> Widget {
+    let picture = Sprite {
+        rows,
+        colors: colors.to_vec(),
+    };
+    drawing(size, picture, draw_sprite)
+}
+
+#[derive(PartialEq)]
+struct Sprite {
+    rows: &'static [&'static str],
+    colors: Vec<Color>,
+}
+
+fn draw_sprite(sprite: &Sprite, canvas: &mut Canvas, size: Size) {
+    let columns = sprite.rows.iter().map(|row| row.len()).max().unwrap_or(1);
+    let wide = size.width / position(columns).max(1.0);
+    let high = size.height / position(sprite.rows.len()).max(1.0);
+    for (y, row) in sprite.rows.iter().enumerate() {
+        for (x, letter) in row.chars().enumerate() {
+            let number = letter.to_digit(10);
+            let number = number.and_then(|number| usize::try_from(number).ok());
+            let Some(color) = number.and_then(|number| sprite.colors.get(number)) else {
+                continue;
+            };
+            let square = Rect::from_origin_size(
+                Offset::new(position(x) * wide, position(y) * high),
+                Size::new(wide, high),
+            );
+            let paint = Paint::new().color(*color).anti_alias(false);
+            canvas.draw_rect(square, &paint);
+        }
+    }
 }
 
 // Adapted from 8bitcn, <https://github.com/TheOrcDev/8bitcn-ui>, under the MIT License:

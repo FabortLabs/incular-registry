@@ -15,6 +15,7 @@ mod handling;
 mod inputs;
 mod kibo;
 mod kokonut;
+mod loud;
 mod magic;
 mod moving;
 mod navigation;

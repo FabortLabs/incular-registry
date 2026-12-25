@@ -1,7 +1,17 @@
 previews!["neobrutalism/";
+    accordion,
     alert { destructive },
     badge { neutral },
     button { neutral, reverse, flat, disabled },
     card,
     checkbox { disabled },
+    dialog Press "Empty the bin",
+    image_card [300],
+    input { lines, disabled },
+    progress [120],
+    radio_group,
+    select Press "Fruit" [300],
+    slider [140] { disabled [140] },
+    switch [140] { disabled [140] },
+    tabs,
 ];

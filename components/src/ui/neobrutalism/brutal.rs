@@ -29,6 +29,21 @@ impl Brutal {
         }
     }
 
+    /// `theme` with these colours, for shared parts such as lists that drop
+    /// down.
+    #[must_use]
+    pub const fn theme(&self, theme: &Theme) -> Theme {
+        Theme {
+            border: self.outline,
+            popover: self.main,
+            popover_foreground: self.main_foreground,
+            accent: Color::WHITE,
+            accent_foreground: self.main_foreground,
+            radius: self.radius,
+            ..*theme
+        }
+    }
+
     /// A filled, outlined box whose shadow falls `shadow` away, or none at 0.
     #[must_use]
     pub fn decoration(&self, fill: Color, shadow: f32) -> BoxDecoration {
