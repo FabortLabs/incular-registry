@@ -1,7 +1,7 @@
 //! `incular-registry`: checks, builds and serves the component registry.
 
 use clap::{Parser, Subcommand};
-use incular_registry::{Catalog, CatalogError, Site, SiteError, http};
+use incular_registry::{Catalog, CatalogError, Icons, IconsError, Site, SiteError, http, icons};
 use std::{error::Error, io, net::SocketAddr, path::PathBuf, process::ExitCode};
 use thiserror::Error;
 use tokio::{net::TcpListener, runtime::Runtime, signal};
@@ -27,7 +27,8 @@ struct Cli {
 enum Command {
     /// Check that every component can be published.
     Check,
-    /// Write the registry as static files, for any web host.
+    /// Write the registry as static files, for any web host. Icons that
+    /// `import-icons` wrote to the same place get their pages.
     Build {
         #[arg(long, default_value = "dist")]
         out: PathBuf,
@@ -40,6 +41,9 @@ enum Command {
             default_value = "127.0.0.1:8080"
         )]
         listen: SocketAddr,
+        /// The directory `import-icons` wrote to, to serve its icons too.
+        #[arg(long, env = "INCULAR_REGISTRY_ICONS")]
+        icons: Option<PathBuf>,
     },
 }
 
@@ -47,6 +51,8 @@ enum Command {
 enum AppError {
     #[error("the components cannot be published")]
     Catalog(#[from] CatalogError),
+    #[error("the icons cannot be published")]
+    Icons(#[from] IconsError),
     #[error("the registry cannot be built")]
     Site(#[from] SiteError),
     #[error("cannot start the server")]
@@ -77,14 +83,24 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<(), AppError> {
     let catalog = Catalog::load(&cli.components)?;
-    let site = Site::render(&catalog)?;
     match cli.command {
-        Command::Check => println!("{} components are ready to publish", catalog.entries.len()),
+        Command::Check => {
+            Site::render(&catalog, None)?;
+            println!("{} components are ready to publish", catalog.entries.len());
+        }
         Command::Build { out } => {
+            let icons = out
+                .join(icons::DIRECTORY)
+                .is_dir()
+                .then(|| Icons::load(&out))
+                .transpose()?;
+            let site = Site::render(&catalog, icons.as_ref())?;
             site.write(&out)?;
             println!("Wrote {} files to {}", site.paths().count(), out.display());
         }
-        Command::Serve { listen } => {
+        Command::Serve { listen, icons } => {
+            let icons = icons.as_deref().map(Icons::load).transpose()?;
+            let site = Site::render(&catalog, icons.as_ref())?;
             tracing_subscriber::fmt()
                 .with_max_level(LevelFilter::INFO)
                 .init();

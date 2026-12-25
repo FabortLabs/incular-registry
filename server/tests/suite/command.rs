@@ -41,6 +41,27 @@ fn build_writes_every_file() {
 }
 
 #[test]
+fn build_makes_pages_for_the_icons_beside_it() {
+    let package = Package::new().write(
+        "dist/v1/icons/index.json",
+        "{\"sets\": [{\"name\": \"dots\", \"title\": \"Dots\", \"maker\": \"Ada\", \"category\": \
+         \"Emoji\", \"count\": 1, \"author\": {\"name\": \"Ada\"}, \"license\": {\"name\": \"MIT\"}}]}",
+    );
+    let out = package.path().join("dist");
+    let arguments = ["build", "--out", out.to_str().expect("a UTF-8 path")];
+    assert!(run(package.path(), &arguments).status.success());
+    assert!(out.join("icons/dots.html").is_file());
+
+    let package = package.write("dist/v1/icons/index.json", "{}");
+    let output = run(package.path(), &arguments);
+    let message = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        message.contains("the icons cannot be published"),
+        "{message}"
+    );
+}
+
+#[test]
 fn check_explains_what_is_wrong() {
     let package = Package::new();
     assert!(run(package.path(), &["check"]).status.success());

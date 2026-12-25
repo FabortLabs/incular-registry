@@ -14,3 +14,4 @@ mod records;
 mod rendering;
 mod support;
 mod tiles;
+mod vector;

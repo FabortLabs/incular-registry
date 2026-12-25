@@ -1,6 +1,9 @@
 //! Serves a [`Site`] over HTTP.
 
-use crate::site::{Asset, Site};
+use crate::{
+    icons,
+    site::{Asset, Site},
+};
 use axum::{
     Router,
     extract::{Request, State},
@@ -9,18 +12,39 @@ use axum::{
     routing::get,
 };
 use std::sync::Arc;
-use tower_http::{compression::CompressionLayer, trace::TraceLayer};
+use tower::ServiceBuilder;
+use tower_http::{
+    compression::CompressionLayer, services::ServeDir, set_header::SetResponseHeaderLayer,
+    trace::TraceLayer,
+};
 
 /// How long a client may use a file before asking whether it changed.
 const CACHE_CONTROL: &str = "public, max-age=300";
-/// The pages need only their own style sheet and images.
-const CONTENT_SECURITY_POLICY: &str =
-    "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'";
+/// The pages need only their own files.
+const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; \
+     base-uri 'none'; frame-ancestors 'none'";
 
 /// A service with every file of `site`, and `/healthz` for load balancers.
 pub fn router(site: Site) -> Router {
-    Router::new()
-        .route("/healthz", get(|| async { "ok" }))
+    let mut router = Router::new().route("/healthz", get(|| async { "ok" }));
+    if let Some(root) = &site.icons {
+        let files = ServiceBuilder::new()
+            .layer(SetResponseHeaderLayer::overriding(
+                header::CACHE_CONTROL,
+                HeaderValue::from_static(CACHE_CONTROL),
+            ))
+            .layer(SetResponseHeaderLayer::overriding(
+                header::ACCESS_CONTROL_ALLOW_ORIGIN,
+                HeaderValue::from_static("*"),
+            ))
+            .layer(SetResponseHeaderLayer::overriding(
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            ))
+            .service(ServeDir::new(root.join(icons::DIRECTORY)));
+        router = router.nest_service(&format!("/{}", icons::DIRECTORY), files);
+    }
+    router
         .fallback(file)
         .with_state(Arc::new(site))
         .layer(CompressionLayer::new())

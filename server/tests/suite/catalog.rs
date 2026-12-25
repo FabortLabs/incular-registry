@@ -119,6 +119,12 @@ fn mistakes_are_named() {
             "version requirement for incular",
         ),
         (
+            Package::new()
+                .write("src/ui/icons/mod.rs", "//! Icons\n//!\n//! Of ours.\n")
+                .error(),
+            "a group cannot be called icons",
+        ),
+        (
             Package::new().write("Cargo.toml", "dependencies").error(),
             "cannot understand",
         ),

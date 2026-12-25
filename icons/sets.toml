@@ -1,0 +1,1121 @@
+# The icon libraries in the registry, in the order they are listed. Each is
+# in a file of the package below, under its name there.
+
+[package]
+version = "2.2.573"
+url = "https://registry.npmjs.org/@iconify/json/-/json-2.2.573.tgz"
+sha256 = "47472a367bb522e2c187255ec15ec1f81d1b3904b96dd169bf9597c1579a0f2a"
+
+# Icons that no drawing can show, with the reason.
+[left_out]
+"vscode-icons/file-type-slim" = "It is a pattern of thousands of dots."
+
+[[sets]]
+name = "lucide"
+maker = "Lucide"
+category = "UI icons"
+
+[[sets]]
+name = "heroicons"
+maker = "Heroicons"
+category = "UI icons"
+
+[[sets]]
+name = "material-symbols"
+maker = "Google"
+category = "UI icons"
+
+[[sets]]
+name = "tabler"
+maker = "Tabler Icons"
+category = "UI icons"
+
+[[sets]]
+name = "radix-icons"
+maker = "Radix Icons"
+category = "UI icons"
+
+[[sets]]
+name = "feather"
+maker = "Feather Icons"
+category = "UI icons"
+
+[[sets]]
+name = "fluent"
+maker = "Microsoft"
+category = "UI icons"
+
+[[sets]]
+name = "material-symbols-light"
+maker = "Google"
+category = "UI icons"
+
+[[sets]]
+name = "ic"
+maker = "Google"
+category = "UI icons"
+
+[[sets]]
+name = "ph"
+maker = "Phosphor"
+category = "UI icons"
+
+[[sets]]
+name = "mdi"
+maker = "Pictogrammers"
+category = "UI icons"
+
+[[sets]]
+name = "solar"
+maker = "Solar"
+category = "UI icons"
+
+[[sets]]
+name = "hugeicons"
+maker = "Huge Icons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "mingcute"
+maker = "MingCute Icon"
+category = "UI icons"
+
+[[sets]]
+name = "ri"
+maker = "Remix Icon"
+category = "UI icons"
+
+[[sets]]
+name = "icon-park-outline"
+maker = "IconPark"
+category = "UI icons"
+
+[[sets]]
+name = "mynaui"
+maker = "Myna UI Icons"
+category = "UI icons"
+
+[[sets]]
+name = "carbon"
+maker = "Carbon"
+category = "UI icons"
+
+[[sets]]
+name = "ion"
+maker = "IonIcons"
+category = "UI icons"
+
+[[sets]]
+name = "tdesign"
+maker = "TDesign Icons"
+category = "UI icons"
+
+[[sets]]
+name = "bi"
+maker = "Bootstrap Icons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-ultimate"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "fa7-solid"
+maker = "Font Awesome"
+category = "UI icons"
+
+[[sets]]
+name = "icon-park-solid"
+maker = "IconPark"
+category = "UI icons"
+
+[[sets]]
+name = "icon-park-twotone"
+maker = "IconPark"
+category = "UI icons"
+
+[[sets]]
+name = "iconamoon"
+maker = "IconaMoon"
+category = "UI icons"
+
+[[sets]]
+name = "iconoir"
+maker = "Iconoir"
+category = "UI icons"
+
+[[sets]]
+name = "bx"
+maker = "Boxicons"
+category = "UI icons"
+
+[[sets]]
+name = "lets-icons"
+maker = "Lets Icons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-flex"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-sharp"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-plump"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "ix"
+maker = "Siemens Industrial Experience Icons"
+category = "UI icons"
+
+[[sets]]
+name = "famicons"
+maker = "Famicons"
+category = "UI icons"
+
+[[sets]]
+name = "pepicons-pop"
+maker = "Pepicons"
+category = "UI icons"
+
+[[sets]]
+name = "pepicons-print"
+maker = "Pepicons"
+category = "UI icons"
+
+[[sets]]
+name = "pepicons-pencil"
+maker = "Pepicons"
+category = "UI icons"
+
+[[sets]]
+name = "si"
+maker = "Sargam Icons"
+category = "UI icons"
+
+[[sets]]
+name = "uil"
+maker = "Unicons"
+category = "UI icons"
+
+[[sets]]
+name = "teenyicons"
+maker = "Teenyicons"
+category = "UI icons"
+
+[[sets]]
+name = "dinkie-icons"
+maker = "Dinkie Icons"
+category = "UI icons"
+
+[[sets]]
+name = "clarity"
+maker = "Clarity"
+category = "UI icons"
+
+[[sets]]
+name = "line-md"
+maker = "Material Line Icons"
+category = "UI icons"
+
+[[sets]]
+name = "majesticons"
+maker = "Majesticons"
+category = "UI icons"
+
+[[sets]]
+name = "mage"
+maker = "Mage Icons"
+category = "UI icons"
+
+[[sets]]
+name = "garden"
+maker = "Garden SVG Icons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-freehand"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "stash"
+maker = "Stash Icons"
+category = "UI icons"
+
+[[sets]]
+name = "lineicons"
+maker = "Lineicons"
+category = "UI icons"
+
+[[sets]]
+name = "jam"
+maker = "Jam Icons"
+category = "UI icons"
+
+[[sets]]
+name = "octicon"
+maker = "Octicons"
+category = "UI icons"
+
+[[sets]]
+name = "qlementine-icons"
+maker = "Qlementine Icons"
+category = "UI icons"
+
+[[sets]]
+name = "ant-design"
+maker = "Ant Design Icons"
+category = "UI icons"
+
+[[sets]]
+name = "picon"
+maker = "Pico-icon"
+category = "UI icons"
+
+[[sets]]
+name = "flowbite"
+maker = "Flowbite Icons"
+category = "UI icons"
+
+[[sets]]
+name = "gravity-ui"
+maker = "Gravity UI Icons"
+category = "UI icons"
+
+[[sets]]
+name = "lsicon"
+maker = "Lsicon"
+category = "UI icons"
+
+[[sets]]
+name = "ci"
+maker = "coolicons v4"
+category = "UI icons"
+
+[[sets]]
+name = "gg"
+maker = "css.gg"
+category = "UI icons"
+
+[[sets]]
+name = "bxs"
+maker = "Boxicons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-pixel"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "memory"
+maker = "Pictogrammers"
+category = "UI icons"
+
+[[sets]]
+name = "cil"
+maker = "CoreUI"
+category = "UI icons"
+
+[[sets]]
+name = "proicons"
+maker = "ProIcons"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-cyber"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "basil"
+maker = "Basil"
+category = "UI icons"
+
+[[sets]]
+name = "pixelarticons"
+maker = "Pixelarticons"
+category = "UI icons"
+
+[[sets]]
+name = "akar-icons"
+maker = "Akar Icons"
+category = "UI icons"
+
+[[sets]]
+name = "pixel"
+maker = "Pixel Icon"
+category = "UI icons"
+
+[[sets]]
+name = "oui"
+maker = "OpenSearch UI"
+category = "UI icons"
+
+[[sets]]
+name = "system-uicons"
+maker = "System UIcons"
+category = "UI icons"
+
+[[sets]]
+name = "pajamas"
+maker = "Gitlab SVGs"
+category = "UI icons"
+
+[[sets]]
+name = "bubbles"
+maker = "Bubbles"
+category = "UI icons"
+
+[[sets]]
+name = "lucide-lab"
+maker = "Lucide"
+category = "UI icons"
+
+[[sets]]
+name = "ooui"
+maker = "OOUI"
+category = "UI icons"
+
+[[sets]]
+name = "guidance"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "typcn"
+maker = "Typicons"
+category = "UI icons"
+
+[[sets]]
+name = "meteor-icons"
+maker = "Meteor Icons"
+category = "UI icons"
+
+[[sets]]
+name = "prime"
+maker = "Prime Icons"
+category = "UI icons"
+
+[[sets]]
+name = "mdi-light"
+maker = "Pictogrammers"
+category = "UI icons"
+
+[[sets]]
+name = "streamline-block"
+maker = "Streamline"
+category = "UI icons"
+
+[[sets]]
+name = "uim"
+maker = "Unicons"
+category = "UI icons"
+
+[[sets]]
+name = "zondicons"
+maker = "Zondicons"
+category = "UI icons"
+
+[[sets]]
+name = "ep"
+maker = "Element Plus"
+category = "UI icons"
+
+[[sets]]
+name = "circum"
+maker = "Circum Icons"
+category = "UI icons"
+
+[[sets]]
+name = "humbleicons"
+maker = "Humbleicons"
+category = "UI icons"
+
+[[sets]]
+name = "fa7-regular"
+maker = "Font Awesome"
+category = "UI icons"
+
+[[sets]]
+name = "charm"
+maker = "Charm Icons"
+category = "UI icons"
+
+[[sets]]
+name = "fe"
+maker = "Feather Icon"
+category = "UI icons"
+
+[[sets]]
+name = "eos-icons"
+maker = "EOS Icons"
+category = "UI icons"
+
+[[sets]]
+name = "bitcoin-icons"
+maker = "Bitcoin Icons"
+category = "UI icons"
+
+[[sets]]
+name = "nrk"
+maker = "NRK Core Icons"
+category = "UI icons"
+
+[[sets]]
+name = "sidekickicons"
+maker = "SidekickIcons"
+category = "UI icons"
+
+[[sets]]
+name = "uit"
+maker = "Unicons"
+category = "UI icons"
+
+[[sets]]
+name = "uiw"
+maker = "uiw icons"
+category = "UI icons"
+
+[[sets]]
+name = "rivet-icons"
+maker = "Rivet Icons"
+category = "UI icons"
+
+[[sets]]
+name = "gridicons"
+maker = "Gridicons"
+category = "UI icons"
+
+[[sets]]
+name = "uis"
+maker = "Unicons"
+category = "UI icons"
+
+[[sets]]
+name = "cuida"
+maker = "Cuida Icons"
+category = "UI icons"
+
+[[sets]]
+name = "mi"
+maker = "Mono Icons"
+category = "UI icons"
+
+[[sets]]
+name = "weui"
+maker = "WeUI Icon"
+category = "UI icons"
+
+[[sets]]
+name = "formkit"
+maker = "FormKit Icons"
+category = "UI icons"
+
+[[sets]]
+name = "quill"
+maker = "Quill Icons"
+category = "UI icons"
+
+[[sets]]
+name = "nimbus"
+maker = "Nimbus"
+category = "UI icons"
+
+[[sets]]
+name = "bytesize"
+maker = "Bytesize Icons"
+category = "UI icons"
+
+[[sets]]
+name = "duo-icons"
+maker = "Duoicons"
+category = "UI icons"
+
+[[sets]]
+name = "codex"
+maker = "CodeX Icons"
+category = "UI icons"
+
+[[sets]]
+name = "ei"
+maker = "Evil Icons"
+category = "UI icons"
+
+[[sets]]
+name = "svg-spinners"
+maker = "SVG Spinners"
+category = "UI icons"
+
+[[sets]]
+name = "icon-park"
+maker = "IconPark"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-flex-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-freehand-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-plump-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-sharp-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-ultimate-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "fluent-color"
+maker = "Microsoft"
+category = "Multicolor"
+
+[[sets]]
+name = "marketeq"
+maker = "Marketeq"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-cyber-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-kameleon-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "streamline-stickies-color"
+maker = "Streamline"
+category = "Multicolor"
+
+[[sets]]
+name = "flat-ui"
+maker = "Flat UI Icons"
+category = "Multicolor"
+
+[[sets]]
+name = "simple-icons"
+maker = "Simple Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "arcticons"
+maker = "Arcticons"
+category = "Logos and brands"
+
+[[sets]]
+name = "token-branded"
+maker = "Web3 Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "logos"
+maker = "SVG Logos"
+category = "Logos and brands"
+
+[[sets]]
+name = "token"
+maker = "Web3 Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "cbi"
+maker = "Custom Brand Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "streamline-logos"
+maker = "Streamline"
+category = "Logos and brands"
+
+[[sets]]
+name = "cib"
+maker = "CoreUI"
+category = "Logos and brands"
+
+[[sets]]
+name = "fa7-brands"
+maker = "Font Awesome"
+category = "Logos and brands"
+
+[[sets]]
+name = "cryptocurrency-color"
+maker = "Cryptocurrency Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "cryptocurrency"
+maker = "Cryptocurrency Icons"
+category = "Logos and brands"
+
+[[sets]]
+name = "bxl"
+maker = "Boxicons"
+category = "Logos and brands"
+
+[[sets]]
+name = "entypo-social"
+maker = "Entypo"
+category = "Logos and brands"
+
+[[sets]]
+name = "nonicons"
+maker = "Nonicons"
+category = "Logos and brands"
+
+[[sets]]
+name = "brandico"
+maker = "Fontello"
+category = "Logos and brands"
+
+[[sets]]
+name = "vscode-icons"
+maker = "VSCode Icons"
+category = "Programming"
+
+[[sets]]
+name = "material-icon-theme"
+maker = "Material Icon Theme"
+category = "Programming"
+
+[[sets]]
+name = "devicon"
+maker = "Devicon"
+category = "Programming"
+
+[[sets]]
+name = "file-icons"
+maker = "File Icons"
+category = "Programming"
+
+[[sets]]
+name = "devicon-plain"
+maker = "Devicon"
+category = "Programming"
+
+[[sets]]
+name = "catppuccin"
+maker = "Catppuccin Icons"
+category = "Programming"
+
+[[sets]]
+name = "devicon-original"
+maker = "Devicon"
+category = "Programming"
+
+[[sets]]
+name = "codicon"
+maker = "Microsoft"
+category = "Programming"
+
+[[sets]]
+name = "skill-icons"
+maker = "Skill Icons"
+category = "Programming"
+
+[[sets]]
+name = "bpmn"
+maker = "BPMN"
+category = "Programming"
+
+[[sets]]
+name = "devicon-line"
+maker = "Devicon"
+category = "Programming"
+
+[[sets]]
+name = "unjs"
+maker = "UnJS Logos"
+category = "Programming"
+
+[[sets]]
+name = "openmoji"
+maker = "OpenMoji"
+category = "Emoji"
+
+[[sets]]
+name = "twemoji"
+maker = "Twitter Emoji"
+category = "Emoji"
+
+[[sets]]
+name = "noto"
+maker = "Google"
+category = "Emoji"
+
+[[sets]]
+name = "fluent-emoji-flat"
+maker = "Microsoft"
+category = "Emoji"
+
+[[sets]]
+name = "noto-v1"
+maker = "Google"
+category = "Emoji"
+
+[[sets]]
+name = "emojione"
+maker = "EmojiOne"
+category = "Emoji"
+
+[[sets]]
+name = "fluent-emoji-high-contrast"
+maker = "Microsoft"
+category = "Emoji"
+
+[[sets]]
+name = "emojione-monotone"
+maker = "EmojiOne"
+category = "Emoji"
+
+[[sets]]
+name = "emojione-v1"
+maker = "EmojiOne"
+category = "Emoji"
+
+[[sets]]
+name = "fxemoji"
+maker = "Firefox OS Emoji"
+category = "Emoji"
+
+[[sets]]
+name = "streamline-emojis"
+maker = "Streamline"
+category = "Emoji"
+
+[[sets]]
+name = "circle-flags"
+maker = "Circle Flags"
+category = "Flags and maps"
+
+[[sets]]
+name = "temaki"
+maker = "Temaki"
+category = "Flags and maps"
+
+[[sets]]
+name = "flag"
+maker = "Flag Icons"
+category = "Flags and maps"
+
+[[sets]]
+name = "roentgen"
+maker = "Röntgen"
+category = "Flags and maps"
+
+[[sets]]
+name = "maki"
+maker = "Maki"
+category = "Flags and maps"
+
+[[sets]]
+name = "gis"
+maker = "Font-GIS"
+category = "Flags and maps"
+
+[[sets]]
+name = "flagpack"
+maker = "Flagpack"
+category = "Flags and maps"
+
+[[sets]]
+name = "cif"
+maker = "CoreUI"
+category = "Flags and maps"
+
+[[sets]]
+name = "map"
+maker = "Map Icons"
+category = "Flags and maps"
+
+[[sets]]
+name = "geo"
+maker = "GeoGlyphs"
+category = "Flags and maps"
+
+[[sets]]
+name = "game-icons"
+maker = "Game Icons"
+category = "Thematic"
+
+[[sets]]
+name = "healthicons"
+maker = "Health Icons"
+category = "Thematic"
+
+[[sets]]
+name = "meteocons"
+maker = "Meteocons"
+category = "Thematic"
+
+[[sets]]
+name = "streamline-guidance"
+maker = "Streamline"
+category = "Thematic"
+
+[[sets]]
+name = "wi"
+maker = "Weather Icons"
+category = "Thematic"
+
+[[sets]]
+name = "academicons"
+maker = "Academicons"
+category = "Thematic"
+
+[[sets]]
+name = "fad"
+maker = "FontAudio"
+category = "Thematic"
+
+[[sets]]
+name = "medical-icon"
+maker = "Medical Icons"
+category = "Thematic"
+
+[[sets]]
+name = "covid"
+maker = "Streamline"
+category = "Thematic"
+
+[[sets]]
+name = "fa6-solid"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "whh"
+maker = "WebHostingHub Glyphs"
+category = "Archive"
+
+[[sets]]
+name = "fluent-mdl2"
+maker = "Microsoft"
+category = "Archive"
+
+[[sets]]
+name = "la"
+maker = "Icons8"
+category = "Archive"
+
+[[sets]]
+name = "fa-solid"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "si-glyph"
+maker = "SmartIcons Glyph"
+category = "Archive"
+
+[[sets]]
+name = "zmdi"
+maker = "Material Design Iconic Font"
+category = "Archive"
+
+[[sets]]
+name = "fa"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "grommet-icons"
+maker = "Grommet Icons"
+category = "Archive"
+
+[[sets]]
+name = "vaadin"
+maker = "Vaadin Icons"
+category = "Archive"
+
+[[sets]]
+name = "fontisto"
+maker = "Fontisto"
+category = "Archive"
+
+[[sets]]
+name = "fa6-brands"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "icomoon-free"
+maker = "IcoMoon Free"
+category = "Archive"
+
+[[sets]]
+name = "eva"
+maker = "Eva Icons"
+category = "Archive"
+
+[[sets]]
+name = "ps"
+maker = "PrestaShop Icons"
+category = "Archive"
+
+[[sets]]
+name = "fa-brands"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "pepicons"
+maker = "Pepicons"
+category = "Archive"
+
+[[sets]]
+name = "heroicons-solid"
+maker = "Heroicons"
+category = "Archive"
+
+[[sets]]
+name = "heroicons-outline"
+maker = "Heroicons"
+category = "Archive"
+
+[[sets]]
+name = "ls"
+maker = "Ligature Symbols"
+category = "Archive"
+
+[[sets]]
+name = "dashicons"
+maker = "Dashicons"
+category = "Archive"
+
+[[sets]]
+name = "flat-color-icons"
+maker = "Icons8"
+category = "Archive"
+
+[[sets]]
+name = "entypo"
+maker = "Entypo"
+category = "Archive"
+
+[[sets]]
+name = "subway"
+maker = "Subway Icon Set"
+category = "Archive"
+
+[[sets]]
+name = "el"
+maker = "Elusive Icons"
+category = "Archive"
+
+[[sets]]
+name = "foundation"
+maker = "Foundation"
+category = "Archive"
+
+[[sets]]
+name = "raphael"
+maker = "Raphael"
+category = "Archive"
+
+[[sets]]
+name = "icons8"
+maker = "Icons8"
+category = "Archive"
+
+[[sets]]
+name = "oi"
+maker = "Open Iconic"
+category = "Archive"
+
+[[sets]]
+name = "wpf"
+maker = "Icons8"
+category = "Archive"
+
+[[sets]]
+name = "simple-line-icons"
+maker = "Simple line icons"
+category = "Archive"
+
+[[sets]]
+name = "mono-icons"
+maker = "Mono Icons"
+category = "Archive"
+
+[[sets]]
+name = "fa6-regular"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "vs"
+maker = "Vesper Icons"
+category = "Archive"
+
+[[sets]]
+name = "fa-regular"
+maker = "Font Awesome"
+category = "Archive"
+
+[[sets]]
+name = "iwwa"
+maker = "Innowatio Font"
+category = "Archive"
+
+[[sets]]
+name = "et"
+maker = "Elegant"
+category = "Archive"
+
+[[sets]]
+name = "topcoat"
+maker = "TopCoat Icons"
+category = "Archive"
+
+[[sets]]
+name = "websymbol"
+maker = "Web Symbols Liga"
+category = "Archive"
+
+[[sets]]
+name = "il"
+maker = "Icalicons"
+category = "Archive"
+
+[[sets]]
+name = "gala"
+maker = "Gala Icons"
+category = "Archive"
+
+[[sets]]
+name = "fontelico"
+maker = "Fontello"
+category = "Archive"

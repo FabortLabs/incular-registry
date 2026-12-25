@@ -103,3 +103,122 @@ dt {
 dd {
   margin: 0;
 }
+
+input,
+button {
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+
+button {
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--surface);
+}
+
+.makers {
+  columns: 19rem;
+  column-gap: 2rem;
+}
+
+.makers section {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+.makers h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.makers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.makers span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.9rem;
+}
+
+#status {
+  color: var(--muted);
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.icons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  min-height: 6rem;
+  padding: 0.9rem 0.4rem 0.5rem;
+  border-color: transparent;
+}
+
+.icons [aria-pressed] {
+  border-color: var(--foreground);
+}
+
+.icons svg {
+  width: 100%;
+  height: 2rem;
+}
+
+.icons span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alpha {
+  mask-type: alpha;
+}
+
+.chosen:not([hidden]) {
+  position: sticky;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.chosen code {
+  overflow-wrap: anywhere;
+}

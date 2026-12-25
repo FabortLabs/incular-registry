@@ -8,13 +8,15 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use incular_registry::{
-    Site, http,
+    Icons, IconsError, Site, http,
     schema::{Index, Item},
 };
+use std::{fs, path::Path};
+use tempfile::TempDir;
 use tower::ServiceExt;
 
 fn app() -> Router {
-    http::router(Site::render(&Package::new().catalog()).expect("the site renders"))
+    http::router(Site::render(&Package::new().catalog(), None).expect("the site renders"))
 }
 
 async fn send(request: Request<Body>) -> Response<Body> {
@@ -127,4 +129,94 @@ async fn only_reading_is_allowed() {
 #[tokio::test]
 async fn a_load_balancer_can_check_health() {
     assert_eq!(get("/healthz").await.status(), StatusCode::OK);
+}
+
+/// What `import-icons` writes, for two libraries of one maker.
+fn icons() -> TempDir {
+    let library = |name: &str, conditions: &str| {
+        format!(
+            "{{\"name\": \"{name}\", \"title\": \"<{name}>\", \"maker\": \"Ada & Co\", \"category\": \
+             \"Emoji\", \"count\": 1234, \"colorful\": true, \"author\": {{\"name\": \"Ada\", \"url\": \
+             null}}, \"license\": {{\"name\": \"MIT\", \"url\": \"https://example.com\"}}, \
+             \"conditions\": {conditions}}}"
+        )
+    };
+    let directory = tempfile::tempdir().expect("a directory");
+    let write = |path: &str, text: &str| {
+        let path = directory.path().join("v1/icons").join(path);
+        fs::create_dir_all(path.parent().expect("a directory")).expect("a directory");
+        fs::write(path, text).expect("the file is written");
+    };
+    write(
+        "index.json",
+        &format!(
+            "{{\"schema\": 1, \"sets\": [{}, {}]}}",
+            library("one", "null"),
+            library("two", "\"Be kind.\"")
+        ),
+    );
+    write("one/index.json", "{}");
+    directory
+}
+
+async fn get_with_icons(root: &Path, path: &str) -> Response<Body> {
+    let icons = Icons::load(root).expect("the icons");
+    let site = Site::render(&Package::new().catalog(), Some(&icons)).expect("the site renders");
+    let request = Request::get(path).body(Body::empty()).expect("a request");
+    http::router(site)
+        .oneshot(request)
+        .await
+        .expect("the service answers")
+}
+
+#[tokio::test]
+async fn icons_are_listed_by_maker_and_library() {
+    let icons = icons();
+    let text = async |path: &str| {
+        let page = get_with_icons(icons.path(), path).await;
+        assert_eq!(page.status(), StatusCode::OK, "{path}");
+        String::from_utf8(body(page).await).expect("text")
+    };
+    assert!(text("/").await.contains("2,468 icons from 2 libraries"));
+    let page = text("/icons/index.html").await;
+    assert_eq!(page.matches("Ada &amp; Co").count(), 1);
+    assert!(page.contains("<a href=\"two.html\">&lt;two&gt;</a>"));
+    let page = text("/icons/two.html").await;
+    assert!(page.contains("data-library=\"two\"") && page.contains("Be kind."));
+    assert!(text("/icons.js").await.contains("v1/icons/"));
+    assert_eq!(
+        get("/icons/index.html").await.status(),
+        StatusCode::NOT_FOUND
+    );
+}
+
+#[tokio::test]
+async fn icons_are_served_from_their_directory() {
+    let icons = icons();
+    fs::write(icons.path().join("secret.txt"), "secret").expect("the file is written");
+    let file = get_with_icons(icons.path(), "/v1/icons/one/index.json").await;
+    assert_eq!(file.status(), StatusCode::OK);
+    assert_eq!(header(&file, header::CONTENT_TYPE), "application/json");
+    assert_eq!(header(&file, header::ACCESS_CONTROL_ALLOW_ORIGIN), "*");
+    assert_eq!(header(&file, header::X_CONTENT_TYPE_OPTIONS), "nosniff");
+    assert_eq!(body(file).await, b"{}");
+    for path in [
+        "/v1/icons/one/9.json",
+        "/v1/icons/../../secret.txt",
+        "/v1/icons/%2e%2e/%2e%2e/secret.txt",
+    ] {
+        let file = get_with_icons(icons.path(), path).await;
+        assert_eq!(file.status(), StatusCode::NOT_FOUND, "{path}");
+    }
+}
+
+#[test]
+fn icons_must_be_where_they_are_said_to_be() {
+    let directory = tempfile::tempdir().expect("a directory");
+    let missing = Icons::load(directory.path()).expect_err("no icons");
+    assert!(matches!(missing, IconsError::Read { .. }), "{missing}");
+    let icons = icons();
+    fs::write(icons.path().join("v1/icons/index.json"), "[]").expect("the file is written");
+    let damaged = Icons::load(icons.path()).expect_err("no index");
+    assert!(matches!(damaged, IconsError::Parse { .. }), "{damaged}");
 }

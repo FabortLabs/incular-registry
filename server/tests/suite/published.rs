@@ -28,7 +28,7 @@ fn every_component_has_a_description_and_an_example() {
 
 #[test]
 fn every_link_between_pages_leads_somewhere() {
-    let site = Site::render(&catalog()).expect("the site renders");
+    let site = Site::render(&catalog(), None).expect("the site renders");
     let pages: Vec<&str> = site
         .paths()
         .filter(|path| Path::new(path).extension().is_some_and(|end| end == "html"))

@@ -2,6 +2,7 @@
 
 use crate::{
     catalog::{Catalog, Entry, THEMES, sha256},
+    icons::Icons,
     pages,
     schema::{self, Index},
 };
@@ -17,6 +18,8 @@ use thiserror::Error;
 #[derive(Clone, Debug)]
 pub struct Site {
     files: BTreeMap<String, Asset>,
+    /// The directory with the icons, which are served from there.
+    pub(crate) icons: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -42,14 +45,15 @@ const HTML: &str = "text/html; charset=utf-8";
 const JSON: &str = "application/json";
 
 impl Site {
-    /// Makes every file from the catalog.
+    /// Makes every file from the catalog, and the pages about `icons`.
     ///
     /// # Errors
     ///
     /// Fails when an item cannot be written as JSON.
-    pub fn render(catalog: &Catalog) -> Result<Self, SiteError> {
+    pub fn render(catalog: &Catalog, icons: Option<&Icons>) -> Result<Self, SiteError> {
         let mut site = Self {
             files: BTreeMap::new(),
+            icons: icons.map(|icons| icons.root.clone()),
         };
         let index = Index {
             schema: schema::VERSION,
@@ -64,7 +68,7 @@ impl Site {
         site.add(
             "index.html".into(),
             HTML,
-            pages::index(catalog).into_bytes(),
+            pages::index(catalog, icons).into_bytes(),
         );
         site.add("404.html".into(), HTML, pages::not_found().into_bytes());
         site.add(
@@ -88,7 +92,30 @@ impl Site {
                 );
             }
         }
+        if let Some(icons) = icons {
+            site.add_icon_pages(icons);
+        }
         Ok(site)
+    }
+
+    fn add_icon_pages(&mut self, icons: &Icons) {
+        self.add(
+            "icons.js".into(),
+            "text/javascript; charset=utf-8",
+            include_bytes!("icons.js").to_vec(),
+        );
+        self.add(
+            "icons/index.html".into(),
+            HTML,
+            pages::icons(icons).into_bytes(),
+        );
+        for library in &icons.libraries {
+            self.add(
+                format!("icons/{}.html", library.name),
+                HTML,
+                pages::library(library).into_bytes(),
+            );
+        }
     }
 
     fn add_json(&mut self, path: String, value: &impl Serialize) -> Result<(), SiteError> {

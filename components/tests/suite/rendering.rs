@@ -20,7 +20,7 @@ use std::{
 
 const THEMES: [(&str, Theme); 2] = [("light", Theme::light()), ("dark", Theme::dark())];
 
-fn renderer() -> WgpuRenderer {
+pub fn renderer() -> WgpuRenderer {
     pollster::block_on(WgpuRenderer::new_headless()).expect("a GPU or software renderer")
 }
 
@@ -65,7 +65,7 @@ fn show(preview: &Preview, theme: Theme) -> Harness {
     app
 }
 
-fn capture(app: &mut Harness, renderer: &mut WgpuRenderer, scale: f64) -> Screenshot {
+pub fn capture(app: &mut Harness, renderer: &mut WgpuRenderer, scale: f64) -> Screenshot {
     let scene = app
         .runtime
         .tree_mut()

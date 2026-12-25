@@ -48,6 +48,33 @@ cargo run --bin gallery
 They work with the keyboard and screen readers, in light and dark, and are
 tested for it: see `components/tests`.
 
+### Icons
+
+305,562 icons from 222 libraries, by maker: Lucide, Heroicons, Google, Tabler,
+Phosphor, Font Awesome, Microsoft and 144 more.
+
+```sh
+cargo incular icons                   # the libraries, by maker
+cargo incular icons house             # icons with "house" in their name
+cargo incular add icons/lucide/house icons/heroicons/bell
+```
+
+Each library's icons go in one file, as constants. Only the icons you add are
+in your app, and `vector` draws them sharply at any size:
+
+```rust
+use ui::{icons::lucide, vector::vector};
+
+let house = vector(lucide::HOUSE, 24.0, theme.foreground);
+```
+
+Icons with colors of their own keep them; the others take the one you give.
+Animated icons are still pictures, and blurs are drawn as many thin outlines.
+
+The libraries have different licences. `add` says what each asks for, and the
+file it writes names the author and the licence. A few do not allow commercial
+use or are under the GPL. Logos are also their owners' trademarks.
+
 ### Groups
 
 Components ported from another library are in a group named after it:
@@ -67,6 +94,7 @@ original, which has to stay there.
 | `components/src/ui` | The components. These files are what apps receive. |
 | `components/src/previews` | One example per component, shown as its usage. |
 | `components/previews` | Those examples as images, drawn by the tests. |
+| `icons` | The importer of icon libraries, and the list of them in `sets.toml`. |
 | `server` | Checks the components, builds the registry and serves it. |
 
 ### Add a component
@@ -91,6 +119,21 @@ For a component of a group, use `ui/<group>/<name>.rs` and
 title and, after an empty line, its description. Only port code whose licence
 allows it, and keep its notice at the end of the file.
 
+### Update the icons
+
+The libraries come from the npm package `@iconify/json`. To take a newer one,
+change its version, address and digest in `icons/sets.toml` and in the
+`Dockerfile`, then import it:
+
+```sh
+curl -Lo iconify.tgz https://registry.npmjs.org/@iconify/json/-/json-2.2.573.tgz
+cargo run --release -p incular-registry-icons -- iconify.tgz --out dist
+```
+
+The importer draws every icon twice, from its SVG and from what it made of it,
+and stops if they differ. `icons/licences` has the notices that must stay with
+the icons of a library.
+
 ## Host a registry
 
 A registry is a set of static files, so any web host will do:
@@ -99,12 +142,14 @@ A registry is a set of static files, so any web host will do:
 cargo run -p incular-registry -- build --out dist
 ```
 
+Import the icons to the same directory first, and they get their pages.
+
 CI does this on every push to `master` and puts the result on the `dist`
 branch. To run it as a service instead, with revalidation, compression and
 `/healthz`:
 
 ```sh
-cargo run -p incular-registry -- serve --listen 127.0.0.1:8080
+cargo run -p incular-registry -- serve --listen 127.0.0.1:8080 --icons dist
 docker build -t incular-registry . && docker run -p 8080:8080 incular-registry
 ```
 
@@ -122,11 +167,17 @@ url = "https://registry.example.com"
 | --- | --- |
 | `v1/index.json` | The groups, and the name, title, description and kind of every item. |
 | `v1/items/<name>.json` | One item: its files with SHA-256 digests, the items and crates it needs, and the Incular version it works with. |
+| `v1/icons/index.json` | The icon libraries: maker, category, author, licence and size of each. |
+| `v1/icons/names.json` | The names of every library's icons. |
+| `v1/icons/<library>/index.json` | One library: its icons, their other names, its notice, and the first icon in each piece. |
+| `v1/icons/<library>/<n>.json` | A piece of the library: drawings by name. |
 
-`server/src/schema.rs` defines both. Clients ignore fields they do not know;
+`server/src/schema.rs` defines the first two, `icons/src/publish.rs` and
+`icons/src/icon.rs` the others. Clients ignore fields they do not know;
 anything that would break them gets a new version in the path.
 
 ## License
 
 Apache-2.0. Code that you add to your app is yours to change under the same
-terms. Files in a group are under the licence at their end.
+terms. Files in a group are under the licence at their end,
+and icons under the one at the start of their file.

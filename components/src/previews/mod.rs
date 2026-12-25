@@ -184,5 +184,6 @@ previews!["";
     toggle_group,
     tooltip Hover "Save",
     typography [360],
+    vector [200],
     video_player,
 ];
