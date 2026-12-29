@@ -6,9 +6,10 @@ use incular::{
     prelude::*,
     widgets::{ExcludeSemantics, HitTestBehavior},
 };
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 type DrawTrack = Rc<dyn Fn(&Theme, f32) -> Widget>;
+type Say = Rc<dyn Fn(f64) -> String>;
 
 /// Bound to a signal you own.
 #[derive(Clone)]
@@ -18,6 +19,9 @@ pub struct BareSlider {
     scale: Scale,
     enabled: bool,
     thumb: f32,
+    say: Option<Say>,
+    /// How far to pull it for the whole scale, if it is pulled.
+    pull: Option<f32>,
     draw: DrawTrack,
 }
 
@@ -37,6 +41,8 @@ impl BareSlider {
             scale: Scale::new(0.0, 100.0, 1.0),
             enabled: true,
             thumb,
+            say: None,
+            pull: None,
             draw: Rc::new(draw),
         }
     }
@@ -45,6 +51,21 @@ impl BareSlider {
     #[must_use]
     pub const fn scale(mut self, scale: Scale) -> Self {
         self.scale = scale;
+        self
+    }
+
+    /// How a value is read out. Defaults to the number.
+    #[must_use]
+    pub fn say(mut self, say: impl Fn(f64) -> String + 'static) -> Self {
+        self.say = Some(Rc::new(say));
+        self
+    }
+
+    /// What is drawn moves under a fixed mark, as a tape does: dragging it by
+    /// `length` to the left goes from the least to the most.
+    #[must_use]
+    pub const fn pull(mut self, length: f32) -> Self {
+        self.pull = Some(length);
         self
     }
 
@@ -65,6 +86,8 @@ impl BareSlider {
         let draw = self.draw.clone();
         let (keys, up, down) = (self.clone(), self.clone(), self.clone());
         let enabled = self.enabled;
+        let said = self.say.as_ref();
+        let said = said.map_or_else(|| scale.text(value), |say| say(value));
         let slider = Pressable::new(self.label.clone(), move |theme, state| {
             let light = if state.enabled { 1.0 } else { 0.5 };
             Opacity::new(light, ExcludeSemantics::new(draw(theme, share))).into()
@@ -82,7 +105,7 @@ impl BareSlider {
         .semantics(move |semantics| {
             let semantics = semantics
                 .role(SemanticRole::Slider)
-                .value(scale.text(value))
+                .value(said.clone())
                 .numeric_range(scale.min(), scale.max())
                 .numeric_value(value)
                 .numeric_step(scale.step());
@@ -99,6 +122,9 @@ impl BareSlider {
             return slider;
         }
         let (own, focus) = (self.clone(), focus.clone());
+        if let Some(length) = self.pull {
+            return pulled(own, length, focus, slider);
+        }
         LayoutBuilder::new(move |_, room| {
             let wide = room.max_width();
             let (own, focus) = (own.clone(), focus.clone());
@@ -121,6 +147,26 @@ impl BareSlider {
         })
         .into()
     }
+}
+
+fn pulled(own: BareSlider, length: f32, focus: FocusNode, slider: Widget) -> Widget {
+    // Where the drag began, and the value then.
+    let start = Rc::new(Cell::new((0.0, 0.0)));
+    let (began, value) = (start.clone(), own.value.clone());
+    GestureDetector::new(slider)
+        .behavior(HitTestBehavior::Opaque)
+        .exclude_from_semantics(true)
+        .on_horizontal_drag_down(move |event| {
+            focus.request_focus();
+            began.set((event.local_position.x, value.get_untracked()));
+        })
+        .on_horizontal_drag_update(move |event| {
+            let (from, value) = start.get();
+            let part = f64::from((from - event.local_position.x) / length.max(1.0));
+            let whole = own.scale.max() - own.scale.min();
+            own.set(part.mul_add(whole, value));
+        })
+        .into()
 }
 
 impl From<BareSlider> for Widget {

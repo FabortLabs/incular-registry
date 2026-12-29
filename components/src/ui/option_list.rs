@@ -74,6 +74,15 @@ impl Default for OptionListState {
 }
 
 impl OptionListState {
+    /// Starts with the first row highlighted, ready for Enter.
+    #[must_use]
+    pub fn at_first() -> Self {
+        Self {
+            highlighted: Signal::new(Some(0)),
+            ..Self::default()
+        }
+    }
+
     /// Highlights nothing, or the row `row` of the list.
     pub fn highlight(&self, row: Option<usize>) {
         self.highlighted.set(row);
