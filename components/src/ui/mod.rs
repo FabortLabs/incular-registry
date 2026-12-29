@@ -4,6 +4,7 @@ pub mod accordion;
 pub mod alert;
 pub mod alert_dialog;
 pub mod aspect_ratio;
+pub mod assistantui;
 pub mod astryx;
 pub mod attachment;
 pub mod autocomplete;

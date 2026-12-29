@@ -18,7 +18,7 @@ each group's files end with the notice of their project.
 | Bklit UI | 62 | 62 | 0 |
 | Dice UI | 53 | 51 | 2 |
 | Wigggle UI | 109 | 109 | 0 |
-| assistant-ui | 151 | 0 | at most 151 |
+| assistant-ui | 151 | 125 | 0 |
 
 Kibo's sandbox and Prompt Kit's JSX preview are not possible: they run
 JavaScript. Chanhdai's Carbon ads and Twemoji load a script and pictures from
@@ -64,11 +64,36 @@ one component here with the options that differ:
 | sports | `score`, `fixtures`, `box_score`, `innings` |
 | weather | `weather`, `forecast`, `sky` |
 
-"At most" means that the entries were not compared one by one yet: many of
-assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
+Many of assistant-ui's entries do the same as components that were here before,
+and others only carry code for React. What it adds is in `assistantui`; the
+rest is:
+
+| Entries | Components |
+|---|---|
+| loading-state, thinking-indicator, typing-indicator, image-generation | `promptkit/loader`, `promptkit/thinking_bar`, `elevenlabs/matrix` |
+| reasoning, reasoning-panel, run-activity, tool-timeline, web-search | `promptkit/reasoning`, `promptkit/chain_of_thought`, `promptkit/steps` |
+| tool-call, tool-group, tool-fallback, tool-error | `promptkit/tool`, `kokonutui/tool_calls`, `kokonutui/stack_trace` |
+| streaming-text, markdown-text, syntax-highlighter, shiki-highlighter | `promptkit/response_stream`, `promptkit/markdown`, `code_block` |
+| message-pair, message-actions, message-branches, edit-message, speaker-identity, day-separator | `message`, `promptkit/feedback_bar`, `kokonutui/branches`, `kokonutui/inline_edit`, `marker` |
+| thread, chat-panel, scroll-anchor, shared-conversation, empty-state | `promptkit/chat_container`, `message_scroller`, `elevenlabs/transcript_viewer`, `empty` |
+| composer, mobile-composer, suggestions, message-queue, attachment, file, image | `promptkit/prompt_input`, `promptkit/prompt_suggestion`, `kokonutui/message_queue`, `attachment` |
+| composer-trigger-popover, directive-text, quote, quote-reply | `diceui/mention`, `diceui/selection_toolbar` |
+| approval-card, option-list, question-flow, recommendation-card, elicitation-form | `toolui/approval_card`, `toolui/option_list`, `toolui/question_flow`, `questionnaire` |
+| sources, inline-citation, link-preview, image-gallery, code-diff, diff-viewer, reviewable-diff | `toolui/citation`, `toolui/link_preview`, `toolui/image_gallery`, `toolui/code_diff`, `kokonutui/diff_review` |
+| agent-plan, todo-list, subagent-list, agent-status, task-card, agent-handoff, job-progress | `toolui/plan`, `kokonutui/agent_lanes`, `kokonutui/status_island`, `toolui/task_state`, `kokonutui/handoff`, `toolui/progress_tracker` |
+| model-picker, model-selector, regenerate-menu, context-display, context-breakdown, settings-panel | `kokonutui/model_selector`, `menu`, `kokonutui/context_meter`, `toolui/preferences_panel` |
+| checkpoint-history, memory-chips, prompt-library, onboarding, feedback-dialog | `kokonutui/checkpoint`, `kokonutui/memory`, `cult/prompt_library`, `cult/onboarding`, `dialog` |
+| data-table, chart, spec-sheet, timeline, activity-graph, heat-graph, number-ticker, dot-matrix | `data_table`, `chart`, `toolui/panel`, `diceui/timeline`, `kibo/contribution_graph`, `magicui/number_ticker`, `elevenlabs/matrix` |
+| terminal-block, code-runner, file-tree, diagram, mermaid-diagram, flow-graph, artifact-card, canvas-split | `terminal`, `kokonutui/code_run`, `file_tree`, `flow_chart`, `image_zoom`, `resizable` |
+| media-player, voice, voice-conversation, map-answer, geo-map | `video_player`, `toolui/audio_player`, `elevenlabs/voice_call`, `kokonutui/location_picker` |
+| command-palette, thread-search, sidebars, badge, tabs, accordion, select, tooltip-icon-button | the component of that name, `command` and `sidebar` |
+
+Twenty-six of its entries have nothing to draw, and are left out: helpers and
+styles that the others share (such as elements-surfaces, elements-tokens and
+use-copy-to-clipboard), starting points for servers (ai-sdk, eve), and the
+runtime of generative-ui.
 
 ## What is left, by name
 
 - **Kibo UI**: editor.
 - **Dice UI**: editor, presentation.
-- **assistant-ui**: compare each element, then make a group for the new ones.

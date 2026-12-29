@@ -120,6 +120,7 @@ pub struct Example {
     pub build: fn() -> Widget,
 }
 
+mod assistantui;
 mod astryx;
 mod bklit;
 mod bklit_blocks;
@@ -150,6 +151,7 @@ mod wigggle;
 pub fn previews() -> impl Iterator<Item = &'static Preview> {
     [
         PREVIEWS,
+        assistantui::PREVIEWS,
         astryx::PREVIEWS,
         blocks::PREVIEWS,
         bklit::PREVIEWS,
