@@ -1,4 +1,5 @@
 previews!["kokonutui/";
+    account_menu Press "Account: Maya Chen" [540],
     activity_rings [280] { bare [180] },
     activity_terrain [380],
     agent_lanes [260],
@@ -67,6 +68,7 @@ previews!["kokonutui/";
     seat_map [520],
     shadow_text [240] { clock [240] },
     signature_pad [260] { signed [260] },
+    sketch_pad [440],
     slide_text_button { outlined },
     slide_to_confirm [200] { disabled },
     slot_picker [320],
@@ -89,6 +91,7 @@ previews!["kokonutui/";
     token_alternatives Press "1867" [240],
     tool_approval { destructive },
     tool_calls Press "Used 3 tools" [220] { running, failed },
+    tool_dock [400],
     topo_background [300] { color [300] },
     undo_button Press "Archive" [160],
     uptime_card,

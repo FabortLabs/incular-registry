@@ -4,6 +4,7 @@
 //! and payments, ported from <https://github.com/kokonut-labs/kokonutui>. MIT
 //! licensed.
 
+pub mod account_menu;
 pub mod activity_rings;
 pub mod activity_terrain;
 pub mod agent_lanes;
@@ -73,6 +74,8 @@ pub mod scroll_index;
 pub mod seat_map;
 pub mod shadow_text;
 pub mod signature_pad;
+pub mod sketch;
+pub mod sketch_pad;
 pub mod slide_text_button;
 pub mod slide_to_confirm;
 pub mod slot_picker;
@@ -95,6 +98,7 @@ pub mod todo;
 pub mod token_alternatives;
 pub mod tool_approval;
 pub mod tool_calls;
+pub mod tool_dock;
 pub mod topo_background;
 pub mod undo_button;
 pub mod uptime_card;
