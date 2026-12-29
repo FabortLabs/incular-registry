@@ -3,13 +3,12 @@
 use super::{
     super::{
         button::{Button, ButtonVariant},
-        icons::lucide,
+        marks::{Mark, mark},
         motion::glide,
         pressable::Pressable,
         roving::Direction,
         roving_group::{Choice, RovingGroup},
         theme::Theme,
-        vector::vector,
     },
     face::{Face, face},
 };
@@ -109,7 +108,7 @@ impl AvatarPicker {
         let (picker, turn) = (self.clone(), turn.clone());
         let another = Button::new("Another face")
             .variant(ButtonVariant::Outline)
-            .leading(|color| vector(lucide::DICES, 16.0, color))
+            .leading(|color| mark(Mark::Retry, 16.0, color))
             .on_press(move || {
                 turn.set(turn.get().wrapping_add(1));
                 picker.pick(&format!("{seed} {}", turn.get()));
