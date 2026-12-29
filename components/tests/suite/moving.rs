@@ -8,10 +8,13 @@ use incular::{prelude::*, semantics::Role};
 use incular_registry_components::ui::{
     eldoraui::testimonial_slider::{Testimonial, TestimonialSlider},
     fancy::{
+        box_3d::{Box3d, BoxSide},
         box_carousel::BoxCarousel,
         drag_elements::DragElements,
         gravity::{Body, Gravity},
         image_trail::ImageTrail,
+        proximity_text::ProximityText,
+        scroll_swap::ScrollSwap,
     },
     letters::{letters, places},
     motionprimitives::{
@@ -231,4 +234,38 @@ fn escape_turns_a_panel_back_into_its_button() {
     app.settle();
     assert!(app.find(Role::Image, "Panel").is_none());
     assert_eq!(app.focused(), Some("Rename"));
+}
+
+#[test]
+fn a_box_is_turned_with_keys_and_by_dragging() {
+    let view = Signal::new(Offset::ZERO);
+    let side = || Container::new().color(Color::BLACK).into();
+    let sides = [side(), side(), side(), side(), side(), side()];
+    let size = Size::new(120.0, 100.0);
+    let mut app = shown(Box3d::new("Parcel", size, 80.0, sides, view.clone()));
+    let value = |app: &Harness| app.node(Role::Image, "Parcel").value.clone();
+    assert_eq!(value(&app).as_deref(), Some("Front"));
+    app.key(Code::Tab);
+    app.key(Code::ArrowRight);
+    app.key(Code::ArrowRight);
+    app.settle();
+    assert_eq!(view.get(), BoxSide::Left.view());
+    assert_eq!(value(&app).as_deref(), Some("Left"));
+    let from = middle(&app, Role::Image, "Parcel");
+    app.drag(from, Offset::new(from.x, from.y + 160.0));
+    app.settle();
+    assert_eq!(value(&app).as_deref(), Some("Top"));
+}
+
+#[test]
+fn moving_texts_are_read_once_and_whole() {
+    let near = Widget::from(ProximityText::new("Come closer"));
+    let rolled = ScrollSwap::new("Roll over", ScrollController::new(), 0.0, 90.0).into();
+    let app = shown(Column::new([near, rolled]).main_axis_size(MainAxisSize::Min));
+    for text in ["Come closer", "Roll over"] {
+        let read = app
+            .nodes()
+            .filter(|node| node.label.as_deref() == Some(text));
+        assert_eq!(read.count(), 1, "{text}");
+    }
 }
