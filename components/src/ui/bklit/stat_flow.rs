@@ -4,6 +4,7 @@
 use super::super::{
     drawing::{fade, filling, stroke},
     evilcharts::chart::{Scale, color, float, number},
+    ncdai::metrics::change_mark,
     pointer::following,
     theme::Theme,
 };
@@ -21,6 +22,8 @@ pub struct StatFlow {
     values: Rc<[(String, f32)]>,
     unit: String,
     height: f32,
+    washed: bool,
+    change: Option<f32>,
 }
 
 impl StatFlow {
@@ -36,6 +39,8 @@ impl StatFlow {
             values: values.map(|(name, value)| (name.into(), value)).collect(),
             unit: String::new(),
             height: 72.0,
+            washed: true,
+            change: None,
         }
     }
 
@@ -50,6 +55,21 @@ impl StatFlow {
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
+        self
+    }
+
+    /// Only the line, without the wash of colour under it.
+    #[must_use]
+    pub const fn plain(mut self) -> Self {
+        self.washed = false;
+        self
+    }
+
+    /// How many percent more or, below zero, less it is than in the period
+    /// before. Goes across from the title.
+    #[must_use]
+    pub const fn change(mut self, percent: f32) -> Self {
+        self.change = Some(percent);
         self
     }
 
@@ -86,13 +106,24 @@ impl StatFlow {
             let line = Scene {
                 values: own.values.iter().map(|(_, value)| *value).collect(),
                 hovered,
+                washed: own.washed,
                 mark: color(&theme, 0),
                 surface: theme.card,
             };
+            let title = Text::new(own.title.clone())
+                .style(Theme::text(theme.muted_foreground))
+                .max_lines(Some(1))
+                .overflow(TextOverflow::Ellipsis);
+            let change = own.change.map(|percent| change_mark(percent, &theme));
+            let title = std::iter::once(Expanded::new(title).into()).chain(change);
             let texts = Column::new([
-                Text::new(own.title.clone()).style(Theme::text(theme.muted_foreground)),
-                Text::new(value).style(Theme::title(theme.foreground).font_size(28.0)),
-                Text::new(name).style(Theme::small(theme.muted_foreground)),
+                Widget::from(Row::new(title).spacing(8.0)),
+                Text::new(value)
+                    .style(Theme::title(theme.foreground).font_size(28.0))
+                    .into(),
+                Text::new(name)
+                    .style(Theme::small(theme.muted_foreground))
+                    .into(),
             ])
             .main_axis_size(MainAxisSize::Min)
             .cross_axis_alignment(CrossAxisAlignment::Start)
@@ -113,6 +144,7 @@ impl StatFlow {
 struct Scene {
     values: Vec<f32>,
     hovered: Option<usize>,
+    washed: bool,
     mark: Color,
     surface: Color,
 }
@@ -140,21 +172,23 @@ fn draw(scene: &Scene, canvas: &mut Canvas, size: Size) {
         }
         line
     };
-    let mut area = line();
-    area.line_to(Offset::new(size.width, size.height))
-        .line_to(Offset::new(0.0, size.height))
-        .close();
-    let stop = |offset, light| GradientStop {
-        offset,
-        color: fade(scene.mark, light),
-    };
-    let stops = GradientStops::new(vec![stop(0.0, 0.3), stop(1.0, 0.0)]);
-    let wash = LinearGradient::new(Offset::ZERO, Offset::new(0.0, size.height), stops);
-    canvas.draw_path(
-        Arc::new(area.build()),
-        &Paint::new().brush(wash),
-        FillRule::NonZero,
-    );
+    if scene.washed {
+        let mut area = line();
+        area.line_to(Offset::new(size.width, size.height))
+            .line_to(Offset::new(0.0, size.height))
+            .close();
+        let stop = |offset, light| GradientStop {
+            offset,
+            color: fade(scene.mark, light),
+        };
+        let stops = GradientStops::new(vec![stop(0.0, 0.3), stop(1.0, 0.0)]);
+        let wash = LinearGradient::new(Offset::ZERO, Offset::new(0.0, size.height), stops);
+        canvas.draw_path(
+            Arc::new(area.build()),
+            &Paint::new().brush(wash),
+            FillRule::NonZero,
+        );
+    }
     let path = Arc::new(line().build());
     canvas.draw_path(path, &stroke(scene.mark, 2.0), FillRule::NonZero);
     if let Some(point) = scene.hovered.and_then(|index| points.get(index)) {
@@ -176,7 +210,10 @@ impl From<StatFlow> for Widget {
             let values = value.values.iter();
             let spoken =
                 values.map(|(name, amount)| format!("{name}: {}{}", value.unit, number(*amount)));
-            let spoken = spoken.collect::<Vec<_>>().join("; ");
+            let mut spoken = spoken.collect::<Vec<_>>().join("; ");
+            if let Some(change) = value.change {
+                spoken = format!("{spoken}. {change:+}% compared to the period before");
+            }
             let (title, radius) = (value.title.clone(), theme.radius);
             let value = value.clone();
             let card = LayoutBuilder::new(move |_, constraints| {

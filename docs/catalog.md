@@ -15,7 +15,7 @@ each group's files end with the notice of their project.
 | Kokonut UI | 143 | 140 | 3 |
 | Chanhdai (ncdai) | 68 | 66 | 0 |
 | ElevenLabs UI | 28 | 28 | 0 |
-| Bklit UI | 62 | 36 | 26 |
+| Bklit UI | 62 | 62 | 0 |
 | Dice UI | 53 | 51 | 2 |
 | Wigggle UI | 109 | 27 | at most 82 |
 | assistant-ui | 151 | 0 | at most 151 |
@@ -31,6 +31,16 @@ testimonials-marquee is `magicui/marquee` with testimonials, share-menu is
 `menu`, brand-assets-menu is `context_menu`, not-found-01 is `empty` (without
 its game), and typography is `typography`.
 
+Bklit draws what a chart says beside its values as parts to put into a chart.
+Here band, callout, chart-callout, deadline, markers, projection-line,
+reference-area, trend-line and weekends are the notes of one component,
+`bklit/annotated_chart`; background and patterns are `bklit/pattern`, gradients
+are `evilcharts/texture`, choropleth-chart and globe-chart are
+`bklit/region_map`, bar-depth is `bklit/glass_bars`, ring-chart and
+particle-reveal are `bklit/particle_rings`, shader-reveal is
+`bklit/light_reveal`, the stat cards are `bklit/stat_flow` and `bklit/map_stat`,
+and both dashboards are examples of `bklit/dashboard`.
+
 "At most" means that the entries were not compared one by one yet:
 many of Wigggle's are the same widget in another style, and many of
 assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
@@ -43,11 +53,6 @@ assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
 - **Kibo UI**: editor.
 - **Fancy Components**: cursor-attractor-and-gravity.
 - **Kokonut UI**: ai-3d-model, drape-background, rain-glass-background.
-- **Bklit UI**: background, patterns, gradients, band, bar-depth, callout,
-  chart-callout, choropleth-chart, deadline, dither, gauge-chart, globe-chart,
-  markers, particle-line, particle-reveal, projection-line, reference-area,
-  ring-chart, shader-reveal, trend-line, weekends, three stat cards, two
-  dashboards.
 - **Dice UI**: editor, presentation.
 - **Wigggle UI**: compare each of clock, dashboard, finance, media,
   productivity, sale, sports, stocks, weather and calendar.

@@ -122,6 +122,7 @@ pub struct Example {
 
 mod astryx;
 mod bklit;
+mod bklit_blocks;
 mod blocks;
 mod cult;
 mod diceui;
@@ -152,6 +153,7 @@ pub fn previews() -> impl Iterator<Item = &'static Preview> {
         astryx::PREVIEWS,
         blocks::PREVIEWS,
         bklit::PREVIEWS,
+        bklit_blocks::PREVIEWS,
         cult::PREVIEWS,
         diceui::PREVIEWS,
         eightbit::PREVIEWS,
@@ -236,6 +238,7 @@ previews!["";
     questionnaire [430] { several, text },
     radio_group { empty, disabled },
     rating { read_only, disabled },
+    replay,
     resizable { vertical, minimum },
     scroll_area { horizontal },
     select Press "Fruit" { placeholder [220 below], many [340 below], disabled },

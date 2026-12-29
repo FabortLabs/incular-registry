@@ -100,6 +100,7 @@ pub mod questionnaire;
 pub mod radio_group;
 pub mod rating;
 pub mod react95;
+pub mod replay;
 pub mod resizable;
 pub mod reui;
 pub mod roving;
