@@ -39,6 +39,23 @@ test("the list of components can be filtered", () =>
     assert.equal(await page.locator(".tile:visible").count(), 1);
   }));
 
+test("every library is in view, and leads to its components", () =>
+  visit("components/index.html", async (page) => {
+    const library = page.getByRole("navigation", { name: "Libraries" }).getByText("Kokonut UI");
+    const side = page.getByRole("navigation", { name: "Components" }).getByText("Kokonut UI");
+    for (const link of [library, side]) {
+      const { y } = await link.boundingBox();
+      assert.ok(y < 900, `it is ${y} from the top`);
+    }
+    await library.click();
+    await page.waitForFunction(() => {
+      const { top } = document.getElementById("kokonutui").getBoundingClientRect();
+      return top >= 0 && top < innerHeight / 2;
+    });
+    await page.fill("#filter", "marquee");
+    assert.ok(await library.isHidden());
+  }));
+
 test("a component runs, and can be copied in every form", () =>
   visit("components/button.html", async (page) => {
     await page.locator(".running").waitFor({ timeout: 60_000 });

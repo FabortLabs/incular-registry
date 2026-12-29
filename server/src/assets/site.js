@@ -147,6 +147,7 @@ if (entries.length > 0) {
 }
 
 const filter = document.getElementById("filter");
+const libraries = document.querySelector(".jumps");
 filter?.addEventListener("input", () => {
   const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
   let count = 0;
@@ -160,6 +161,10 @@ filter?.addEventListener("input", () => {
     }
     group.hidden = shown === 0;
     count += shown;
+  }
+  // They lead to parts that may be hidden now.
+  if (libraries) {
+    libraries.hidden = words.length > 0;
   }
   document.getElementById("count").textContent = words.length > 0 ? `${count} found` : "";
 });

@@ -124,11 +124,22 @@ pub fn components(catalog: &Catalog, parts: Parts) -> String {
             (side(catalog, "../", None))
             main #main {
                 h1 { "Components" }
-                p.lead { "Everything you can add, with its source. The base components have one style; "
-                    "the ported libraries each have their own." }
+                p.lead {
+                    (thousands(of_kind(catalog, Kind::Component).count()))
+                    " components to add, with their source. The base ones have one style; "
+                    "the ported libraries each have their own."
+                }
                 div.search {
                     input #filter type="search" placeholder="Filter" aria-label="Filter components" hidden;
                     span #count role="status" {}
+                }
+                @if !catalog.groups.is_empty() {
+                    nav.jumps aria-label="Libraries" {
+                        (library("base", "Base", of_group(catalog, None).len()))
+                        @for group in &catalog.groups {
+                            (library(&group.name, &group.title, of_group(catalog, Some(&group.name)).len()))
+                        }
+                    }
                 }
                 section data-group {
                     h2 #base { "Base" }
@@ -182,6 +193,13 @@ fn of_kind(catalog: &Catalog, kind: Kind) -> impl Iterator<Item = &Entry> {
         .entries
         .iter()
         .filter(move |entry| entry.item.summary.kind == kind)
+}
+
+/// Leads to a library's part of the list.
+fn library(id: &str, title: &str, count: usize) -> Markup {
+    html! {
+        a href={ "#" (id) } { (title) " " span.count { (thousands(count)) } }
+    }
 }
 
 fn grid(entries: &[&Entry]) -> Markup {

@@ -170,10 +170,15 @@ fn side(catalog: &Catalog, root: &str, current: Option<&str>) -> Markup {
         entry.item.summary.kind == Kind::Foundation
             && Some(entry.item.summary.name.as_str()) == current
     });
+    // Closed where no component is shown, so that the libraries are in view.
+    let base = current.is_some() && group.is_none() && !foundation;
     html! {
         nav.side aria-label="Components" {
-            p { "Components" }
-            (entries(None, Kind::Component))
+            p { a href={ (root) "components/index.html" } { "Components" } }
+            details open[base || catalog.groups.is_empty()] {
+                summary { "Base" }
+                (entries(None, Kind::Component))
+            }
             @if !catalog.groups.is_empty() { p { "Ported libraries" } }
             @for candidate in &catalog.groups {
                 details open[group == Some(candidate.name.as_str())] {

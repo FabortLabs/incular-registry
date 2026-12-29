@@ -276,6 +276,11 @@ body > main {
   padding: 0 0.6rem;
 }
 
+.side p a {
+  padding: 0;
+  color: inherit;
+}
+
 .side p:first-child,
 .contents p:first-child {
   margin-top: 0;
@@ -999,6 +1004,36 @@ input[type="color"] {
   flex: 1 1 16rem;
   min-width: 0;
   padding: 0.5rem 0.9rem;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+.jumps[hidden] {
+  display: none;
+}
+
+.jumps a {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.jumps a:hover {
+  background: var(--hover);
+}
+
+.jumps .count {
+  margin-left: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* No gap for a count that is not there yet. */
