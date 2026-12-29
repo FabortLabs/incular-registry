@@ -1,4 +1,4 @@
-//! The square and the wide box of a tile.
+//! The square, the wide and the large box of a tile.
 
 use super::super::theme::Theme;
 use incular::prelude::*;
@@ -8,9 +8,11 @@ pub enum Shape {
     Square,
     /// As wide as two squares and the gap between them.
     Wide,
+    /// As large as four squares and the gaps between them.
+    Large,
 }
 
-/// The height of every tile.
+/// The height of every tile but the large ones.
 pub const HEIGHT: f32 = 176.0;
 /// The gap between tiles that makes a wide one line up with two squares.
 pub const GAP: f32 = 16.0;
@@ -18,13 +20,15 @@ pub const GAP: f32 = 16.0;
 /// A box around `child`, which fills it.
 #[must_use]
 pub fn tile(theme: &Theme, shape: Shape, child: impl Into<Widget>) -> Widget {
-    let width = match shape {
-        Shape::Square => HEIGHT,
-        Shape::Wide => HEIGHT.mul_add(2.0, GAP),
+    let two = HEIGHT.mul_add(2.0, GAP);
+    let [width, height] = match shape {
+        Shape::Square => [HEIGHT, HEIGHT],
+        Shape::Wide => [two, HEIGHT],
+        Shape::Large => [two, two],
     };
     Container::new()
         .width(width)
-        .height(HEIGHT)
+        .height(height)
         .padding(EdgeInsets::all(16.0))
         .decoration(
             BoxDecoration::new()

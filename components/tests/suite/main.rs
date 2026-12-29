@@ -41,6 +41,7 @@ mod sketches;
 mod smooth;
 mod support;
 mod tasks;
+mod tile_controls;
 mod tiles;
 mod time;
 mod tools;

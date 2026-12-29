@@ -17,7 +17,7 @@ each group's files end with the notice of their project.
 | ElevenLabs UI | 28 | 28 | 0 |
 | Bklit UI | 62 | 62 | 0 |
 | Dice UI | 53 | 51 | 2 |
-| Wigggle UI | 109 | 27 | at most 82 |
+| Wigggle UI | 109 | 109 | 0 |
 | assistant-ui | 151 | 0 | at most 151 |
 
 Kibo's sandbox and Prompt Kit's JSX preview are not possible: they run
@@ -49,14 +49,26 @@ is `fancy/gravity`. Kokonut's ai-3d-model is `kokonutui/model_studio`,
 drape-background is `kokonutui/curtain`, and rain-glass-background is
 `kokonutui/rain_window`.
 
-"At most" means that the entries were not compared one by one yet:
-many of Wigggle's are the same widget in another style, and many of
+Most of Wigggle's 109 entries are the same widget in another style, so they are
+one component here with the options that differ:
+
+| Entries | Components in `wigggle` |
+|---|---|
+| calendar | `month`, `agenda`, `up_next`, `day_strip`, `day_plan`, `event` |
+| clock | `clock`, `digital_clock`, `world_clocks`, `alarms`, `timer` |
+| dashboard | `visitors`, `site_stats`, `deployment`, `facts`, `quick_task`, `spark` |
+| finance, stocks | `net_worth`, `spending`, `bills`, `ring`, `stock`, `watchlist`, `portfolio` |
+| media | `now_playing`, `cover_player`, `playlist`, `albums`, `control_wheel`, `direction_pad` |
+| productivity | `todo`, `streaks`, `habit`, `goals`, `quick_task`, `timer`, `app_usage` |
+| sale | `coupon`, `scratch_card`, `email_offer`, `shipping` |
+| sports | `score`, `fixtures`, `box_score`, `innings` |
+| weather | `weather`, `forecast`, `sky` |
+
+"At most" means that the entries were not compared one by one yet: many of
 assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
 
 ## What is left, by name
 
 - **Kibo UI**: editor.
 - **Dice UI**: editor, presentation.
-- **Wigggle UI**: compare each of clock, dashboard, finance, media,
-  productivity, sale, sports, stocks, weather and calendar.
 - **assistant-ui**: compare each element, then make a group for the new ones.

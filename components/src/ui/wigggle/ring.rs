@@ -51,7 +51,7 @@ impl Ring {
             0.0,
             self.fraction,
             Duration::from_millis(900),
-            move |fraction| drawing(Size::new(RING, RING), Arc { fraction, colors }, draw),
+            move |fraction| circle(RING, fraction, colors),
         );
         let text = Column::new([
             line(&self.headline, digits(theme.card_foreground, 20.0)),
@@ -72,6 +72,13 @@ impl Ring {
             .numeric_value(self.fraction.into())
             .into()
     }
+}
+
+/// The ring alone, `size` wide and high: its filled part in the first of
+/// `colors`, and the rest in the second.
+#[must_use]
+pub fn circle(size: f32, fraction: f32, colors: [Color; 2]) -> Widget {
+    drawing(Size::new(size, size), Arc { fraction, colors }, draw)
 }
 
 #[derive(PartialEq)]
