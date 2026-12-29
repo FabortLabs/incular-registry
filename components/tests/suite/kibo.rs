@@ -8,6 +8,7 @@ use incular_registry_components::ui::{
     kibo::{
         deck::{Deck, Throw},
         dialog_stack::{DialogStack, StackedDialog},
+        gantt::{Gantt, GanttItem},
         grouped_list::{GroupedItem, GroupedList, ListGroup},
         mini_calendar::MiniCalendar,
         qr_code::{Correction, QrCode},
@@ -192,4 +193,34 @@ fn one_moment_is_told_for_every_place() {
     let app = show(RelativeTime::new(zones).at(946_684_740));
     assert!(says(&app, "Here, 31 December, 23:59:00"));
     assert!(says(&app, "There, 1 January, 08:59:00"));
+}
+
+#[test]
+fn a_plan_is_moved_by_dragging_and_with_keys() {
+    let day = |day| Date::new(2026, 3, day).expect("a day");
+    let items = vec![GanttItem::new("App", "Maps", day(9), day(20), Color::BLACK)];
+    let items = Signal::new(items);
+    let content = SizedBox::new()
+        .width(700.0)
+        .child(Gantt::new("Plan", items.clone()));
+    let mut app = show(content);
+    let times = |items: &Signal<Vec<GanttItem>>| {
+        let items = items.get();
+        (items[0].first.day(), items[0].last.day())
+    };
+    // A day is 8 wide.
+    let bar = app.node(Role::Slider, "Maps").bounds;
+    let middle = center(bar);
+    app.drag(middle, Offset::new(middle.x + 40.0, middle.y));
+    app.settle();
+    let (first, last) = times(&items);
+    assert!((13..=14).contains(&first), "{first}");
+    assert_eq!(last - first, 11);
+    app.key(Code::ArrowLeft);
+    assert_eq!(times(&items), (first - 1, last - 1));
+    let bar = app.node(Role::Slider, "Maps").bounds;
+    let end = Offset::new(bar.origin.x + bar.size.width - 3.0, middle.y);
+    app.drag(end, Offset::new(end.x - 400.0, end.y));
+    // An end stops at the other.
+    assert_eq!(times(&items), (first - 1, first - 1));
 }
