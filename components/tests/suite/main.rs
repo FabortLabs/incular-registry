@@ -32,6 +32,7 @@ mod records;
 mod rendering;
 mod smooth;
 mod support;
+mod tasks;
 mod tiles;
 mod time;
 mod tools;

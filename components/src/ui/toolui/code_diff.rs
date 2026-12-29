@@ -121,7 +121,9 @@ impl CodeDiff {
     }
 }
 
-fn row(theme: &Theme, change: Change, number: usize, line: &str) -> Widget {
+/// One line, with its number and what happened to it.
+#[must_use]
+pub fn row(theme: &Theme, change: Change, number: usize, line: &str) -> Widget {
     let sign = match change {
         Change::Kept => " ",
         Change::Added => "+",
@@ -159,7 +161,8 @@ fn row(theme: &Theme, change: Change, number: usize, line: &str) -> Widget {
 }
 
 /// Green for what is new, red for what is gone.
-fn ink(theme: &Theme, change: Change) -> Color {
+#[must_use]
+pub fn ink(theme: &Theme, change: Change) -> Color {
     let dark = theme.foreground.red > theme.background.red;
     match (change, dark) {
         (Change::Kept, _) => theme.muted_foreground,

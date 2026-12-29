@@ -12,7 +12,7 @@ each group's files end with the notice of their project.
 | Kibo UI | 40 | 38 | 1 |
 | Fancy Components | 45 | 44 | 1 |
 | Prompt Kit | 23 | 22 | 0 |
-| Kokonut UI | 143 | 129 | 14 |
+| Kokonut UI | 143 | 137 | 6 |
 | Chanhdai (ncdai) | 68 | 27 | 41 |
 | ElevenLabs UI | 28 | 13 | 15 |
 | Bklit UI | 62 | 36 | 26 |
@@ -32,9 +32,8 @@ assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
   apple-pro-display-xdr, two fractal dot grids.
 - **Kibo UI**: editor.
 - **Fancy Components**: cursor-attractor-and-gravity.
-- **Kokonut UI**: ai-3d-model, ai-autocomplete, ai-checkout, ai-diff-review,
-  ai-schedule, ai-sketch, command-button, drape-background, inline-alert,
-  profile-dropdown, promise-toast, rain-glass-background, save-button, toolbar.
+- **Kokonut UI**: ai-3d-model, ai-sketch, drape-background, profile-dropdown,
+  rain-glass-background, toolbar.
 - **Chanhdai**: apple-accordion, apple-carousel, apple-hello-effect (four
   languages), blog-01, blog-02, brand-assets-menu, carbon-ads,
   chevrons-up-down-icon, code-block-command, consent-manager, experience-01,
