@@ -7,6 +7,7 @@ previews!["kibo/";
     credit_card,
     deck,
     dialog_stack Press "Create a project" [480],
+    editor Press "Read" [420] { empty [260] },
     gantt [400] { days [400], quarters [400] },
     glimpse Hover "Rust" [420],
     grouped_list [360],

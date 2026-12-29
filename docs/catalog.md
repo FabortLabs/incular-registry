@@ -1,7 +1,7 @@
-# What is still to be ported
+# What is ported
 
-The registries below come first, in this order. "Left" counts what has no
-equivalent here yet. Only projects under the plain MIT License are ported, and
+The registries below came first, and all of them are done. "Left" counts what
+has no equivalent here yet. Only projects under the plain MIT License are ported, and
 each group's files end with the notice of their project.
 
 | Registry | Total | Done | Left |
@@ -9,14 +9,14 @@ each group's files end with the notice of their project.
 | Evil Charts | 15 | 15 | 0 |
 | Cult UI | 154 | 154 | 0 |
 | Motion Primitives | 33 | 33 | 0 |
-| Kibo UI | 40 | 38 | 1 |
+| Kibo UI | 40 | 39 | 0 |
 | Fancy Components | 45 | 45 | 0 |
 | Prompt Kit | 23 | 22 | 0 |
 | Kokonut UI | 143 | 143 | 0 |
 | Chanhdai (ncdai) | 68 | 66 | 0 |
 | ElevenLabs UI | 28 | 28 | 0 |
 | Bklit UI | 62 | 62 | 0 |
-| Dice UI | 53 | 51 | 2 |
+| Dice UI | 53 | 53 | 0 |
 | Wigggle UI | 109 | 109 | 0 |
 | assistant-ui | 151 | 125 | 0 |
 
@@ -93,7 +93,11 @@ styles that the others share (such as elements-surfaces, elements-tokens and
 use-copy-to-clipboard), starting points for servers (ai-sdk, eve), and the
 runtime of generative-ui.
 
-## What is left, by name
+## Where they do less than the originals
 
-- **Kibo UI**: editor.
-- **Dice UI**: editor, presentation.
+- **Editors**: Kibo's and Dice's are both `kibo/editor`. It edits Markdown, with
+  buttons, commands and shortcuts, and shows how it reads. The originals format
+  the text while it is typed, and also change tables cell by cell.
+- **Presentation**: `diceui/presentation` moves, resizes, edits and removes what
+  is on slides that the app describes. The original also opens and saves
+  PowerPoint files, and turns things around.

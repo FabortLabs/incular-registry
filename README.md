@@ -218,7 +218,8 @@ The site has some files of its own: `llms.txt` lists the components for
 programs that read, with a Markdown page for each, and `search.json` is what
 its search looks through.
 
-What is still to be ported is in [docs/catalog.md](docs/catalog.md).
+What is ported, and where a component does less than the original, is in
+[docs/catalog.md](docs/catalog.md).
 
 ## License
 

@@ -16,6 +16,7 @@ previews!["diceui/";
     listbox { groups, grid },
     masonry { narrow },
     mention { channels },
+    presentation [460] { fixed [420] },
     query_builder [380] { flat },
     relative_time_card Hover "3 hours ago" [240],
     responsive_dialog Press "Edit your name" [420] { narrow [420] },

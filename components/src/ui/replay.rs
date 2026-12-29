@@ -10,7 +10,8 @@ use incular::{
 };
 use std::rc::Rc;
 
-/// As large as its parent, which must bound its height.
+/// As large as its parent. Where that has no height, such as in a page that
+/// scrolls, it is as high as what it shows.
 #[derive(Clone)]
 pub struct Replay {
     build: Rc<dyn Fn() -> Widget>,
@@ -38,9 +39,19 @@ impl From<Replay> for Widget {
                     .size(ButtonSize::Small)
                     .on_press(move || again.update(|times| *times += 1));
                 let shown = KeyedSubtree::new(ValueKey::new(times.get()), (value.build)());
-                Column::new([Self::from(Expanded::new(shown)), button.into()])
-                    .spacing(8.0)
-                    .into()
+                let (shown, button) = (Self::from(shown), Self::from(button));
+                LayoutBuilder::new(move |_, room| {
+                    let (shown, size) = if room.max_height().is_finite() {
+                        (Expanded::new(shown.clone()).into(), MainAxisSize::Max)
+                    } else {
+                        (shown.clone(), MainAxisSize::Min)
+                    };
+                    Column::new([shown, button.clone()])
+                        .main_axis_size(size)
+                        .spacing(8.0)
+                        .into()
+                })
+                .into()
             },
         )
     }

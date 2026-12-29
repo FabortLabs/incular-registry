@@ -9,7 +9,7 @@ previews!["bklit/";
     heatmap,
     light_reveal,
     live_line_chart,
-    map_stat,
+    map_stat [340],
     needle_gauge { speed },
     notch_gauge { small },
     particle_line { comet [300], stardust [300] },

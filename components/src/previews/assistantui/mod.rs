@@ -1,7 +1,7 @@
 previews!["assistantui/";
     agent_card [560],
     background_runs,
-    comparison_card,
+    comparison_card [320],
     confidence_text,
     connection_notice Press "Try again" { back },
     conversation_map,

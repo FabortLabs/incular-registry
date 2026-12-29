@@ -15,6 +15,7 @@ mod cult;
 mod dice;
 mod display;
 mod docks;
+mod editing;
 mod evil;
 mod frames;
 mod groups;
