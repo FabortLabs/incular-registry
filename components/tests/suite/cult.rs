@@ -13,11 +13,14 @@ use incular_registry_components::ui::{
         family_drawer::FamilyDrawer,
         feature_carousel::{Feature, FeatureCarousel},
         hold_timer::HoldTimer,
+        instructions::{Instruction, Instructions},
         intro_disclosure::{IntroDisclosure, IntroStep},
         keyboard::Keyboard,
         morph_surface::MorphSurface,
+        onboarding::{Onboarding, OnboardingPage, choices},
         prompt_library::{Prompt, PromptLibrary},
         side_panel::SidePanel,
+        wizard::{Wizard, WizardStep},
     },
     theme::Theme,
 };
@@ -262,4 +265,75 @@ fn a_circuit_reads_what_is_joined() {
         board.and_then(|board| board.value.as_deref()),
         Some("A to B")
     );
+}
+
+#[test]
+fn a_wizard_waits_for_a_step() {
+    let (at, open) = (Signal::new(0), Signal::new(true));
+    let (ready, done) = (Signal::new(false), Signal::new(false));
+    let (is_ready, finish) = (ready.clone(), done.clone());
+    let steps = [
+        WizardStep::new("First", || text("One")).ready(move || is_ready.get()),
+        WizardStep::new("Second", || text("Two")),
+    ];
+    let wizard = Wizard::new("Setup", at.clone(), open.clone(), steps).on_done(move || {
+        finish.set(true);
+    });
+    let mut app = sized(wizard);
+    app.click(Role::Button, "Next");
+    app.click(Role::Tab, "Second");
+    assert_eq!(at.get(), 0);
+    ready.set(true);
+    app.settle();
+    app.click(Role::Button, "Next");
+    app.settle();
+    assert!(says(&app, "Two"));
+    app.click(Role::Button, "Finish");
+    app.settle();
+    assert!(done.get());
+    assert!(!open.get());
+    app.click(Role::Tab, "First");
+    app.settle();
+    assert!(says(&app, "One"));
+}
+
+#[test]
+fn onboarding_goes_page_by_page() {
+    let chosen = Signal::new(Vec::new());
+    let (answers, done) = (chosen.clone(), Signal::new(false));
+    let finish = done.clone();
+    let pages = [
+        OnboardingPage::new("Welcome", "Hello", || text("Picture")),
+        OnboardingPage::new("Likes", "Choose", move || {
+            choices("Likes", ["Tea", "Milk"], &answers)
+        }),
+    ];
+    let mut app = sized(Onboarding::new(Signal::new(0), pages).on_done(move || {
+        finish.set(true);
+    }));
+    app.click(Role::Button, "Continue");
+    app.settle();
+    app.click(Role::Checkbox, "Milk");
+    assert_eq!(chosen.get(), [1]);
+    app.click(Role::Checkbox, "Milk");
+    assert!(chosen.get().is_empty());
+    app.click(Role::Button, "Get started");
+    assert!(done.get());
+}
+
+#[test]
+fn instructions_are_found_and_switched() {
+    let all = vec![
+        Instruction::new("Short", "Few words").on(),
+        Instruction::new("Metric", "Use meters"),
+    ];
+    let all = Signal::new(all);
+    let mut app = sized(Instructions::new(all.clone()));
+    app.click(Role::Button, "Instructions (1)");
+    app.settle();
+    app.text("meters");
+    app.settle();
+    assert!(app.find(Role::Checkbox, "Short").is_none());
+    app.click(Role::Checkbox, "Metric");
+    assert!(all.get().iter().all(|one| one.on));
 }
