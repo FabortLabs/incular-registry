@@ -16,6 +16,20 @@ use std::{
     time::Duration,
 };
 
+/// What the web behind the shapes is made of.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum RadarWeb {
+    /// Rings with a corner at each quality, and a spoke to it.
+    #[default]
+    Corners,
+    Circles,
+    /// Rings without spokes.
+    Rings,
+    /// Only spokes.
+    Spokes,
+    Nothing,
+}
+
 /// The shapes overlap, so keep it to three.
 #[derive(Clone, Debug)]
 pub struct RadarChart {
@@ -23,6 +37,10 @@ pub struct RadarChart {
     qualities: Rc<[String]>,
     series: Rc<[Series]>,
     size: f32,
+    web: RadarWeb,
+    filled: bool,
+    glows: bool,
+    dots: bool,
 }
 
 impl RadarChart {
@@ -39,6 +57,10 @@ impl RadarChart {
             qualities: qualities.into_iter().map(Into::into).collect(),
             series: series.into_iter().collect(),
             size: 180.0,
+            web: RadarWeb::Corners,
+            filled: true,
+            glows: false,
+            dots: false,
         }
     }
 
@@ -49,45 +71,48 @@ impl RadarChart {
         self
     }
 
+    #[must_use]
+    pub const fn web(mut self, web: RadarWeb) -> Self {
+        self.web = web;
+        self
+    }
+
+    /// Draws the outlines of the shapes only.
+    #[must_use]
+    pub const fn lines(mut self) -> Self {
+        self.filled = false;
+        self
+    }
+
+    /// The shapes shine in their own colors.
+    #[must_use]
+    pub const fn glows(mut self) -> Self {
+        self.glows = true;
+        self
+    }
+
+    /// A dot at every value.
+    #[must_use]
+    pub const fn dots(mut self) -> Self {
+        self.dots = true;
+        self
+    }
+
     fn build(&self, theme: &Theme) -> Widget {
         const NAME: Size = Size {
             width: 88.0,
             height: 16.0,
         };
-        let scale = Scale::around(
-            self.series
-                .iter()
-                .flat_map(|series| series.values.iter().copied()),
-        );
-        let shapes: Rc<[(Rc<[f32]>, Color)]> = self
-            .series
-            .iter()
-            .enumerate()
-            .map(|(index, series)| {
-                let shares = (0..self.qualities.len())
-                    .map(|quality| (series.at(quality) / scale.high).max(0.0))
-                    .collect();
-                (shares, color(theme, index))
-            })
-            .collect();
         let count = u16::try_from(self.qualities.len()).unwrap_or(u16::MAX);
-        let (size, line) = (self.size, theme.border);
-        let web = glide(0.0, 1.0, Duration::from_millis(500), move |grown| {
-            let web = Web {
-                count,
-                shapes: shapes.clone(),
-                grown,
-                line,
-            };
-            drawing(Size::new(size, size), web, draw)
-        });
+        let size = self.size;
+        let chart = self.picture(theme, count);
         let (width, height) = (
             NAME.width.mul_add(2.0, size),
             NAME.height.mul_add(3.0, size),
         );
         let middle = Offset::new(width / 2.0, height / 2.0);
         let mut layers: Vec<Widget> = vec![
-            Positioned::new(web)
+            Positioned::new(chart)
                 .left(NAME.width)
                 .top(NAME.height * 1.5)
                 .into(),
@@ -137,6 +162,57 @@ impl RadarChart {
     }
 }
 
+impl RadarChart {
+    /// The web and the shapes, without the names.
+    fn picture(&self, theme: &Theme, count: u16) -> Widget {
+        let scale = Scale::around(
+            self.series
+                .iter()
+                .flat_map(|series| series.values.iter().copied()),
+        );
+        let shapes: Rc<[(Rc<[f32]>, Color)]> = self
+            .series
+            .iter()
+            .enumerate()
+            .map(|(index, series)| {
+                let shares = (0..self.qualities.len())
+                    .map(|quality| (series.at(quality) / scale.high).max(0.0))
+                    .collect();
+                (shares, color(theme, index))
+            })
+            .collect();
+        let (size, line) = (self.size, theme.border);
+        let (web, glows, dots) = (self.web, self.glows, self.dots);
+        let wash = if self.filled { 0.12 } else { 0.0 };
+        glide(0.0, 1.0, Duration::from_millis(500), move |grown| {
+            let area = Size::new(size, size);
+            let shapes = Shapes {
+                count,
+                shapes: shapes.clone(),
+                grown,
+                wash,
+                dots,
+            };
+            let shapes = Rc::new(shapes);
+            let mut layers = vec![drawing(
+                area,
+                Behind {
+                    count,
+                    web,
+                    line: stroke(line, 1.0),
+                },
+                draw_web,
+            )];
+            if glows {
+                let light = drawing(area, shapes.clone(), draw_shapes);
+                layers.push(ImageFiltered::blur(6.0, light).into());
+            }
+            layers.push(drawing(area, shapes, draw_shapes));
+            Stack::new(layers).into()
+        })
+    }
+}
+
 /// The point `radius` out from `middle` along spoke `index` of `count`.
 fn spoke(middle: Offset, radius: f32, index: u16, count: u16) -> Offset {
     let angle = (f32::from(index) / f32::from(count.max(1))).mul_add(TAU, -FRAC_PI_2);
@@ -145,37 +221,68 @@ fn spoke(middle: Offset, radius: f32, index: u16, count: u16) -> Offset {
 }
 
 #[derive(PartialEq)]
-struct Web {
+struct Shapes {
     count: u16,
     shapes: Rc<[(Rc<[f32]>, Color)]>,
     grown: f32,
-    line: Color,
+    /// The opacity of the inside.
+    wash: f32,
+    dots: bool,
 }
 
-fn draw(web: &Web, canvas: &mut Canvas, size: Size) {
+#[derive(PartialEq)]
+struct Behind {
+    count: u16,
+    web: RadarWeb,
+    line: Paint,
+}
+
+/// The space at the sides, for lines and dots.
+const EDGE: f32 = 4.0;
+
+fn polygon(corners: &[Offset]) -> Arc<Path> {
+    let mut path = Path::builder();
+    path.add_polygon(corners, true);
+    Arc::new(path.build())
+}
+
+fn draw_web(behind: &Behind, canvas: &mut Canvas, size: Size) {
     const RINGS: u8 = 4;
-    let (middle, radius) = (center(size), size.width / 2.0 - 2.0);
-    let polygon = |shares: &dyn Fn(usize) -> f32| {
-        let corners: Vec<Offset> = (0..web.count)
-            .map(|index| spoke(middle, radius * shares(index.into()), index, web.count))
-            .collect();
-        let mut path = Path::builder();
-        path.add_polygon(&corners, true);
-        Arc::new(path.build())
-    };
-    let line = stroke(web.line, 1.0);
-    for ring in 1..=RINGS {
-        let share = f32::from(ring) / f32::from(RINGS);
-        canvas.draw_path(polygon(&|_| share), &line, FillRule::NonZero);
+    let (middle, radius) = (center(size), size.width / 2.0 - EDGE);
+    let Behind { count, web, line } = behind;
+    let (count, web) = (*count, *web);
+    let rings = !matches!(web, RadarWeb::Spokes | RadarWeb::Nothing);
+    for ring in (1..=RINGS).filter(|_| rings) {
+        let radius = radius * f32::from(ring) / f32::from(RINGS);
+        if web == RadarWeb::Circles {
+            canvas.draw_circle(middle, radius, line);
+        } else {
+            let corners = (0..count).map(|index| spoke(middle, radius, index, count));
+            let corners: Vec<Offset> = corners.collect();
+            canvas.draw_path(polygon(&corners), line, FillRule::NonZero);
+        }
     }
-    for index in 0..web.count {
-        canvas.draw_line(middle, spoke(middle, radius, index, web.count), &line);
+    let spokes = !matches!(web, RadarWeb::Rings | RadarWeb::Nothing);
+    for index in (0..count).filter(|_| spokes) {
+        canvas.draw_line(middle, spoke(middle, radius, index, count), line);
     }
+}
+
+fn draw_shapes(web: &Rc<Shapes>, canvas: &mut Canvas, size: Size) {
+    let (middle, radius) = (center(size), size.width / 2.0 - EDGE);
     for (shares, color) in web.shapes.iter() {
-        let shape = polygon(&|index| shares.get(index).copied().unwrap_or_default() * web.grown);
-        let wash = Paint::new().color(fade(*color, 0.12));
+        let corners = shares
+            .iter()
+            .zip(0_u16..)
+            .map(|(share, index)| spoke(middle, radius * share * web.grown, index, web.count));
+        let corners: Vec<Offset> = corners.collect();
+        let shape = polygon(&corners);
+        let wash = Paint::new().color(fade(*color, web.wash));
         canvas.draw_path(shape.clone(), &wash, FillRule::NonZero);
         canvas.draw_path(shape, &stroke(*color, 2.0), FillRule::NonZero);
+        for corner in corners.into_iter().filter(|_| web.dots) {
+            canvas.draw_circle(corner, 3.0, &Paint::new().color(*color));
+        }
     }
 }
 

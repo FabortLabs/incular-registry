@@ -4,7 +4,8 @@
 use super::{
     drawing::{dashes, fade, filling, readable, stroke},
     evilcharts::{
-        chart::{HEIGHT, Scale, Series, color, description, number, swatch},
+        chart::{HEIGHT, Scale, Series, color, description, float, number, swatch},
+        curve::{follow, sampled, trace},
         frame::{BAR, Detail, Frame, GAP, bar, grid},
     },
     motion::glide,
@@ -13,22 +14,13 @@ use super::{
 };
 use incular::{
     config::{Clip, StackFit},
-    painting::{GradientStop, GradientStops, LinearGradient, PathBuilder},
+    painting::{GradientStop, GradientStops, LinearGradient},
     prelude::*,
     rendering::FillRule,
 };
 use std::{rc::Rc, sync::Arc, time::Duration};
 
-/// How lines and the edges of areas get from one value to the next.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub enum ChartCurve {
-    #[default]
-    Straight,
-    /// Level at each value, so that it never goes past one.
-    Smooth,
-    /// Level all the way, with a jump in the middle.
-    Step,
-}
+pub use super::evilcharts::curve::Curve as ChartCurve;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Mark {
@@ -354,10 +346,6 @@ impl Scene {
     }
 }
 
-fn float(count: usize) -> f32 {
-    f32::from(u16::try_from(count).unwrap_or(u16::MAX))
-}
-
 fn draw(scene: &Scene, canvas: &mut Canvas, size: Size) {
     let band = scene.band(size);
     let bars = scene.shapes.iter().filter(|shape| shape.mark == Mark::Bars);
@@ -479,54 +467,6 @@ fn line(scene: &Scene, shape: &Shape, canvas: &mut Canvas, size: Size) {
             canvas.draw_circle(*point, 3.5, &Paint::new().color(shape.color));
         }
     }
-}
-
-fn trace(points: &[Offset], curve: ChartCurve) -> PathBuilder {
-    let mut path = Path::builder();
-    if let Some(first) = points.first() {
-        path.move_to(*first);
-    }
-    follow(&mut path, points, curve);
-    path
-}
-
-/// Goes on from the first of `points` to the others.
-fn follow(path: &mut PathBuilder, points: &[Offset], curve: ChartCurve) {
-    for pair in points.windows(2) {
-        let [from, to] = pair else { continue };
-        let middle = f32::midpoint(from.x, to.x);
-        let (near, far) = (Offset::new(middle, from.y), Offset::new(middle, to.y));
-        match curve {
-            ChartCurve::Straight => path.line_to(*to),
-            ChartCurve::Smooth => path.cubic_to(near, far, *to),
-            ChartCurve::Step => path.line_to(near).line_to(far).line_to(*to),
-        };
-    }
-}
-
-/// The same as [`trace`], in straight pieces.
-fn sampled(points: &[Offset], curve: ChartCurve) -> Vec<Offset> {
-    const PIECES: u8 = 16;
-    let mut samples: Vec<Offset> = points.first().copied().into_iter().collect();
-    for pair in points.windows(2) {
-        let [from, to] = pair else { continue };
-        let middle = f32::midpoint(from.x, to.x);
-        match curve {
-            ChartCurve::Straight => {}
-            ChartCurve::Smooth => samples.extend((1..PIECES).map(|piece| {
-                let t = f32::from(piece) / f32::from(PIECES);
-                let (after, before) = (t * t * 2.0_f32.mul_add(-t, 3.0), t * (1.0 - t) * 1.5);
-                let x = (to.x - from.x).mul_add(t.powi(3) + before, from.x);
-                Offset::new(x, (to.y - from.y).mul_add(after, from.y))
-            })),
-            ChartCurve::Step => {
-                samples.push(Offset::new(middle, from.y));
-                samples.push(Offset::new(middle, to.y));
-            }
-        }
-        samples.push(*to);
-    }
-    samples
 }
 
 /// The values over the marks.

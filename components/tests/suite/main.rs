@@ -10,6 +10,7 @@ mod controls;
 mod cult;
 mod dice;
 mod display;
+mod evil;
 mod frames;
 mod groups;
 mod handling;

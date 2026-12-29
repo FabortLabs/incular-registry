@@ -23,6 +23,9 @@ pub struct PieChart {
     size: f32,
     thickness: f32,
     center: Option<(String, String)>,
+    gap: f32,
+    glows: bool,
+    named: bool,
 }
 
 impl PieChart {
@@ -49,6 +52,9 @@ impl PieChart {
             size: 180.0,
             thickness: 32.0,
             center: None,
+            gap: 2.0,
+            glows: false,
+            named: false,
         }
     }
 
@@ -72,6 +78,27 @@ impl PieChart {
         self
     }
 
+    /// The space between slices. Defaults to 2.
+    #[must_use]
+    pub const fn gap(mut self, gap: f32) -> Self {
+        self.gap = gap;
+        self
+    }
+
+    /// Each slice shines in its own color.
+    #[must_use]
+    pub const fn glows(mut self) -> Self {
+        self.glows = true;
+        self
+    }
+
+    /// Writes the names beside the slices instead of below the ring.
+    #[must_use]
+    pub const fn named(mut self) -> Self {
+        self.named = true;
+        self
+    }
+
     fn build(&self, theme: &Theme) -> Widget {
         let total: f32 = self.slices.iter().map(|(_, value)| value).sum();
         let total = if total > 0.0 { total } else { 1.0 };
@@ -82,13 +109,25 @@ impl PieChart {
             .map(|(index, (_, value))| (value / total, color(theme, index)))
             .collect();
         let (size, thickness) = (self.size, self.thickness.min(self.size / 2.0));
+        let (space, glows) = (self.gap, self.glows);
         let ring = glide(0.0, 1.0, Duration::from_millis(700), move |grown| {
             let ring = Ring {
                 shares: shares.clone(),
                 thickness,
+                gap: space,
                 grown,
             };
-            drawing(Size::new(size, size), ring, draw)
+            let area = Size::new(size, size);
+            let ring = Rc::new(ring);
+            let sharp = drawing(area, ring.clone(), |ring, canvas, size| {
+                draw(ring, canvas, size);
+            });
+            if !glows {
+                return sharp;
+            }
+            let light = drawing(area, ring, |ring, canvas, size| draw(ring, canvas, size));
+            let light = Opacity::new(0.7, ImageFiltered::blur(9.0, light));
+            Stack::new([light.into(), sharp]).into()
         });
         let mut layers = vec![ring];
         layers.extend(self.center.as_ref().map(|(value, caption)| {
@@ -108,15 +147,16 @@ impl PieChart {
             .iter()
             .map(|(name, value)| format!("{name} {value}"))
             .collect();
-        let chart = Column::new([
-            Stack::new(layers).alignment(Alignment::CENTER).into(),
-            legend(
-                theme,
-                entries.into_iter().map(|(name, value)| (name, Some(value))),
-            ),
-        ])
-        .main_axis_size(MainAxisSize::Min)
-        .spacing(16.0);
+        let ring = Stack::new(layers).alignment(Alignment::CENTER);
+        let chart = if self.named {
+            self.names(theme, total, ring.into())
+        } else {
+            let entries = entries.into_iter().map(|(name, value)| (name, Some(value)));
+            Column::new([ring.into(), legend(theme, entries)])
+                .main_axis_size(MainAxisSize::Min)
+                .spacing(16.0)
+                .into()
+        };
         Semantics::new(ExcludeSemantics::new(chart))
             .role(SemanticRole::Image)
             .label(self.label.clone())
@@ -125,20 +165,63 @@ impl PieChart {
     }
 }
 
+impl PieChart {
+    /// `ring` with a name beside the middle of each slice.
+    fn names(&self, theme: &Theme, total: f32, ring: Widget) -> Widget {
+        const NAME: Size = Size {
+            width: 92.0,
+            height: 42.0,
+        };
+        let size = Size::new(
+            NAME.width.mul_add(2.0, self.size),
+            NAME.height.mul_add(2.0, self.size),
+        );
+        let middle = center(size);
+        let mut layers: Vec<Widget> = vec![Center::new(ring).into()];
+        let mut before = 0.0;
+        for (name, value) in self.slices.iter().filter(|(_, value)| *value > 0.0) {
+            let share = value / total;
+            let angle = (share / 2.0 + before).mul_add(TAU, -FRAC_PI_2);
+            before += share;
+            let (sin, cos) = angle.sin_cos();
+            let out = self.size / 2.0 + 10.0;
+            // The name touches the ring with the side that faces it.
+            let left = ((cos - 1.0) / 2.0).mul_add(NAME.width, cos.mul_add(out, middle.x));
+            let top = ((sin - 1.0) / 2.0).mul_add(NAME.height, sin.mul_add(out, middle.y));
+            let percent = format!("{}%", (share * 100.0).round());
+            let name = Text::new(name.clone())
+                .style(Theme::label(theme.foreground))
+                .max_lines(Some(1))
+                .overflow(TextOverflow::Ellipsis);
+            let percent = Text::new(percent).style(Theme::small(theme.muted_foreground));
+            let name = Column::new([name, percent]).main_axis_size(MainAxisSize::Min);
+            let name = SizedBox::new()
+                .width(NAME.width)
+                .height(NAME.height)
+                .child(Align::new(Alignment::new(-cos, 0.0), name));
+            layers.push(Positioned::new(name).left(left).top(top).into());
+        }
+        SizedBox::new()
+            .width(size.width)
+            .height(size.height)
+            .child(Stack::new(layers).fit(incular::config::StackFit::Expand))
+            .into()
+    }
+}
+
 #[derive(PartialEq)]
 struct Ring {
     shares: Rc<[(f32, Color)]>,
     thickness: f32,
+    gap: f32,
     grown: f32,
 }
 
 fn draw(ring: &Ring, canvas: &mut Canvas, size: Size) {
-    /// The space between slices.
-    const GAP: f32 = 2.0;
     let radius = (size.width - ring.thickness) / 2.0;
     let slices = ring.shares.iter().filter(|(share, _)| *share > 0.0).count();
     let gap = if slices > 1 {
-        GAP / radius.max(1.0)
+        ring.gap / radius.max(1.0)
     } else {
         0.0
     };

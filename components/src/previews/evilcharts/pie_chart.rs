@@ -21,3 +21,32 @@ pub fn thickness() -> Widget {
         .thickness(16.0)
         .into()
 }
+
+/// Names beside it
+pub fn named() -> Widget {
+    let plans = [
+        ("Free", 212.0),
+        ("Team", 188.0),
+        ("Company", 144.0),
+        ("School", 90.0),
+    ];
+    PieChart::new("Customers by plan", plans).named().into()
+}
+
+/// Apart and glowing
+pub fn glowing() -> Widget {
+    let plans = [("Free", 212.0), ("Team", 188.0), ("Company", 64.0)];
+    PieChart::new("Customers by plan", plans)
+        .thickness(18.0)
+        .gap(10.0)
+        .glows()
+        .into()
+}
+
+/// Full
+pub fn full() -> Widget {
+    let plans = [("Free", 212.0), ("Team", 188.0), ("Company", 64.0)];
+    PieChart::new("Customers by plan", plans)
+        .thickness(90.0)
+        .into()
+}

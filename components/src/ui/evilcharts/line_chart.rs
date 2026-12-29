@@ -3,6 +3,7 @@
 use super::{
     cartesian::{Cartesian, Mark},
     chart::Series,
+    curve::Curve,
 };
 use incular::prelude::*;
 
@@ -26,7 +27,16 @@ impl LineChart {
     /// Bends the line instead of breaking it at each value.
     #[must_use]
     pub fn smooth(self, smooth: bool) -> Self {
-        Self(self.0.smooth(smooth))
+        self.curve(if smooth {
+            Curve::Smooth
+        } else {
+            Curve::Straight
+        })
+    }
+
+    #[must_use]
+    pub fn curve(self, curve: Curve) -> Self {
+        Self(self.0.curve(curve))
     }
 }
 

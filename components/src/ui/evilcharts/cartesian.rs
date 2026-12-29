@@ -7,6 +7,7 @@ use super::{
         theme::Theme,
     },
     chart::{Scale, Series, color, description, legend, number},
+    curve::{Curve, trace},
     frame::{BAR, Detail, Frame, GAP, bar, grid},
 };
 use incular::{
@@ -34,7 +35,7 @@ pub struct Cartesian {
     categories: Rc<[String]>,
     series: Rc<[Series]>,
     mark: Mark,
-    smooth: bool,
+    curve: Curve,
 }
 
 impl Cartesian {
@@ -50,13 +51,13 @@ impl Cartesian {
             categories: categories.into_iter().map(Into::into).collect(),
             series: series.into_iter().collect(),
             mark,
-            smooth: false,
+            curve: Curve::default(),
         }
     }
 
     #[must_use]
-    pub fn smooth(mut self, smooth: bool) -> Self {
-        self.smooth = smooth;
+    pub fn curve(mut self, curve: Curve) -> Self {
+        self.curve = curve;
         self
     }
 
@@ -105,7 +106,7 @@ impl Cartesian {
     }
 
     fn marks(&self, theme: Theme, scale: Scale, hovered: Option<usize>) -> Widget {
-        let (series, mark, smooth) = (self.series.clone(), self.mark, self.smooth);
+        let (series, mark, curve) = (self.series.clone(), self.mark, self.curve);
         let count = self.categories.len();
         let colors: Rc<[Color]> = (0..series.len())
             .map(|index| color(&theme, index))
@@ -117,7 +118,7 @@ impl Cartesian {
                 count,
                 scale,
                 mark,
-                smooth,
+                curve,
                 hovered,
                 grown,
                 grid: theme.border,
@@ -137,7 +138,7 @@ struct Scene {
     count: usize,
     scale: Scale,
     mark: Mark,
-    smooth: bool,
+    curve: Curve,
     hovered: Option<usize>,
     /// How far the marks have grown, from 0 to 1.
     grown: f32,
@@ -248,7 +249,7 @@ fn lines(scene: &Scene, canvas: &mut Canvas, size: Size) {
             let (Some(first), Some(last)) = (points.first(), points.last()) else {
                 continue;
             };
-            let mut outline = trace(points, scene.smooth);
+            let mut outline = trace(points, scene.curve);
             outline
                 .line_to(Offset::new(last.x, base))
                 .line_to(Offset::new(first.x, base))
@@ -267,7 +268,7 @@ fn lines(scene: &Scene, canvas: &mut Canvas, size: Size) {
         }
     }
     for (points, color) in points.iter().zip(&*scene.colors) {
-        let path = Arc::new(trace(points, scene.smooth).build());
+        let path = Arc::new(trace(points, scene.curve).build());
         canvas.draw_path(path, &stroke(*color, 2.0), FillRule::NonZero);
     }
     let Some(index) = scene.hovered else {
@@ -280,25 +281,6 @@ fn lines(scene: &Scene, canvas: &mut Canvas, size: Size) {
             canvas.draw_circle(*point, 4.0, &Paint::new().color(*color));
         }
     }
-}
-
-/// A line through `points`. A smooth one is level at each of them, so it
-/// never goes past a value.
-fn trace(points: &[Offset], smooth: bool) -> incular::painting::PathBuilder {
-    let mut path = Path::builder();
-    if let Some(first) = points.first() {
-        path.move_to(*first);
-    }
-    for pair in points.windows(2) {
-        let [from, to] = pair else { continue };
-        if smooth {
-            let middle = f32::midpoint(from.x, to.x);
-            path.cubic_to(Offset::new(middle, from.y), Offset::new(middle, to.y), *to);
-        } else {
-            path.line_to(*to);
-        }
-    }
-    path
 }
 
 impl From<Cartesian> for Widget {
