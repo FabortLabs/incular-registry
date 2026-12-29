@@ -216,6 +216,8 @@ The site has some files of its own: `llms.txt` lists the components for
 programs that read, with a Markdown page for each, and `search.json` is what
 its search looks through.
 
+What is still to be ported is in [docs/catalog.md](docs/catalog.md).
+
 ## License
 
 Apache-2.0. Code that you add to your app is yours to change under the same

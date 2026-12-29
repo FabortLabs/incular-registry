@@ -27,6 +27,7 @@ mod navigation;
 mod numbers;
 mod overlays;
 mod ports;
+mod profiles;
 mod records;
 mod rendering;
 mod smooth;
