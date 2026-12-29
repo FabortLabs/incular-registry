@@ -7,7 +7,7 @@ previews!["fancy/";
     elastic_line [200],
     float,
     gooey [240] { without [240] },
-    gravity [320] { weightless [320] },
+    gravity [320] { weightless [320], attractor [320] },
     image_trail,
     letter_3d_swap [160] { sideways },
     letter_swap [200] { ping_pong, downwards },

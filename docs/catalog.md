@@ -7,12 +7,12 @@ each group's files end with the notice of their project.
 | Registry | Total | Done | Left |
 |---|---|---|---|
 | Evil Charts | 15 | 15 | 0 |
-| Cult UI | 154 | 145 | 9 |
+| Cult UI | 154 | 154 | 0 |
 | Motion Primitives | 33 | 33 | 0 |
 | Kibo UI | 40 | 38 | 1 |
-| Fancy Components | 45 | 44 | 1 |
+| Fancy Components | 45 | 45 | 0 |
 | Prompt Kit | 23 | 22 | 0 |
-| Kokonut UI | 143 | 140 | 3 |
+| Kokonut UI | 143 | 143 | 0 |
 | Chanhdai (ncdai) | 68 | 66 | 0 |
 | ElevenLabs UI | 28 | 28 | 0 |
 | Bklit UI | 62 | 62 | 0 |
@@ -41,18 +41,21 @@ particle-reveal are `bklit/particle_rings`, shader-reveal is
 `bklit/light_reveal`, the stat cards are `bklit/stat_flow` and `bklit/map_stat`,
 and both dashboards are examples of `bklit/dashboard`.
 
+Of Cult's, canvas-fractal-grid and bg-animated-fractal-dot-grid are both
+`cult/dot_field`, gradient-button-group is `cult/ring_nav`, tabs-illustration is
+`cult/illustrated_tabs` with `cult/light_grid`, and apple-pro-display-xdr is
+`cult/display` with a dock on its screen. Fancy's cursor-attractor-and-gravity
+is `fancy/gravity`. Kokonut's ai-3d-model is `kokonutui/model_studio`,
+drape-background is `kokonutui/curtain`, and rain-glass-background is
+`kokonutui/rain_window`.
+
 "At most" means that the entries were not compared one by one yet:
 many of Wigggle's are the same widget in another style, and many of
 assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
 
 ## What is left, by name
 
-- **Cult UI** (extras): collab-avatar, fluted-glass, gradient-button-group,
-  tabs-illustration, security-checkpoint, hover-video-player,
-  apple-pro-display-xdr, two fractal dot grids.
 - **Kibo UI**: editor.
-- **Fancy Components**: cursor-attractor-and-gravity.
-- **Kokonut UI**: ai-3d-model, drape-background, rain-glass-background.
 - **Dice UI**: editor, presentation.
 - **Wigggle UI**: compare each of clock, dashboard, finance, media,
   productivity, sale, sports, stocks, weather and calendar.

@@ -1,6 +1,7 @@
 //! Behaviour, accessibility and rendering tests of every component.
 
 mod annotations;
+mod attraction;
 mod behavior;
 mod bklit;
 mod blocks;

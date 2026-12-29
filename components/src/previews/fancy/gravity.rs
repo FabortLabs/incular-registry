@@ -12,15 +12,28 @@ const SIZE: Size = Size {
 
 /// Down
 pub fn preview() -> Widget {
-    example(Offset::new(0.0, 900.0), 0.45, 0.0)
+    example(0.0, |gravity| gravity)
 }
 
 /// Weightless
 pub fn weightless() -> Widget {
-    example(Offset::ZERO, 1.0, 120.0)
+    example(120.0, |gravity| gravity.pull(Offset::ZERO).bounce(1.0))
 }
 
-fn example(pull: Offset, bounce: f32, push: f32) -> Widget {
+/// Attractor
+pub fn attractor() -> Widget {
+    let middle = Offset::new(SIZE.width / 2.0, SIZE.height / 2.0);
+    // The pointer pushes them out of the way.
+    example(0.0, move |gravity| {
+        gravity
+            .pull(Offset::ZERO)
+            .bounce(0.2)
+            .attractor(middle, 700.0)
+            .pointer(-2600.0, 90.0)
+    })
+}
+
+fn example(push: f32, set: impl FnOnce(Gravity) -> Gravity) -> Widget {
     let balls = [
         ("A", 60.0, 40.0, 34.0, 0x00f8_7171),
         ("B", 150.0, 30.0, 26.0, 0x0060_a5fa),
@@ -45,7 +58,7 @@ fn example(pull: Offset, bounce: f32, push: f32) -> Widget {
         let speed = Offset::new((x - 190.0) / 190.0 * push, (y - 80.0) / 50.0 * push);
         Body::new(radius, Offset::new(x, y), ball).speed(speed)
     });
-    let gravity = Gravity::new(SIZE, balls).pull(pull).bounce(bounce);
+    let gravity = set(Gravity::new(SIZE, balls));
     Builder::new(move |context: &BuildContext<'_>| {
         let line = Theme::of(context).border;
         Container::new()

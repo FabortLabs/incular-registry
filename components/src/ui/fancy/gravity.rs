@@ -57,6 +57,10 @@ pub struct Gravity {
     bodies: Rc<[Body]>,
     pull: Offset,
     bounce: f32,
+    /// Where things are drawn to, and how strongly.
+    attractor: Option<(Offset, f32)>,
+    /// How strongly the pointer draws things, and from how far.
+    pointer: (f32, f32),
 }
 
 struct World {
@@ -65,6 +69,8 @@ struct World {
     clock: Cell<Option<f32>>,
     /// The body in the hand, and where the hand is.
     held: Cell<Option<(usize, Offset)>>,
+    /// Where the pointer is.
+    pointer: Cell<Option<Offset>>,
 }
 
 impl Gravity {
@@ -75,7 +81,25 @@ impl Gravity {
             bodies: bodies.into_iter().collect(),
             pull: Offset::new(0.0, 900.0),
             bounce: 0.45,
+            attractor: None,
+            pointer: (0.0, 1.0),
         }
+    }
+
+    /// Draws everything to the point `at`, by `strength` pixels a second in
+    /// each second. Set [`Gravity::pull`] to zero with it.
+    #[must_use]
+    pub const fn attractor(mut self, at: Offset, strength: f32) -> Self {
+        self.attractor = Some((at, strength));
+        self
+    }
+
+    /// The pointer draws what is less than `reach` away, by `strength` pixels
+    /// a second in each second. Below zero it pushes away.
+    #[must_use]
+    pub const fn pointer(mut self, strength: f32, reach: f32) -> Self {
+        self.pointer = (strength, reach.max(1.0));
+        self
     }
 
     /// How fast things get faster, in pixels a second in each second.
@@ -94,8 +118,41 @@ impl Gravity {
         self
     }
 
+    /// How a point draws or pushes a body.
+    fn draw(&self, body: &mut Moving, pointer: Option<Offset>, time: f32) {
+        let mut speed = body.speed;
+        let mut to = |goal: Offset, strength: f32, reach: f32| {
+            let (x, y) = (goal.x - body.at.x, goal.y - body.at.y);
+            let far = x.hypot(y);
+            // Softer close by, so that nothing shoots through.
+            let push = strength * time / far.max(body.radius);
+            if far < reach {
+                speed.x = x.mul_add(push, speed.x);
+                speed.y = y.mul_add(push, speed.y);
+            }
+        };
+        if let Some((goal, strength)) = self.attractor {
+            to(goal, strength, f32::INFINITY);
+        }
+        if let Some(goal) = pointer {
+            to(goal, self.pointer.0, self.pointer.1);
+        }
+        if self.attractor.is_some() {
+            // Or everything would go around it for ever.
+            let kept = time.mul_add(-1.5, 1.0);
+            speed = Offset::new(speed.x * kept, speed.y * kept);
+        }
+        body.speed = speed;
+    }
+
     /// Moves everything on by a small `time`.
-    fn step(&self, bodies: &mut [Moving], held: Option<(usize, Offset)>, time: f32) {
+    fn step(
+        &self,
+        bodies: &mut [Moving],
+        held: Option<(usize, Offset)>,
+        pointer: Option<Offset>,
+        time: f32,
+    ) {
         for (index, body) in bodies.iter_mut().enumerate() {
             if let Some((_, hand)) = held.filter(|(held, _)| *held == index) {
                 // The hand is followed, which gives it the speed to fly with.
@@ -103,6 +160,7 @@ impl Gravity {
             } else {
                 body.speed.x = self.pull.x.mul_add(time, body.speed.x);
                 body.speed.y = self.pull.y.mul_add(time, body.speed.y);
+                self.draw(body, pointer, time);
             }
             body.at.x = body.speed.x.mul_add(time, body.at.x);
             body.at.y = body.speed.y.mul_add(time, body.at.y);
@@ -146,7 +204,8 @@ impl Gravity {
         for step in 0_u8..12 {
             let left = f32::from(step).mul_add(-STEP, time);
             if left > 0.0 {
-                self.step(&mut bodies, world.held.get(), left.min(STEP));
+                let (held, pointer) = (world.held.get(), world.pointer.get());
+                self.step(&mut bodies, held, pointer, left.min(STEP));
             }
         }
     }
@@ -181,10 +240,17 @@ impl Gravity {
                 .top(moving.at.y - body.radius);
             KeyedSubtree::new(ValueKey::new(index), look)
         });
-        SizedBox::new()
+        let all = SizedBox::new()
             .width(self.size.width)
             .height(self.size.height)
-            .child(Stack::new(shown).clip_behavior(Clip::HardEdge))
+            .child(Stack::new(shown).clip_behavior(Clip::HardEdge));
+        if self.pointer.0.abs() <= f32::EPSILON {
+            return all.into();
+        }
+        let (hover, leave) = (world.clone(), world.clone());
+        MouseRegion::new(all)
+            .on_hover(move |event| hover.pointer.set(Some(event.local_position)))
+            .on_exit(move |_| leave.pointer.set(None))
             .into()
     }
 }
@@ -235,6 +301,7 @@ impl From<Gravity> for Widget {
                 bodies: RefCell::new(bodies.collect()),
                 clock: Cell::new(None),
                 held: Cell::new(None),
+                pointer: Cell::new(None),
             })
         };
         Self::with_mounted_value(world, move |world, context| {
@@ -242,7 +309,7 @@ impl From<Gravity> for Widget {
                 // Straight to where everything lies.
                 let mut bodies = world.bodies.borrow_mut();
                 for _ in 0..1500 {
-                    value.step(&mut bodies, None, 1.0 / 240.0);
+                    value.step(&mut bodies, None, None, 1.0 / 240.0);
                 }
                 drop(bodies);
                 return value.frame(world);
