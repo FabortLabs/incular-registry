@@ -5,7 +5,7 @@ use incular::{
     prelude::*,
     widgets::{ExcludeSemantics, OverflowBoxFit},
 };
-use std::time::Duration;
+use std::{cell::Cell, rc::Rc, time::Duration};
 
 /// Assistive technology reads the content once, however often it repeats.
 #[derive(Clone)]
@@ -13,7 +13,7 @@ pub struct Marquee {
     children: Vec<Widget>,
     axis: Axis,
     reverse: bool,
-    pause_on_hover: bool,
+    hover_speed: f32,
     period: Duration,
     gap: f32,
     repeat: usize,
@@ -26,7 +26,7 @@ impl Marquee {
             children: children.into_iter().map(Into::into).collect(),
             axis: Axis::Horizontal,
             reverse: false,
-            pause_on_hover: false,
+            hover_speed: 1.0,
             period: Duration::from_secs(40),
             gap: 16.0,
             repeat: 4,
@@ -47,8 +47,14 @@ impl Marquee {
     }
 
     #[must_use]
-    pub fn pause_on_hover(mut self, pause: bool) -> Self {
-        self.pause_on_hover = pause;
+    pub fn pause_on_hover(self, pause: bool) -> Self {
+        self.hover_speed(if pause { 0.0 } else { 1.0 })
+    }
+
+    /// How fast it goes under the pointer, as a part of its own speed.
+    #[must_use]
+    pub fn hover_speed(mut self, speed: f32) -> Self {
+        self.hover_speed = speed.max(0.0);
         self
     }
 
@@ -87,7 +93,7 @@ impl Marquee {
         line(self.axis, spaced.collect())
     }
 
-    fn build(&self, hovered: &Signal<bool>) -> Widget {
+    fn build(&self, hovered: &Signal<bool>, way: &Rc<Cell<Way>>) -> Widget {
         let copies: Vec<Widget> = (0..self.repeat)
             .map(|copy| {
                 ExcludeSemantics::new(self.band())
@@ -98,8 +104,16 @@ impl Marquee {
         let (axis, reverse) = (self.axis, self.reverse);
         let share = 1.0 / f32::from(u16::try_from(self.repeat).unwrap_or(u16::MAX));
         let strip = line(axis, copies);
-        let moving = Looping::new(self.period, move |phase| {
-            let phase = if reverse { 1.0 - phase } else { phase };
+        let speed = if hovered.get() { self.hover_speed } else { 1.0 };
+        let way = way.clone();
+        let moving = Looping::new(self.period, move |clock| {
+            let phase = way.get().at(clock, speed);
+            way.set(phase);
+            let phase = if reverse {
+                1.0 - phase.done
+            } else {
+                phase.done
+            };
             let moved = -phase * share;
             let offset = match axis {
                 Axis::Horizontal => Offset::new(moved, 0.0),
@@ -107,7 +121,7 @@ impl Marquee {
             };
             FractionalTranslation::new(offset, strip.clone()).into()
         })
-        .paused(self.pause_on_hover && hovered.get());
+        .paused(speed <= 0.0);
         let overflowing = OverflowBox::new(moving).fit(OverflowBoxFit::DeferToChild);
         let overflowing = match axis {
             Axis::Horizontal => overflowing
@@ -131,6 +145,24 @@ impl Marquee {
     }
 }
 
+/// How far the content is, which goes on evenly when the speed changes.
+#[derive(Clone, Copy, Default)]
+struct Way {
+    clock: f32,
+    done: f32,
+}
+
+impl Way {
+    /// Once the clock, which starts again at 1, is at `clock`.
+    fn at(self, clock: f32, speed: f32) -> Self {
+        let passed = (clock - self.clock).rem_euclid(1.0);
+        Self {
+            clock,
+            done: passed.mul_add(speed, self.done).rem_euclid(1.0),
+        }
+    }
+}
+
 fn line(axis: Axis, children: Vec<Widget>) -> Widget {
     match axis {
         Axis::Horizontal => Row::new(children).main_axis_size(MainAxisSize::Min).into(),
@@ -143,8 +175,8 @@ fn line(axis: Axis, children: Vec<Widget>) -> Widget {
 impl From<Marquee> for Widget {
     fn from(value: Marquee) -> Self {
         Self::with_mounted_value(
-            || Signal::new(false),
-            move |hovered, _| value.build(hovered),
+            || (Signal::new(false), Rc::default()),
+            move |(hovered, way), _| value.build(hovered, way),
         )
     }
 }

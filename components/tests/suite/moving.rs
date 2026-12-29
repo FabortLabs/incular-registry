@@ -15,7 +15,8 @@ use incular_registry_components::ui::{
     },
     letters::{letters, places},
     motionprimitives::{
-        in_view::InView, morphing_dialog::MorphingDialog, toolbar_dynamic::ToolbarDynamic,
+        in_view::InView, infinite_slider::InfiniteSlider, morphing_dialog::MorphingDialog,
+        morphing_popover::MorphingPopover, toolbar_dynamic::ToolbarDynamic,
     },
     scroll_area::ScrollArea,
     theme::Theme,
@@ -200,4 +201,34 @@ fn pictures_follow_the_pointer_and_go() {
     app.advance(Duration::from_secs(3));
     app.settle();
     assert!(drawn(&mut app) == before);
+}
+
+#[test]
+fn a_slider_slows_down_under_the_pointer() {
+    let slider = InfiniteSlider::new([named("One"), named("Two"), named("Three")]).gap(400.0);
+    let mut app = shown(slider.period(Duration::from_secs(20)));
+    let passed = |app: &mut Harness| {
+        let before = middle(app, Role::Image, "Two").x;
+        app.advance(Duration::from_millis(500));
+        before - middle(app, Role::Image, "Two").x
+    };
+    let fast = passed(&mut app);
+    let place = middle(&app, Role::Image, "Two");
+    app.hover_at(place);
+    let slow = passed(&mut app);
+    assert!(fast > 5.0, "{fast}");
+    assert!(slow > 0.0 && slow < fast * 0.5, "{slow} of {fast}");
+}
+
+#[test]
+fn escape_turns_a_panel_back_into_its_button() {
+    let popover = MorphingPopover::new("Rename", |_, _| named("Panel"));
+    let mut app = shown(popover);
+    app.click(Role::Button, "Rename");
+    app.settle();
+    assert!(app.find(Role::Image, "Panel").is_some());
+    app.key(Code::Escape);
+    app.settle();
+    assert!(app.find(Role::Image, "Panel").is_none());
+    assert_eq!(app.focused(), Some("Rename"));
 }
