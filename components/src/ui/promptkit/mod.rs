@@ -9,6 +9,8 @@ pub mod disclosure;
 pub mod feedback_bar;
 pub mod file_upload;
 pub mod loader;
+pub mod markdown;
+pub mod markdown_blocks;
 pub mod prompt_input;
 pub mod prompt_suggestion;
 pub mod reasoning;

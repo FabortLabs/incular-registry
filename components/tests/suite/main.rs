@@ -20,6 +20,7 @@ mod kokonut;
 mod layouts;
 mod loud;
 mod magic;
+mod markdown;
 mod marks_and_fields;
 mod moving;
 mod navigation;

@@ -24,6 +24,7 @@ desktop = ["incular/desktop"]
 [dependencies]
 # What `cargo incular new` gives an app: the published release.
 incular = { version = "0.1.6", default-features = false, features = ["controls"] }
+pulldown-cmark = { version = "0.13.6", default-features = false }
 
 [dev-dependencies]
 incular-wgpu = "0.1.6"

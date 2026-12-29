@@ -4,6 +4,7 @@ previews!["promptkit/";
     feedback_bar [160],
     file_upload,
     loader { pulse, dots, typing, wave, bars, terminal, text, text_dots },
+    markdown [480] { code [380], table [440] },
     prompt_input,
     prompt_suggestion { completing },
     reasoning,
