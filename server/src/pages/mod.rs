@@ -57,9 +57,9 @@ impl Page<'_> {
     fn render(&self) -> String {
         let root = self.root;
         let title = if self.title.is_empty() {
-            "Incular registry".to_owned()
+            "Incular UI".to_owned()
         } else {
-            format!("{} · Incular registry", self.title)
+            format!("{} · Incular UI", self.title)
         };
         html! {
             (DOCTYPE)
@@ -116,8 +116,8 @@ impl Page<'_> {
                     button.menu.quiet type="button" data-menu hidden aria-expanded="false"
                         aria-label="Pages" { (PreEscaped(include_str!("../assets/menu.svg"))) }
                     a.brand href={ (root) "index.html" } {
-                        img src={ (root) "icon.svg" } alt="" width="24" height="24";
-                        "Incular registry"
+                        (PreEscaped(include_str!("../assets/mark.svg")))
+                        "Incular UI"
                     }
                     nav aria-label="Site" {
                         (entry(Section::Docs, "docs.html", "Docs"))

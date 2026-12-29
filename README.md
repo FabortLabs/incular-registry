@@ -1,4 +1,6 @@
-# Incular registry
+<img src="server/src/assets/icon.svg" alt="" width="56" height="56">
+
+# Incular UI
 
 Components for [Incular](https://github.com/FabortLabs/incular) apps that you
 copy instead of depend on. `cargo incular add` puts a component's source in

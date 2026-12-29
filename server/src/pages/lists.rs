@@ -250,7 +250,7 @@ pub fn not_found(root: &str, parts: Parts) -> String {
 pub fn llms(catalog: &Catalog, base: &str) -> String {
     use std::fmt::Write as _;
     let mut text = String::from(
-        "# Incular registry\n\n> Components and icons for Incular, a Rust GUI framework. `cargo \
+        "# Incular UI\n\n> Components and icons for Incular, a Rust GUI framework. `cargo \
          incular add <name>` copies a component's source into an app, with what it needs.\n\n\
          Each link is a page with the component's examples and source.\n",
     );
