@@ -29,6 +29,7 @@ mod moving;
 mod navigation;
 mod numbers;
 mod overlays;
+mod places;
 mod players;
 mod ports;
 mod profiles;

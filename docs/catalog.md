@@ -13,7 +13,7 @@ each group's files end with the notice of their project.
 | Fancy Components | 45 | 44 | 1 |
 | Prompt Kit | 23 | 22 | 0 |
 | Kokonut UI | 143 | 140 | 3 |
-| Chanhdai (ncdai) | 68 | 27 | 41 |
+| Chanhdai (ncdai) | 68 | 66 | 0 |
 | ElevenLabs UI | 28 | 28 | 0 |
 | Bklit UI | 62 | 36 | 26 |
 | Dice UI | 53 | 51 | 2 |
@@ -21,8 +21,17 @@ each group's files end with the notice of their project.
 | assistant-ui | 151 | 0 | at most 151 |
 
 Kibo's sandbox and Prompt Kit's JSX preview are not possible: they run
-JavaScript. ElevenLabs' conversation is `promptkit/chat_container` here, and
-Dice's mask input is `input_mask`. "At most" means that the entries were not compared one by one yet:
+JavaScript. Chanhdai's Carbon ads and Twemoji load a script and pictures from
+the web. ElevenLabs' conversation is `promptkit/chat_container` here, and
+Dice's mask input is `input_mask`. Of Chanhdai's, text-swap is
+`motionprimitives/text_loop`, scroll-fade-effect is `diceui/scroller`,
+toc-minimap is `fluid/table_of_contents`, logos-carousel and social-proof-01 are
+`cult/logo_carousel`, social-proof-02 is `ncdai/swap_grid`,
+testimonials-marquee is `magicui/marquee` with testimonials, share-menu is
+`menu`, brand-assets-menu is `context_menu`, not-found-01 is `empty` (without
+its game), and typography is `typography`.
+
+"At most" means that the entries were not compared one by one yet:
 many of Wigggle's are the same widget in another style, and many of
 assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
 
@@ -34,16 +43,6 @@ assistant-ui's exist in other groups here (`toolui`, `promptkit`, `kokonutui`).
 - **Kibo UI**: editor.
 - **Fancy Components**: cursor-attractor-and-gravity.
 - **Kokonut UI**: ai-3d-model, drape-background, rain-glass-background.
-- **Chanhdai**: apple-accordion, apple-carousel, apple-hello-effect (four
-  languages), blog-01, blog-02, brand-assets-menu, carbon-ads,
-  chevrons-up-down-icon, code-block-command, consent-manager, experience-01,
-  fluid-gradient-text, foldable, github-stars, glow-card-grid, hero-01,
-  jpg-card-holder, logos-carousel, metrics-01, not-found-01,
-  scroll-fade-effect, share-menu, social-links-01, social-proof-01,
-  social-proof-02, spotlight-logo, team-01, tech-stack-01, testimonial,
-  testimonial-spotlight, testimonials-01, testimonials-02,
-  testimonials-marquee, text-swap, toc-minimap, twemoji, typography,
-  work-experience.
 - **Bklit UI**: background, patterns, gradients, band, bar-depth, callout,
   chart-callout, choropleth-chart, deadline, dither, gauge-chart, globe-chart,
   markers, particle-line, particle-reveal, projection-line, reference-area,
